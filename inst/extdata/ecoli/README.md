@@ -17,11 +17,14 @@ Example data from a T4 phage infection time-course experiment on wild-type
 
 ### Pipeline output (`summary/tables/{sample}/`)
 
-These TSV files are subsets of the full pipeline output, containing 7 host
+These TSV files are subsets of the full pipeline output, containing 5 host
 tRNAs (charged + uncharged). They are used by `create_clover()` to
 demonstrate the data-loading workflow.
 
-- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates
+- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates.
+  `Position` is 1-based and counts from the first tRNA nucleotide, without
+  adapters. `data-raw/ecoli-bcerror.R` converted these files from adapted
+  reference positions (24 nt before the tRNA, 40 nt after).
 - `{sample}.charging.cpm.tsv.gz` -- charging counts per million
 - `{sample}.odds_ratios_filtered.tsv.gz` -- pairwise modification co-occurrence (BH-filtered)
 - `{sample}.align_stats.tsv.gz` -- alignment statistics
