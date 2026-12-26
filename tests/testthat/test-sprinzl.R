@@ -84,9 +84,9 @@ test_that("trna_regions CCA positions are 74-76", {
 })
 
 test_that("a 4-nt variable loop is numbered 44, 45, 46, 48, not 44, 46, 47, 48", {
-  # Tables built by data-raw/sprinzl.R. A tRNA with a variable arm (e labels)
+  # Tables built by data-raw/sprinzl.R and data-raw/sprinzl-euk.R. A tRNA with a variable arm (e labels)
   # is numbered differently and is not checked here.
-  for (name in c("ecoliK12", "phageT4")) {
+  for (name in c("ecoliK12", "phageT4", "sacCer", "dm6")) {
     coords <- read_sprinzl_coords(
       clover_example(paste0("sprinzl/", name, "_global_coords.tsv.gz"))
     )
@@ -149,4 +149,167 @@ test_that("diff_sprinzl errors for an unknown tRNA", {
     clover_example("sprinzl/phageT4_global_coords.tsv.gz")
   )
   expect_snapshot(diff_sprinzl(coords, "nope", coords, "nope"), error = TRUE)
+})
+
+test_that("bundled E. coli Thr-CGU-1-2 has its anticodon at 34-36", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  thr <- coords[coords$trna_id == "tRNA-Thr-CGU-1-2", ]
+  expect_equal(sum(is.na(thr$sprinzl_label)), 0)
+  expect_equal(
+    thr$residue[thr$sprinzl_label %in% c("34", "35", "36")],
+    c("C", "G", "T")
+  )
+})
+
+test_that("bundled human coordinates label the D-arm, T-loop and CCA", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  expect_length(unique(coords$trna_id), 431)
+
+  ala <- coords[coords$trna_id == "tRNA-Ala-AGC-1-1", ]
+  expect_equal(ala$pos, seq_len(75))
+  conserved <- ala[ala$sprinzl_label %in% c("14", "18", "19", "55", "56"), ]
+  expect_equal(conserved$residue, c("A", "G", "G", "T", "C"))
+  expect_equal(utils::tail(ala$sprinzl_label, 4), c("73", "74", "75", "76"))
+})
+
+test_that("coordinate tables hold one entry per tRNA, not one per charging state", {
+  ids <- function(file) {
+    unique(read_sprinzl_coords(clover_example(file))$trna_id)
+  }
+  all_ids <- c(
+    ids("sprinzl/ecoliK12_global_coords.tsv.gz"),
+    ids("sprinzl/hg38_global_coords.tsv.gz"),
+    ids("sprinzl/sacCer_global_coords.tsv.gz"),
+    ids("sprinzl/dm6_global_coords.tsv.gz")
+  )
+  expect_equal(grep("-uncharged$", all_ids, value = TRUE), character())
+})
+
+test_that("no bundled human tRNA has a doubled CCA tail", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  n_after_65 <- vapply(
+    split(coords, coords$trna_id),
+    \(x) max(x$pos) - x$pos[match("65", x$sprinzl_label)],
+    numeric(1)
+  )
+  expect_equal(names(n_after_65)[n_after_65 > 11], character())
+
+  lys <- coords[coords$trna_id == "tRNA-Lys-CTT-11-1", ]
+  expect_equal(utils::tail(lys$sprinzl_label, 11), as.character(66:76))
+  expect_equal(utils::tail(lys$residue, 5), c("T", "G", "C", "C", "A"))
+})
+
+test_that("human names spell the anticodon with T and match either spelling", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  expect_equal(
+    grep("-[ACG]*U[ACGU]*-", coords$trna_id, value = TRUE),
+    character()
+  )
+
+  n_matched <- \(ref) {
+    data <- tibble::tibble(ref = ref, pos = 1:3, value = 1:3)
+    nrow(prep_mod_heatmap(data, value_col = "value", sprinzl_coords = coords))
+  }
+  expect_equal(n_matched("tRNA-Ala-TGC-1-1"), 3)
+  expect_equal(n_matched("tRNA-Ala-UGC-1-1"), 3)
+})
+
+test_that("bundled yeast and fly coordinates label the D-arm, T-loop and CCA", {
+  cases <- list(
+    sacCer = list(n = 273, id = "tRNA-Phe-GAA-1-1"),
+    dm6 = list(n = 289, id = "tRNA-Phe-GAA-1-1")
+  )
+  for (name in names(cases)) {
+    coords <- read_sprinzl_coords(
+      clover_example(paste0("sprinzl/", name, "_global_coords.tsv.gz"))
+    )
+    expect_length(unique(coords$trna_id), cases[[name]]$n)
+
+    phe <- coords[coords$trna_id == cases[[name]]$id, ]
+    expect_equal(phe$sprinzl_label, as.character(1:76), info = name)
+    conserved <- phe[phe$sprinzl_label %in% c("14", "18", "19", "55", "56"), ]
+    expect_equal(conserved$residue, c("A", "G", "G", "T", "C"), info = name)
+  }
+})
+
+test_that("bundled eukaryotic coordinates have no D-arm shift or unlabeled 3' end", {
+  for (name in c("hg38", "sacCer", "dm6")) {
+    coords <- read_sprinzl_coords(
+      clover_example(paste0("sprinzl/", name, "_global_coords.tsv.gz"))
+    )
+    bad <- coords |>
+      dplyr::arrange(trna_id, pos) |>
+      dplyr::summarise(
+        d_shift = any(
+          sprinzl_label == "9" & dplyr::lead(sprinzl_label) == "11",
+          na.rm = TRUE
+        ),
+        tail_ok = identical(
+          utils::tail(sprinzl_label, 4),
+          c("73", "74", "75", "76")
+        ),
+        .by = trna_id
+      ) |>
+      dplyr::filter(d_shift | !tail_ok)
+    expect_equal(bad$trna_id, character(), info = name)
+  }
+})
+
+test_that("no bundled yeast or fly tRNA has a doubled CCA tail", {
+  for (name in c("sacCer", "dm6")) {
+    coords <- read_sprinzl_coords(
+      clover_example(paste0("sprinzl/", name, "_global_coords.tsv.gz"))
+    )
+    n_after_65 <- vapply(
+      split(coords, coords$trna_id),
+      \(x) max(x$pos) - x$pos[match("65", x$sprinzl_label)],
+      numeric(1)
+    )
+    expect_equal(
+      names(n_after_65)[is.na(n_after_65) | n_after_65 != 11],
+      character(),
+      info = name
+    )
+  }
+})
+
+test_that("yeast and fly names spell the anticodon with T", {
+  for (name in c("sacCer", "dm6")) {
+    path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
+    ids <- unique(read_sprinzl_coords(clover_example(path))$trna_id)
+    expect_match(
+      ids,
+      "^tRNA-[A-Za-z]+-[ACGT]{3}-[0-9]+-[0-9]+$",
+      info = name
+    )
+  }
+})
+
+test_that("nuclear and mitochondrial tRNAs never share a name", {
+  # Compare in one spelling: bundled tables use either T or U in anticodons
+  ids <- function(name) {
+    path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
+    anticodon_to_rna(unique(read_sprinzl_coords(clover_example(path))$trna_id))
+  }
+  mito <- ids("sacCer_mito")
+  expect_equal(grep("^mito-", mito, value = TRUE, invert = TRUE), character())
+
+  for (name in c("sacCer", "hg38", "dm6")) {
+    nuclear <- ids(name)
+    expect_equal(grep("mito", nuclear, value = TRUE), character(), info = name)
+    expect_equal(intersect(nuclear, mito), character(), info = name)
+    expect_equal(
+      intersect(shorten_trna_names(nuclear), shorten_trna_names(mito)),
+      character(),
+      info = name
+    )
+  }
 })

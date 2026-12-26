@@ -26,7 +26,7 @@ available tRNAs.}
 by \code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}.}
 
 \item{trna_id}{Character string identifying the tRNA in
-\code{sprinzl_coords} (e.g., \code{"nuc-tRNA-Ala-AGC-1-1"}). If \code{NULL}
+\code{sprinzl_coords} (e.g., \code{"tRNA-Ala-AGC-1-1"}). If \code{NULL}
 (default), auto-detected from \code{trna} by converting the anticodon
 to RNA (T to U) and matching the first Sprinzl entry.}
 

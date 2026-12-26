@@ -258,7 +258,7 @@ tertiary_contacts <- function(organism) {
 #'   "Saccharomyces cerevisiae",
 #'   amino_acid = "Ala"
 #' )
-#' map_identity_to_trna(elems, coords, "nuc-tRNA-Ala-AGC-1-1")
+#' map_identity_to_trna(elems, coords, "tRNA-Ala-AGC-1-1")
 map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
   coords <- sprinzl_coords[sprinzl_coords$trna_id == trna_id, ]
 
@@ -295,7 +295,7 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
 #' @param sprinzl_coords A tibble of Sprinzl coordinates as returned
 #'   by [read_sprinzl_coords()].
 #' @param trna_id Character string identifying the tRNA in
-#'   `sprinzl_coords` (e.g., `"nuc-tRNA-Ala-AGC-1-1"`). If `NULL`
+#'   `sprinzl_coords` (e.g., `"tRNA-Ala-AGC-1-1"`). If `NULL`
 #'   (default), auto-detected from `trna` by converting the anticodon
 #'   to RNA (T to U) and matching the first Sprinzl entry.
 #' @param amino_acid Optional 3-letter amino acid code. If `NULL`
@@ -591,19 +591,26 @@ plot_identity_panel <- function(
 # Internal helpers -------------------------------------------------------------
 
 find_sprinzl_id <- function(trna, sprinzl_coords) {
-  parts <- strsplit(trna, "-")[[1]]
-  if (length(parts) >= 3) {
-    parts[3] <- chartr("T", "U", parts[3])
-  }
-  rna_name <- paste(parts, collapse = "-")
-  pattern <- paste0("^nuc-", rna_name, "-")
+  # Tables spell anticodons with T or U, so compare both sides in U.
+  rna_name <- anticodon_to_rna(trna)
+  # The nuc- prefix and the gene-copy suffix are both optional: nuclear tables
+  # may use either form, and phage IDs have no copy suffix.
+  pattern <- paste0("^(nuc-)?", rna_name, "(-|$)")
 
   ids <- unique(sprinzl_coords$trna_id)
-  matches <- grep(pattern, ids, value = TRUE)
+  matches <- ids[grepl(pattern, anticodon_to_rna(ids))]
   if (length(matches) == 0) {
     return(NULL)
   }
   sort(matches)[1]
+}
+
+anticodon_to_rna <- function(x) {
+  stringr::str_replace(
+    x,
+    "(?<=tRNA-[A-Za-z0-9]{1,9}-)[ACGTUN]{3}",
+    \(anticodon) chartr("T", "U", anticodon)
+  )
 }
 
 load_cached_determinants <- function() {

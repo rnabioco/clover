@@ -9,7 +9,7 @@
 #' @param path Path to a global coordinates TSV file (may be gzipped).
 #'
 #' @return A tibble with columns:
-#'   - `trna_id`: tRNA identifier (e.g., `nuc-tRNA-Ala-AGC-1-1`)
+#'   - `trna_id`: tRNA identifier (e.g., `tRNA-Ala-AGC-1-1`)
 #'   - `pos`: 1-based position in tRNA body
 #'   - `sprinzl_label`: Sprinzl position (character: "1", "20a", "47:e1", etc.)
 #'   - `global_index`: cross-tRNA universal alignment position

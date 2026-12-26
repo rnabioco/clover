@@ -23,6 +23,23 @@ test_that("prep_mod_heatmap joins sprinzl coords and orders labels", {
   expect_equal(result$ref[1], "tRNA-Glu-TTC-1-1")
 })
 
+test_that("prep_mod_heatmap matches tables with T or U anticodons", {
+  data <- tibble::tibble(ref = "tRNA-Glu-TTC-1-1", pos = 1L, delta = 0.1)
+  sprinzl <- function(id) {
+    tibble::tibble(
+      trna_id = id,
+      pos = 1L,
+      sprinzl_label = "1",
+      global_index = 1L
+    )
+  }
+
+  with_t <- prep_mod_heatmap(data, sprinzl_coords = sprinzl("tRNA-Glu-TTC-1-1"))
+  with_u <- prep_mod_heatmap(data, sprinzl_coords = sprinzl("tRNA-Glu-UUC-1-1"))
+  expect_equal(nrow(with_t), 1)
+  expect_equal(with_t, with_u)
+})
+
 test_that("prep_mod_heatmap annotates modifications", {
   data <- tibble::tibble(
     ref = rep("host-tRNA-Glu-TTC-1-1", 2),

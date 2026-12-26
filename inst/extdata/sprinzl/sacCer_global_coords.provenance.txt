@@ -1,0 +1,13 @@
+table: sacCer_global_coords.tsv.gz
+built: 2026-12-26
+script: data-raw/sprinzl-euk.R
+input_fasta: sacCer3-mature-tRNAs.fa
+input_fasta_md5: 9b24661dde781e815dd436f1acfb2947
+cm: TRNAinf-euk.cm (euk-031616)
+cm_md5: ee105c2439c47be0d065717316ad4038
+cmalign: INFERNAL 1.1.5 (Sep 2023)
+trnas: 273
+excluded: selenocysteine (SeC) tRNAs, mitochondrial tRNAs
+cca: input has no 3' CCA; CCA appended to every sequence except those in encoded_cca, removed before alignment and labeled 74-76
+source: https://gtrnadb.ucsc.edu/genomes/eukaryota/Scere3/sacCer3-mature-tRNAs.fa
+also excluded: undetermined isotype (Und-NNN) tRNAs
