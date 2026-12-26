@@ -2,6 +2,13 @@
 
 ## clover 0.1.0.9000 (development version)
 
+- The bundled *E. coli* K-12 Sprinzl coordinates now label
+  tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which
+  shifted every label after Sprinzl position 14, including the
+  anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns
+  globally (`-g`). No other *E. coli* or T4 tRNA changes
+  ([\#40](https://github.com/rnabioco/clover/issues/40)).
+
 - [`diff_sprinzl()`](https://rnabioco.github.io/clover/reference/diff_sprinzl.md)
   compares a query tRNA to a reference through their Sprinzl labels,
   classifying each reference position as a match, substitution or

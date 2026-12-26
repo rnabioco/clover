@@ -499,7 +499,7 @@ sessionInfo()
 #> [15] tibble_3.3.1                pkgconfig_2.0.3            
 #> [17] Matrix_1.7-6                RColorBrewer_1.1-3         
 #> [19] S7_1.0.1                    desc_1.4.3                 
-#> [21] S4Vectors_0.52.1            lifecycle_1.0.5            
+#> [21] S4Vectors_0.52.2            lifecycle_1.0.5            
 #> [23] compiler_4.6.2              farver_2.1.2               
 #> [25] textshaping_1.1.0           Biostrings_2.82.0          
 #> [27] Seqinfo_1.4.0               htmltools_0.5.9            

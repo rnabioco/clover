@@ -224,7 +224,7 @@ sessionInfo()
 #>  [1] dplyr_1.2.1                 SummarizedExperiment_1.44.1
 #>  [3] Biobase_2.74.1              GenomicRanges_1.66.0       
 #>  [5] Seqinfo_1.4.0               IRanges_2.48.0             
-#>  [7] S4Vectors_0.52.1            BiocGenerics_0.60.1        
+#>  [7] S4Vectors_0.52.2            BiocGenerics_0.60.1        
 #>  [9] generics_0.1.4              MatrixGenerics_1.26.0      
 #> [11] matrixStats_1.6.0           clover_0.1.0.9000          
 #> 

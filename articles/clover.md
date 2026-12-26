@@ -452,7 +452,7 @@ sessionInfo()
 #>  [1] tidyr_1.3.2                 dplyr_1.2.1                
 #>  [3] SummarizedExperiment_1.44.1 Biobase_2.74.1             
 #>  [5] GenomicRanges_1.66.0        Seqinfo_1.4.0              
-#>  [7] IRanges_2.48.0              S4Vectors_0.52.1           
+#>  [7] IRanges_2.48.0              S4Vectors_0.52.2           
 #>  [9] BiocGenerics_0.60.1         generics_0.1.4             
 #> [11] MatrixGenerics_1.26.0       matrixStats_1.6.0          
 #> [13] clover_0.1.0.9000          
