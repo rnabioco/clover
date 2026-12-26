@@ -2,28 +2,36 @@
 % Please edit documentation in R/sprinzl.R
 \name{read_sprinzl_coords}
 \alias{read_sprinzl_coords}
-\title{Read Sprinzl coordinates from a global coordinates TSV file.}
+\title{Read Sprinzl coordinates from a TSV file.}
 \usage{
 read_sprinzl_coords(path)
 }
 \arguments{
-\item{path}{Path to a global coordinates TSV file (may be gzipped).}
+\item{path}{Path to a coordinate TSV file (may be gzipped).}
 }
 \value{
 A tibble with columns:
 \itemize{
 \item \code{trna_id}: tRNA identifier (e.g., \code{tRNA-Ala-AGC-1-1})
 \item \code{pos}: 1-based position in tRNA body
-\item \code{sprinzl_label}: Sprinzl position (character: "1", "20a", "47:e1", etc.)
-\item \code{global_index}: cross-tRNA universal alignment position
+\item \code{sprinzl_label}: Sprinzl position (character: "1", "20a", "e11", etc.)
+\item \code{global_index}: alignment column. The same Sprinzl label can have
+different values in different tRNAs, so compare tRNAs by
+\code{sprinzl_label} instead
 \item \code{region}: structural region (acceptor-stem, D-stem, D-loop, etc.)
 \item \code{residue}: reference nucleotide
 }
 }
 \description{
-Read a tRNAs-in-space global coordinates file and return a tibble with
-standardized column names. These files map each position of each tRNA
-to its Sprinzl numbering, structural region, and global alignment index.
+Read a coordinate file and return a tibble with standardized column
+names. These files map each position of each tRNA to its Sprinzl
+numbering, structural region, and alignment column.
+}
+\details{
+The bundled \emph{E. coli}, T4 and T5 files are made by
+\code{data-raw/sprinzl.R}, which aligns tRNAs to a tRNAscan-SE covariance
+model with Infernal. The bundled yeast files come from
+\href{https://github.com/lkwhite/tRNAs-in-space}{tRNAs-in-space}.
 }
 \examples{
 path <- clover_example("sprinzl/sacCer_global_coords.tsv.gz")

@@ -1,6 +1,6 @@
-#' Provide working directory for clover example files.
+#' Get the path to a clover example file.
 #'
-#' @param path path to file
+#' @param path path to the file, relative to `inst/extdata`
 #'
 #' @return A string with the path to the example file.
 #'

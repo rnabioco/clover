@@ -240,6 +240,7 @@ test_that("plot_chord_ror renders with mods annotation ring", {
 })
 
 test_that("compute_ror calculates correct values", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   odds_data <- tibble::tibble(
     pos1 = rep(20, 4),
     pos2 = rep(34, 4),

@@ -17,6 +17,9 @@ This provides Python (3.11+), lxml, R2R, and Infernal (cmalign).
 
 ### FASTA sequences (`fasta/`)
 
+This folder is git-ignored and is not in the repository, so add these files
+before running the pipeline.
+
 Mature tRNA sequences (without introns) for each organism. Most are sourced
 from [GtRNAdb](http://gtrnadb.ucsc.edu/) and include only one representative
 sequence per gene copy (named `tRNA-{AA}-{Anticodon}-{locus}-{copy}`).
@@ -74,7 +77,8 @@ For each tRNA isotype-anticodon pair, two files are generated:
 - `{tRNA-name}.json` -- Position metadata with fields:
   - `nucleotides`: list of `{pos, base, x, y}` dicts
   - `width`, `height`: SVG dimensions
-  - `lines`: base-pair line coordinates
+  - `lines`: always empty; R2R draws base pairs as paths, which the parser
+    does not read
   - `trna_name`: original tRNA identifier
   - `sequence`: RNA sequence
   - `structure`: dot-bracket secondary structure
@@ -88,9 +92,9 @@ included in the output.
 
 | Organism | CM | tRNAs |
 |---|---|---|
-| *Escherichia coli* K-12 MG1655 | `TRNAinf-bact.cm` | 39 |
+| *Escherichia coli* K-12 MG1655 | `TRNAinf-bact.cm` | 42 |
 | *Saccharomyces cerevisiae* S288c | `TRNAinf-euk.cm` | 38 |
-| *Homo sapiens* GRCh38 | `TRNAinf-euk.cm` | 47 |
+| *Homo sapiens* GRCh38 | `TRNAinf-euk.cm` | 48 |
 | T4 phage | `TRNAinf-bact.cm` | 8 |
 | GCE suppressor tRNAs | `TRNAinf-bact.cm` | 2 |
 

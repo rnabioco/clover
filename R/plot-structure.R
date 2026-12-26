@@ -1321,15 +1321,6 @@ add_structure_legend <- function(
     }
   }
 
-  # Also update width attribute if present
-  w_attr <- xml2::xml_attr(root, "width")
-  if (!is.na(w_attr)) {
-    w_val <- as.numeric(gsub("[^0-9.]", "", w_attr))
-    if (!is.na(w_val)) {
-      xml2::xml_set_attr(root, "width", as.character(w_val + 120))
-    }
-  }
-
   svg_doc
 }
 
@@ -1339,11 +1330,6 @@ add_end_labels <- function(svg_doc, nucs, metadata) {
   # Extract amino acid from tRNA name (e.g., "tRNA-Glu-TTC" -> "Glu")
   trna_name <- metadata$trna_name
   aa <- strsplit(trna_name, "-")[[1]][2]
-
-  # Remove R2R's amino acid indicator text (single letter beyond last
-
-  # nucleotide that doesn't match any position in the metadata)
-  remove_extra_aa_text(svg_doc, nucs)
 
   # Get last nucleotide (3' end)
   last_nuc <- nucs[nrow(nucs), ]
@@ -1427,43 +1413,6 @@ add_end_labels <- function(svg_doc, nucs, metadata) {
   )
 
   svg_doc
-}
-
-remove_extra_aa_text <- function(svg_doc, nucs) {
-  root <- xml2::xml_root(svg_doc)
-  tspans <- xml2::xml_find_all(root, ".//d1:tspan", xml2::xml_ns(svg_doc))
-
-  # Build lookup of all known nucleotide coordinates
-  nuc_coords <- data.frame(
-    x = nucs$x,
-    y = nucs$y
-  )
-
-  for (ts in tspans) {
-    tx <- as.numeric(xml2::xml_attr(ts, "x"))
-    ty <- as.numeric(xml2::xml_attr(ts, "y"))
-    text_content <- xml2::xml_text(ts)
-
-    if (is.na(tx) || is.na(ty)) {
-      next
-    }
-    # Only look for single-character nucleotide letters
-    if (nchar(text_content) != 1) {
-      next
-    }
-    if (!text_content %in% c("A", "C", "G", "U", "T")) {
-      next
-    }
-
-    # Check if this tspan matches any known nucleotide position
-    dists <- sqrt((nuc_coords$x - tx)^2 + (nuc_coords$y - ty)^2)
-    if (min(dists) > 0.1) {
-      # This text element doesn't match any nucleotide — it's the extra
-      # amino acid indicator from R2R. Hide it.
-      parent <- xml2::xml_parent(ts)
-      xml2::xml_set_attr(parent, "display", "none")
-    }
-  }
 }
 
 add_position_markers <- function(svg_doc, nucs, labels = NULL) {

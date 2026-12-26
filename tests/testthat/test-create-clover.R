@@ -8,6 +8,7 @@ test_that("read_fasta returns DNAStringSet with correct names", {
 })
 
 test_that("read_mod_annotations returns tibble with expected columns", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   tmp <- withr::local_tempfile(fileext = ".tsv")
   writeLines(
     c("ref\tpos\tmod_full\tmod1", "tRNA-Ala\t20\t1-methyladenosine\tm1A"),
@@ -123,4 +124,9 @@ test_that("create_clover() uses a supplied reference table", {
   rd <- SummarizedExperiment::rowData(se)
   expect_equal(rd$organism, tbl$organism[match(rd$ref, tbl$ref)])
   expect_equal(S4Vectors::metadata(se)$reference_table, tbl)
+})
+
+test_that("read_mod_annotations is deprecated", {
+  path <- clover_example("ecoli/mod_annotations.tsv")
+  expect_snapshot(. <- read_mod_annotations(path))
 })

@@ -51,8 +51,7 @@ expect_organism_works <- function(nuclear, mito, organism) {
     S4Vectors::metadata(se)$bcerror,
     value_col = "error_rate",
     ref_col = "name",
-    sprinzl_coords = coords,
-    position_order = "sprinzl"
+    sprinzl_coords = coords
   )
   expect_setequal(heatmap$name, trnas)
 

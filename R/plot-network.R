@@ -2,6 +2,13 @@
 
 #' Build a network from odds ratio data.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use [plot_chord_or()] or [plot_chord_ror()] to draw linked
+#' positions instead.
+#'
 #' Construct a tidygraph network from pairwise odds ratio or ROR data.
 #' Each node is a position (or isodecoder) and each edge represents a
 #' significant co-occurrence relationship. Requires the tidygraph and
@@ -29,6 +36,7 @@
 #' build_or_network(df)
 #' }
 build_or_network <- function(data, value_col = "ror", min_weight = 0) {
+  lifecycle::deprecate_warn("0.2.0", "build_or_network()", "plot_chord_ror()")
   rlang::check_installed("tidygraph", reason = "to build tRNA networks.")
   rlang::check_installed("igraph", reason = "to compute network metrics.")
 
@@ -71,6 +79,12 @@ build_or_network <- function(data, value_col = "ror", min_weight = 0) {
 
 #' Plot a network as an arc diagram.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use [plot_chord_or()] or [plot_chord_ror()] instead.
+#'
 #' Create a circular arc diagram from a tidygraph network built by
 #' [build_or_network()]. Requires the ggraph package.
 #'
@@ -102,6 +116,7 @@ plot_arc_diagram <- function(
   co_color = "steelblue",
   ex_color = "tomato"
 ) {
+  lifecycle::deprecate_warn("0.2.0", "plot_arc_diagram()", "plot_chord_ror()")
   rlang::check_installed("ggraph", reason = "to draw arc diagrams.")
 
   if (is.null(graph)) {

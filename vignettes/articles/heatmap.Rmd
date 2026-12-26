@@ -38,7 +38,6 @@ The bundled RDS contains pre-summarized bcerror data comparing wild-type
 #| label: load-data
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
 bcerror_summary <- bcerror_rds$bcerror_summary
-bcerror_charged <- bcerror_rds$bcerror_charged
 ```
 
 Compute the per-position delta (wt minus TruB-del). Positive values mean
@@ -459,7 +458,7 @@ from `modkit pileup`.
 ### From modkit extract (per-read calls)
 
 `summarize_mod_calls()` reads a `mod_calls.tsv.gz` file (from
-`modkit extract --call-code`) and computes per-position modification
+`modkit extract calls`) and computes per-position modification
 frequency --- the proportion of reads carrying a non-canonical base call
 at each position.
 
@@ -505,7 +504,8 @@ plot_mod_heatmap(
 `read_bedmethyl()` reads the 18-column bedMethyl format produced by
 `modkit pileup`. The `percent_mod` column contains the percentage of reads
 with a given modification at each position, which can be compared across
-conditions.
+conditions. bedMethyl positions are 0-based, so the code below adds 1 to match
+the Sprinzl coordinates.
 
 ```{r}
 #| label: modkit-pileup
@@ -518,7 +518,8 @@ mut_bed <- read_bedmethyl("mut_sample.bed.gz", min_cov = 10)
 bed_summary <- bind_rows(
   mutate(wt_bed, condition = "wt"),
   mutate(mut_bed, condition = "mut")
-)
+) |>
+  mutate(pos = pos + 1)
 
 # Compute delta using percent_mod (0-100 scale)
 bed_delta <- compute_bcerror_delta(

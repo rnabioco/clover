@@ -11,8 +11,7 @@ prep_mod_heatmap(
   sprinzl_coords,
   mods = NULL,
   strip_prefix = "^host-",
-  shorten_labels = TRUE,
-  position_order = c("table", "sprinzl")
+  shorten_labels = TRUE
 )
 }
 \arguments{
@@ -26,8 +25,8 @@ prep_mod_heatmap(
 \code{"ref"}.}
 
 \item{sprinzl_coords}{A tibble of Sprinzl coordinates from
-\code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}, with at least \code{trna_id}, \code{pos},
-\code{sprinzl_label}, and \code{global_index} columns.}
+\code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}, with at least \code{trna_id}, \code{pos}, and
+\code{sprinzl_label} columns.}
 
 \item{mods}{Optional tibble of modification annotations (e.g., from
 \code{\link[=modomics_mods]{modomics_mods()}}) with at least \code{ref} and \code{pos} columns. When
@@ -39,13 +38,6 @@ matching Sprinzl coordinates. Default \code{"^host-"}.}
 \item{shorten_labels}{Logical; if \code{TRUE} (default), create a
 \code{trna_label} column with shortened names (e.g.,
 \code{"tRNA-Glu-TTC-1-1"} becomes \code{"Glu-TTC"}).}
-
-\item{position_order}{How to order positions. \code{"table"} (default) uses
-\code{global_index}, which can put a few insertions such as \verb{20a} out of place
-when tRNAs of different lengths are combined. \code{"sprinzl"} uses the order
-of the Sprinzl labels from 5' to 3', with the variable arm as \code{e11}-\code{e17},
-\code{e1}-\code{e5}, \code{e27}-\code{e21}. Use it to combine nuclear and mitochondrial tRNAs,
-or tRNAs from several organisms.}
 }
 \value{
 A tibble ready for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}, with
@@ -54,8 +46,8 @@ A tibble ready for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}, with
 }
 \description{
 Join Sprinzl coordinates to a bcerror delta tibble, optionally
-annotate known modifications, order positions by canonical Sprinzl
-index, and shorten tRNA names for display.
+annotate known modifications, order positions from 5' to 3' with
+\code{\link[=order_sprinzl_positions]{order_sprinzl_positions()}}, and shorten tRNA names for display.
 }
 \examples{
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))

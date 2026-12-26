@@ -31,7 +31,7 @@ R package for analyzing and visualizing nanopore tRNA sequencing data.
 
 **Repository**: https://github.com/rnabioco/clover
 **Organization**: RNA Bioscience Initiative, University of Colorado Anschutz
-**Status**: Active development (v0.0.0.9000)
+**Status**: Active development (version in `DESCRIPTION`)
 
 ### Purpose
 
@@ -43,11 +43,13 @@ clover provides tools for:
 
 ### Data Model
 
-The package uses `SummarizedExperiment::RangedSummarizedExperiment` to store:
-- `counts`: Expression levels per tRNA
-- `bcerror`: Base-calling error rates per tRNA and position
-- Reference sequences (FASTA)
-- Modification annotations
+`create_clover()` returns a `SummarizedExperiment::SummarizedExperiment` with:
+- one assay, `counts`: expression levels per tRNA
+- `rowData`: `ref` and `seq_length`
+- `colData`: the sample sheet
+- `metadata`: `config`, `charging`, `bcerror`, `odds_ratios` and `fasta`, when available
+
+Base-calling error rates are a tibble in `metadata(se)$bcerror`, not an assay. Modification annotations come separately from `modomics_mods()`.
 
 ## Development
 
@@ -55,13 +57,13 @@ The package uses `SummarizedExperiment::RangedSummarizedExperiment` to store:
 
 - **Documentation**: roxygen2 with markdown support
 - **Testing**: testthat (edition 3)
-- **Vignettes**: Quarto and knitr
+- **Vignettes**: R Markdown with knitr
 - **Website**: pkgdown with rbitemplate
 - **Formatting**: Posit AIR
 
 ### Key Commands
 
-```bash
+```r
 # Install dependencies
 pak::pak("rnabioco/clover")
 
@@ -89,7 +91,7 @@ pkgdown::build_site()
 
 - Use tidyverse style (dplyr, tidyr, ggplot2)
 - roxygen2 for all exported functions
-- S4 classes extend Bioconductor base classes
+- No S4 classes of our own; use Bioconductor's `SummarizedExperiment`
 - Pipe-friendly function design
 
 ### Documentation
@@ -116,12 +118,7 @@ function_name <- function(arg) {
 
 ## Dependencies
 
-### Bioconductor
-- SummarizedExperiment
-- Biostrings
-
-### Tidyverse
-- dplyr, tidyr, readr, ggplot2, forcats
+`DESCRIPTION` is the list. The package builds on SummarizedExperiment, S4Vectors and Biostrings from Bioconductor, and on the tidyverse.
 
 ## Testing
 
@@ -136,9 +133,11 @@ testthat::test_file("tests/testthat/test-specific.R")
 
 ```
 R/                  # Source code
+src/                # C++ code (cpp11)
 man/                # Generated documentation (do not edit)
 tests/testthat/     # Unit tests
-vignettes/          # Quarto vignettes
+vignettes/          # R Markdown vignettes
+data-raw/           # Scripts that build bundled data
 inst/extdata/       # Example data files
 pkgdown/            # Website configuration
 ```

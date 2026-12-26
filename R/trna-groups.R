@@ -467,10 +467,7 @@ prep_group_heatmap <- function(
       .by = c("group", "sprinzl_label", "n_trnas")
     ) |>
     dplyr::mutate(
-      sprinzl_label = factor(
-        .data$sprinzl_label,
-        levels = sprinzl_levels(unique(.data$sprinzl_label))
-      )
+      sprinzl_label = order_sprinzl_positions(.data$sprinzl_label)
     ) |>
     dplyr::relocate("mean", .after = "sprinzl_label") |>
     dplyr::arrange(.data$group, .data$sprinzl_label)

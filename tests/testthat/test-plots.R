@@ -65,6 +65,24 @@ test_that("prep_mod_heatmap matches old yeast names that start with nuc-", {
   expect_equal(both$ref, old_names$ref)
 })
 
+test_that("prep_mod_heatmap orders bundled E. coli positions 5' to 3'", {
+  bcerror <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
+  delta <- compute_bcerror_delta(bcerror$bcerror_summary, delta = wt - tb)
+  sprinzl <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  result <- prep_mod_heatmap(delta, sprinzl_coords = sprinzl) |>
+    dplyr::arrange(.data$ref, .data$pos)
+
+  levels <- levels(result$sprinzl_label)
+  expect_equal(
+    levels[match("20", levels) + 0:4],
+    c("20", "20a", "20b", "21", "22")
+  )
+  rank <- split(as.integer(result$sprinzl_label), result$ref)
+  expect_equal(names(which(vapply(rank, is.unsorted, logical(1)))), character())
+})
+
 test_that("prep_mod_heatmap annotates modifications", {
   data <- tibble::tibble(
     ref = rep("host-tRNA-Glu-TTC-1-1", 2),

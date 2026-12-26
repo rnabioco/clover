@@ -191,7 +191,7 @@ load_cached_sequences <- function(organism) {
 #'
 #' @examples
 #' \donttest{
-#' fa <- clover_example("ecoli/validated.fa.gz")
+#' fa <- clover_example("ecoli/trna_only.fa.gz")
 #' mods <- fetch_modomics_mods(fa, "Escherichia coli")
 #' mods
 #' }

@@ -13,7 +13,9 @@ read_bedmethyl(path, min_cov = 1)
 }
 \value{
 A tibble with columns: \code{ref}, \code{pos}, \code{strand}, \code{mod_code},
-\code{n_valid}, \code{percent_mod}, \code{n_mod}, \code{n_canonical}.
+\code{n_valid}, \code{percent_mod}, \code{n_mod}, \code{n_canonical}. \code{pos} is the
+0-based start position from the file, so add 1 before joining to
+Sprinzl coordinates or other clover tables, which are 1-based.
 }
 \description{
 Read per-position modification percentages from a bedMethyl file
