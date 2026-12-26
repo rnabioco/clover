@@ -72,8 +72,8 @@ add_trna_groups <- function(
 #' group in `ref`, so it can go straight into [compute_charging_diffs()],
 #' [abundance_count_matrix()] or [charging_count_matrix()].
 #'
-#' Counts from entries for the uncharged tRNA stay separate, with
-#' `-uncharged` at the end of `ref`, as they are for single tRNAs.
+#' Older references have a second, `-uncharged` entry for each tRNA. Its counts
+#' stay separate, as they are for single tRNAs.
 #'
 #' @param charging_data Charging data for one or more samples, from
 #'   [read_pipeline_results()] or [read_charging_multi()].
@@ -502,8 +502,8 @@ count_bases <- function(trna, base) {
 #' @param level How far to group. See [add_trna_groups()].
 #' @param min_count Leave out a group in a sample with fewer reads than this.
 #'   Default `50`.
-#' @param entries Which reference entries to use when the reference has a
-#'   charged and an uncharged entry for each tRNA. The default follows the
+#' @param entries Only matters for older references, which have a second,
+#'   `-uncharged` entry for each tRNA. The default follows the
 #'   rest of clover: `"charged"` for charging, as in
 #'   [compute_charging_diffs()], and `"all"` for abundance. Many reads can sit
 #'   on the uncharged entries, so check how the choice affects your data.

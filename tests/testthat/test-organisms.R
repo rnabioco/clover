@@ -27,6 +27,8 @@ expect_organism_works <- function(nuclear, mito, organism) {
     \(x) chartr("U", "T", paste(x, collapse = "")),
     character(1)
   )
+  # The pipeline keeps the first of several identical tRNAs
+  sequences <- sequences[!duplicated(sequences)]
   trnas <- names(sequences)
 
   config <- local_pipeline_run(sequences)
@@ -44,10 +46,9 @@ expect_organism_works <- function(nuclear, mito, organism) {
     types = c("charging", "bcerror"),
     reference_table = table
   )
-  errors <- S4Vectors::metadata(se)$bcerror |>
-    dplyr::filter(is.na(.data$reference) | .data$reference == "charged")
+  expect_equal(unique(table$reference), NA_character_)
   heatmap <- prep_mod_heatmap(
-    errors,
+    S4Vectors::metadata(se)$bcerror,
     value_col = "error_rate",
     ref_col = "name",
     sprinzl_coords = coords,

@@ -27,8 +27,8 @@ nuclear and mitochondrial tRNA reads in the sample.}
 \item{min_count}{Leave out a group in a sample with fewer reads than this.
 Default \verb{50}.}
 
-\item{entries}{Which reference entries to use when the reference has a
-charged and an uncharged entry for each tRNA. The default follows the
+\item{entries}{Only matters for older references, which have a second,
+\verb{-uncharged} entry for each tRNA. The default follows the
 rest of clover: \code{"charged"} for charging, as in
 \code{\link[=compute_charging_diffs]{compute_charging_diffs()}}, and \code{"all"} for abundance. Many reads can sit
 on the uncharged entries, so check how the choice affects your data.}

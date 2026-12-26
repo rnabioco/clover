@@ -37,23 +37,25 @@ entry's name is kept.}
 A tibble with one row per FASTA entry, in FASTA order:
 \itemize{
 \item \code{ref}: the entry's name, exactly as the aligner reports it
-\item \code{name}: the tRNA the entry represents. Charged and uncharged entries for
-one tRNA share a name. \verb{host-}, \verb{nuc-}, a genome build such as \verb{hg38-},
+\item \code{name}: the tRNA the entry represents. In older references with a
+second, \code{-uncharged} entry for each tRNA, both share a name. \verb{host-}, \verb{nuc-}, a genome build such as \verb{hg38-},
 \code{-adapted} and \code{-uncharged} are removed, the anticodon is written with
 T, and \verb{mito-} and \verb{phage-} are kept
 \item \code{organism}
 \item \code{genome}: \code{"nuclear"}, \code{"mitochondrial"}, \code{"host"} or \code{"phage"}
 \item \code{amino_acid}, \code{anticodon}
-\item \code{reference}: \code{"charged"} or \code{"uncharged"}, or \code{NA} when the FASTA has
-no \code{-uncharged} entries
+\item \code{reference}: \code{NA} when each tRNA has one entry. In older references
+with two, \code{"uncharged"} for the entries named \code{-uncharged} and
+\code{"charged"} for the others. This describes the entry, not the reads
 \item \code{bases_before}, \code{bases_after}: number of bases on each side of the tRNA
 \item \code{bounds_from}: \code{"supplied"}, \code{"sequence"} or \code{"adapter"}
 }
 }
 \description{
 Nanopore tRNA reads are aligned to one FASTA that describes every tRNA in
-the sample: charged and uncharged versions, host and phage, nuclear and
-mitochondrial. \code{create_reference_table()} makes a table with one row per
+the sample: host and phage, nuclear and mitochondrial, and in older
+references a second, \code{-uncharged} entry for each tRNA.
+\code{create_reference_table()} makes a table with one row per
 FASTA entry, so that these facts can be read from columns instead of from
 the entry names. It works on any reference, whichever adapters it was built
 with, including one without adapters.

@@ -26,8 +26,8 @@ group in \code{ref}, so it can go straight into \code{\link[=compute_charging_di
 \code{\link[=abundance_count_matrix]{abundance_count_matrix()}} or \code{\link[=charging_count_matrix]{charging_count_matrix()}}.
 }
 \details{
-Counts from entries for the uncharged tRNA stay separate, with
-\verb{-uncharged} at the end of \code{ref}, as they are for single tRNAs.
+Older references have a second, \verb{-uncharged} entry for each tRNA. Its counts
+stay separate, as they are for single tRNAs.
 }
 \section{How well reads separate similar tRNAs}{
 It is not known how reliably nanopore reads align to the right one of

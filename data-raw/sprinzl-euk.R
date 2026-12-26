@@ -13,9 +13,10 @@
 #
 # Builds human (hg38), budding yeast (sacCer3) and fly (dm6) tables.
 #
-# Each tRNA has one entry, as in the E. coli table. aa-tRNA-seq references
-# list a tRNA twice, as "<name>" (charged) and "<name>-uncharged", but the two
-# differ only in the 3' adapter, so both forms share one set of labels.
+# Each tRNA has one entry, as in the E. coli table and in the references that
+# aa-tRNA-seq-pipeline builds. Older references list a tRNA twice, as "<name>"
+# and "<name>-uncharged". The two differ only in the 3' adapter, so both use the
+# labels of "<name>".
 #
 # Run from the package root:
 #   Rscript data-raw/sprinzl-euk.R

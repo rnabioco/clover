@@ -3,8 +3,9 @@
 #' Describe every entry in an alignment reference.
 #'
 #' Nanopore tRNA reads are aligned to one FASTA that describes every tRNA in
-#' the sample: charged and uncharged versions, host and phage, nuclear and
-#' mitochondrial. `create_reference_table()` makes a table with one row per
+#' the sample: host and phage, nuclear and mitochondrial, and in older
+#' references a second, `-uncharged` entry for each tRNA.
+#' `create_reference_table()` makes a table with one row per
 #' FASTA entry, so that these facts can be read from columns instead of from
 #' the entry names. It works on any reference, whichever adapters it was built
 #' with, including one without adapters.
@@ -45,15 +46,16 @@
 #'
 #' @return A tibble with one row per FASTA entry, in FASTA order:
 #'   - `ref`: the entry's name, exactly as the aligner reports it
-#'   - `name`: the tRNA the entry represents. Charged and uncharged entries for
-#'     one tRNA share a name. `host-`, `nuc-`, a genome build such as `hg38-`,
+#'   - `name`: the tRNA the entry represents. In older references with a
+#'     second, `-uncharged` entry for each tRNA, both share a name. `host-`, `nuc-`, a genome build such as `hg38-`,
 #'     `-adapted` and `-uncharged` are removed, the anticodon is written with
 #'     T, and `mito-` and `phage-` are kept
 #'   - `organism`
 #'   - `genome`: `"nuclear"`, `"mitochondrial"`, `"host"` or `"phage"`
 #'   - `amino_acid`, `anticodon`
-#'   - `reference`: `"charged"` or `"uncharged"`, or `NA` when the FASTA has
-#'     no `-uncharged` entries
+#'   - `reference`: `NA` when each tRNA has one entry. In older references
+#'     with two, `"uncharged"` for the entries named `-uncharged` and
+#'     `"charged"` for the others. This describes the entry, not the reads
 #'   - `bases_before`, `bases_after`: number of bases on each side of the tRNA
 #'   - `bounds_from`: `"supplied"`, `"sequence"` or `"adapter"`
 #'
