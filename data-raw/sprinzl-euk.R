@@ -10,10 +10,10 @@
 # (TRNAinf-euk-SeC.cm), whose columns follow a different layout.
 #
 # Run from the package root:
-#   Rscript data-raw/sprinzl-euk.R [path/to/hg38-mito-and-nuclear-tRNAs.fa]
+#   Rscript data-raw/sprinzl-euk.R
 #
-# The default input is the FASTA in a sibling checkout of tRNAs-in-space.
-# Only names starting with "nuc-" are used.
+# Sequences are downloaded from GtRNAdb into data-raw/structures/fasta (an
+# existing file there is reused); see prepare_gtrnadb_fasta().
 #
 # Prerequisites:
 #   - cmalign (Infernal) on PATH
@@ -21,30 +21,21 @@
 
 source("data-raw/sprinzl-functions.R")
 
-args <- commandArgs(trailingOnly = TRUE)
-hg38_fasta <- if (length(args) >= 1) {
-  args[1]
-} else {
-  "../tRNAs-in-space/fastas/hg38-mito-and-nuclear-tRNAs.fa"
-}
-
 cm_file <- "data-raw/structures/TRNAinf-euk.cm"
 out_dir <- "inst/extdata/sprinzl"
 fasta_dir <- "data-raw/structures/fasta"
 dir.create(fasta_dir, showWarnings = FALSE, recursive = TRUE)
 
-# Write the nuclear tRNAs, without SeC, to their own FASTA
-extract_nuclear_fasta <- function(fasta_path, output_path) {
-  fa <- Biostrings::readDNAStringSet(fasta_path)
-  keep <- grepl("^nuc-", names(fa)) & !grepl("-SeC-", names(fa))
-  fa <- fa[keep]
-  Biostrings::writeXStringSet(fa, output_path)
-  cli::cli_inform("Wrote {length(fa)} nuclear tRNA{?s} to {output_path}.")
-  output_path
-}
-
 # Record how a table was built, next to it in inst/extdata/sprinzl
-write_provenance <- function(path, table, input_fasta, cm_path, n_trnas) {
+write_provenance <- function(
+  path,
+  table,
+  input_fasta,
+  cm_path,
+  n_trnas,
+  cca = "3' CCA removed before alignment and labeled 74-76",
+  extra = character()
+) {
   md5 <- \(f) unname(tools::md5sum(f))
   cm_name <- sub(
     "^NAME\\s+",
@@ -52,65 +43,97 @@ write_provenance <- function(path, table, input_fasta, cm_path, n_trnas) {
     grep("^NAME", readLines(cm_path, n = 5), value = TRUE)[1]
   )
   cmalign_version <- system2("cmalign", "-h", stdout = TRUE)[2]
-  input_commit <- suppressWarnings(tryCatch(
-    system2(
-      "git",
-      c(
-        "-C",
-        dirname(input_fasta),
-        "log",
-        "-1",
-        "--format=%H",
-        "--",
-        basename(input_fasta)
-      ),
-      stdout = TRUE,
-      stderr = FALSE
-    )[1],
-    error = function(e) NA_character_
-  ))
   lines <- c(
     paste("table:", table),
     paste("built:", format(Sys.Date())),
     paste("script: data-raw/sprinzl-euk.R"),
     paste("input_fasta:", basename(input_fasta)),
     paste("input_fasta_md5:", md5(input_fasta)),
-    paste("input_fasta_commit:", input_commit),
     paste("cm:", basename(cm_path), paste0("(", cm_name, ")")),
     paste("cm_md5:", md5(cm_path)),
     paste("cmalign:", sub("^#\\s*", "", cmalign_version)),
     paste("trnas:", n_trnas),
     "excluded: selenocysteine (SeC) tRNAs, mitochondrial tRNAs",
-    "cca: 3' CCA removed before alignment and labeled 74-76"
+    paste("cca:", cca),
+    extra
   )
   writeLines(lines, path)
   cli::cli_inform("Wrote provenance to {path}.")
 }
 
-# --- Human nuclear tRNAs ---
+# --- Build a table from GtRNAdb ---
+
+# GtRNAdb's mature tRNA FASTAs have introns removed and no 3' CCA, because
+# CCA is added after transcription and is not in the genome. They are in RNA
+# and name each tRNA "<Genus_species>_tRNA-...". prepare_gtrnadb_fasta()
+# renames to "nuc-tRNA-...", as in the yeast table, converts U to T for
+# readDNAStringSet(), drops SeC and undetermined (Und-NNN) tRNAs, and
+# appends CCA to every sequence. CCA goes on every sequence, not only those
+# that lack it, because some acceptor stems end in CCA by chance; with
+# strip_cca = TRUE generate_sprinzl_coords() then removes exactly the tail
+# added here.
+prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
+  fa <- Biostrings::readRNAStringSet(fasta_path)
+  ids <- sub(" .*", "", names(fa))
+  ids <- sub("^.*?_(tRNA-)", "nuc-\\1", ids, perl = TRUE)
+  keep <- !grepl("-(SeC|Und)-", ids)
+  seqs <- paste0(chartr("U", "T", as.character(fa[keep])), "CCA")
+  dna <- Biostrings::DNAStringSet(stats::setNames(seqs, ids[keep]))
+  Biostrings::writeXStringSet(dna, output_path)
+  cli::cli_inform(
+    "Wrote {length(dna)} nuclear tRNA{?s} to {output_path}; left out {sum(!keep)} SeC or Und tRNA{?s}."
+  )
+  output_path
+}
+
+gtrnadb_url <- "https://gtrnadb.ucsc.edu/genomes/eukaryota"
+
+build_gtrnadb <- function(name, genome_dir, genome) {
+  src_url <- paste0(
+    gtrnadb_url,
+    "/",
+    genome_dir,
+    "/",
+    genome,
+    "-mature-tRNAs.fa"
+  )
+  src_fasta <- file.path(fasta_dir, basename(src_url))
+  if (!file.exists(src_fasta)) {
+    utils::download.file(src_url, src_fasta, quiet = TRUE)
+  }
+  nuc_fasta <- file.path(fasta_dir, paste0(name, "-nuclear-tRNAs.fa"))
+  prepare_gtrnadb_fasta(src_fasta, nuc_fasta)
+
+  coords <- generate_sprinzl_coords(
+    nuc_fasta,
+    cm_file,
+    strip_cca = TRUE,
+    id_prefix = "^$"
+  )
+  fname <- paste0(name, "_global_coords.tsv.gz")
+  readr::write_tsv(coords, file.path(out_dir, fname))
+  cli::cli_inform(
+    "Saved {nrow(coords)} position{?s} for {length(unique(coords$trna_id))} tRNA{?s} to {fname}."
+  )
+  write_provenance(
+    file.path(out_dir, paste0(name, "_global_coords.provenance.txt")),
+    table = fname,
+    input_fasta = src_fasta,
+    cm_path = cm_file,
+    n_trnas = length(unique(coords$trna_id)),
+    cca = paste(
+      "input has no 3' CCA; CCA appended to every sequence, removed before",
+      "alignment and labeled 74-76"
+    ),
+    extra = c(
+      paste("source:", src_url),
+      "also excluded: undetermined isotype (Und-NNN) tRNAs"
+    )
+  )
+  coords
+}
 
 cli::cli_h1("Human nuclear tRNAs")
-
-hg38_nuc_fasta <- file.path(fasta_dir, "hg38-nuclear-tRNAs.fa")
-extract_nuclear_fasta(hg38_fasta, hg38_nuc_fasta)
-
-hg38_coords <- generate_sprinzl_coords(
-  hg38_nuc_fasta,
-  cm_file,
-  strip_cca = TRUE,
-  id_prefix = "^$"
-)
-fname <- "hg38_global_coords.tsv.gz"
-readr::write_tsv(hg38_coords, file.path(out_dir, fname))
-cli::cli_inform(
-  "Saved {nrow(hg38_coords)} position{?s} for {length(unique(hg38_coords$trna_id))} tRNA{?s} to {fname}."
-)
-write_provenance(
-  file.path(out_dir, "hg38_global_coords.provenance.txt"),
-  table = fname,
-  input_fasta = hg38_fasta,
-  cm_path = cm_file,
-  n_trnas = length(unique(hg38_coords$trna_id))
-)
+hg38_coords <- build_gtrnadb("hg38", "Hsapi38", "hg38")
 
 cli::cli_h1("Done")

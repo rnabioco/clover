@@ -1,6 +1,6 @@
 # clover 0.1.0.9000 (development version)
 
-* clover now bundles Sprinzl coordinates for 431 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each tRNA to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Selenocysteine tRNA is not included. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
+* clover now bundles Sprinzl coordinates for 431 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Selenocysteine tRNA is not included. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted its D-loop labels and left 9 of its bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
 
