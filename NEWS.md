@@ -1,5 +1,7 @@
 # clover 0.1.0.9000 (development version)
 
+* `plot_chord_or()` and `plot_chord_ror()` with `sprinzl_coords` now color every nucleotide and keep each chord's own color. Uridines had no color in the nucleotide ring, because the coordinate tables write them as T and the palette as U. Chords could take the color of another pair when pairs without a Sprinzl label, such as those with the charging position 999, were dropped.
+
 * `plot_volcano()` now labels its y axis "adjusted p-value". It has always plotted the adjusted p-values in the `padj` column, but the axis said "p-value". The points and the cutoff line do not move.
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
