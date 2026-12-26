@@ -1,12 +1,13 @@
 # E. coli test data
 
 Example data from a T4 phage infection time-course experiment on wild-type
-*E. coli* K-12 at 15 minutes post-infection. Data were generated with the
-[aa-tRNA-seq-pipeline](https://github.com/rnabioco/aa-tRNA-seq-pipeline).
+*E. coli* K-12 at 15 minutes post-infection. `bcerror_summary.rds` compares
+uninfected wild-type and TruB-deletion cells instead. Data were generated with
+the [aa-tRNA-seq-pipeline](https://github.com/rnabioco/aa-tRNA-seq-pipeline).
 
 ## Samples
 
-6 samples (3 biological replicates per condition):
+Pipeline output is included for 6 samples (3 biological replicates per condition):
 
 | Sample | Condition |
 |--------|-----------|
@@ -17,40 +18,36 @@ Example data from a T4 phage infection time-course experiment on wild-type
 
 ### Pipeline output (`summary/tables/{sample}/`)
 
-These TSV files are subsets of the full pipeline output, containing 7 host
-tRNAs (charged + uncharged). They are used by `create_clover()` to
-demonstrate the data-loading workflow.
+These files are used by `create_clover()` to demonstrate the data-loading
+workflow. The bcerror files hold 5 host tRNAs, the odds ratio files 7 host
+tRNAs, and the charging files all 95 tRNAs (87 host, 8 phage).
 
-- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates
+In the bcerror and charging files each tRNA has two reference entries, for
+example `host-tRNA-Ala-GGC-1-1` and `host-tRNA-Ala-GGC-1-1-uncharged`. The
+suffix names the adapter in the reference sequence. Both entries can hold
+charged and uncharged reads.
+
+- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates. These
+  files come from an older pipeline version, so `Position` counts from the
+  start of the 5' adapter. Subtract 24 to get the position in the tRNA (#41)
 - `{sample}.charging.cpm.tsv.gz` -- charging counts per million
 - `{sample}.odds_ratios_filtered.tsv.gz` -- pairwise modification co-occurrence (BH-filtered)
 - `{sample}.align_stats.tsv.gz` -- alignment statistics
 
 ### Preprocessed data
 
-- **`bcerror_summary.rds`** -- Preprocessed bcerror data for 10 tRNAs (5
-  most abundant + 5 least abundant), used by the vignette for the
-  `plot_mod_heatmap()` and `plot_mod_landscape()` examples. Contains a list
-  with two tibbles:
+- **`bcerror_summary.rds`** -- Preprocessed bcerror data for 10 host tRNAs in
+  wild-type (`wt`) and TruB-deletion (`tb`) cells, 3 uninfected replicates
+  each. Positions count from the first tRNA nucleotide. Used by the vignettes
+  for the `plot_mod_heatmap()` and `plot_mod_landscape()` examples. Contains a
+  list with two tibbles:
   - `bcerror_charged`: per-sample error rates (ref, pos, error_rate, mis,
     condition, sample_id)
   - `bcerror_summary`: mean error rates across replicates (ref, pos,
     condition, mean_error, mean_mis)
 
-  The 10 tRNAs were chosen to span the abundance range:
-
-  | tRNA | Category |
-  |------|----------|
-  | host-tRNA-Glu-TTC-1-1 | Most abundant |
-  | host-tRNA-Thr-TGT-1-1 | Most abundant |
-  | host-tRNA-Ile-GAT-1-1 | Most abundant |
-  | host-tRNA-Phe-GAA-1-1 | Most abundant |
-  | host-tRNA-Ser-GCT-1-1 | Most abundant |
-  | host-tRNA-Gly-CCC-1-1 | Least abundant |
-  | host-tRNA-Ala-GGC-1-1 | Least abundant |
-  | host-tRNA-Arg-CCG-1-1 | Least abundant |
-  | host-tRNA-Arg-CCT-1-1 | Least abundant |
-  | host-tRNA-Ser-CGA-1-1 | Least abundant |
+  The tRNAs are Asn-GTT, Glu-TTC, Gly-CCC, Ile-GAT, Leu-CAG, Phe-GAA, Ser-GCT,
+  Thr-TGT, Trp-CCA and Tyr-GTA, all copy 1-1.
 
 ### Minimal example files
 
@@ -59,18 +56,21 @@ Small example files used in roxygen `@examples`:
 - `counts.tsv` -- 3-row counts file for `read_counts()`
 - `mod_annotations.tsv` -- 3-row modification annotations for `read_mod_annotations()`
 - `mod_calls.tsv.gz` -- synthetic mod calls (15 reads, 1 tRNA) for `compute_odds_ratios()`
+  and `summarize_mod_calls()`
 
 ### Other files
 
 - `config.yaml` -- pipeline configuration file (used by `create_clover()`)
 - `samples.tsv` -- sample sheet
-- `validated.fa.gz` -- reference tRNA FASTA sequences
+- `validated.fa.gz` -- reference sequences with adapters (190 entries: 95 tRNAs,
+  each with and without `-uncharged`)
+- `trna_only.fa.gz` -- the same 95 tRNAs without adapters
 
 ## Provenance
 
 Source data: `/beevol/home/jhessel/devel/rnabioco/2026-phage-infection/results/`
 
-The pipeline TSV subsets were created by filtering the full output to 5
-tRNAs. The `bcerror_summary.rds` was created by reading the full bcerror
+The bcerror and odds ratio files were created by filtering the full output to
+a few tRNAs. The `bcerror_summary.rds` was created by reading the full bcerror
 TSVs for 10 tRNAs, filtering to charged species, and summarizing mean
 error rates per position per condition across the 3 replicates.
