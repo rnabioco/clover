@@ -8,7 +8,8 @@ plot_pcoa_rewiring(
   pcoa_result,
   rewiring_scores,
   title = "PCoA of tRNA rewiring",
-  n_label = 10
+  n_label = 10,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -22,6 +23,9 @@ with at least \code{isodecoder}, \code{euclidean_magnitude}, and
 \item{title}{Plot title. Default \code{"PCoA of tRNA rewiring"}.}
 
 \item{n_label}{Number of top isodecoders to label. Default \code{10}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

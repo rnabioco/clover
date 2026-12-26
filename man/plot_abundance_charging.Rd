@@ -14,7 +14,8 @@ plot_abundance_charging(
   label_size = 3,
   shorten = TRUE,
   source_col = NULL,
-  error_bars = TRUE
+  error_bars = TRUE,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -51,6 +52,9 @@ column must exist in \code{deseq_res}. Default \code{NULL}.}
 \item{error_bars}{Logical; if \code{TRUE} (default), draw horizontal
 error bars (\code{lfcSE}) on significant points. Requires an \code{lfcSE}
 column in \code{deseq_res}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

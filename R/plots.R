@@ -533,6 +533,8 @@ plot_mod_heatmap <- function(
 #' @param sig_color Color for significant points. Default `"#D55E00"`.
 #' @param nonsig_color Color for non-significant points. Default
 #'   `"grey60"`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -555,9 +557,32 @@ plot_volcano <- function(
   point_size = 1.5,
   label_size = 3,
   sig_color = "#D55E00",
-  nonsig_color = "grey60"
+  nonsig_color = "grey60",
+  show_left_out = TRUE
 ) {
   rlang::check_installed("ggrepel", reason = "to label significant points.")
+
+  left_out <- dplyr::bind_rows(
+    find_missing_values(
+      data,
+      "log2FoldChange",
+      data[[lab_col]],
+      "No fold change",
+      kind = "tRNA"
+    ),
+    find_missing_values(
+      data[!is.na(data$log2FoldChange), ],
+      "padj",
+      data[[lab_col]][!is.na(data$log2FoldChange)],
+      "No adjusted p-value",
+      kind = "tRNA"
+    )
+  )
+  data <- dplyr::filter(
+    data,
+    !is.na(.data$log2FoldChange),
+    !is.na(.data$padj)
+  )
 
   p <- ggplot(data, aes(x = .data$log2FoldChange, y = -log10(.data$padj))) +
     geom_point(
@@ -591,7 +616,7 @@ plot_volcano <- function(
     theme(legend.position = "none") +
     theme_markdown_axes()
 
-  p
+  add_left_out(p, left_out, show_left_out)
 }
 
 #' Plot abundance changes versus charging ratio changes.
@@ -625,6 +650,8 @@ plot_volcano <- function(
 #' @param error_bars Logical; if `TRUE` (default), draw horizontal
 #'   error bars (`lfcSE`) on significant points. Requires an `lfcSE`
 #'   column in `deseq_res`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -652,11 +679,50 @@ plot_abundance_charging <- function(
   label_size = 3,
   shorten = TRUE,
   source_col = NULL,
-  error_bars = TRUE
+  error_bars = TRUE,
+  show_left_out = TRUE
 ) {
   rlang::check_installed("ggrepel", reason = "to label significant points.")
 
   data <- dplyr::inner_join(deseq_res, charging_diffs, by = "ref")
+  if (nrow(data) == 0 && nrow(deseq_res) > 0 && nrow(charging_diffs) > 0) {
+    cli_abort(c(
+      "No tRNA name in {.arg deseq_res} matches {.arg charging_diffs}.",
+      i = "{.arg deseq_res} has names like {.val {deseq_res$ref[1]}}.",
+      i = "{.arg charging_diffs} has names like {.val {charging_diffs$ref[1]}}."
+    ))
+  }
+  only <- list(
+    "No charging result" = setdiff(deseq_res$ref, charging_diffs$ref),
+    "No abundance result" = setdiff(charging_diffs$ref, deseq_res$ref)
+  )
+  left_out <- dplyr::bind_rows(
+    new_left_out(
+      kind = rep("tRNA", sum(lengths(only))),
+      trna = unlist(only, use.names = FALSE),
+      item = rep(NA_character_, sum(lengths(only))),
+      why = rep(names(only), lengths(only))
+    ),
+    find_missing_values(
+      data,
+      "log2FoldChange",
+      data$ref,
+      "No fold change",
+      kind = "tRNA"
+    ),
+    find_missing_values(
+      data[!is.na(data$log2FoldChange), ],
+      "diff",
+      data$ref[!is.na(data$log2FoldChange)],
+      "No charging difference",
+      kind = "tRNA"
+    )
+  )
+  data <- dplyr::filter(
+    data,
+    !is.na(.data$log2FoldChange),
+    !is.na(.data$diff)
+  )
 
   if (shorten) {
     data <- dplyr::mutate(
@@ -749,7 +815,7 @@ plot_abundance_charging <- function(
       facet_wrap(vars(.data[[source_col]]), scales = "free")
   }
 
-  p
+  add_left_out(p, left_out, show_left_out)
 }
 
 #' Plot per-tRNA charging ratio differences.
@@ -769,6 +835,8 @@ plot_abundance_charging <- function(
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names on
 #'   the y-axis, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
 #'   would share a label keep more of their name, so each has its own.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -786,8 +854,16 @@ plot_charging_diffs <- function(
   point_size = 2.5,
   source_col = NULL,
   label_col = "ref",
-  shorten = TRUE
+  shorten = TRUE,
+  show_left_out = TRUE
 ) {
+  left_out <- find_missing_values(
+    data,
+    "diff",
+    data[[label_col]],
+    "No charging difference",
+    kind = "tRNA"
+  )
   if (shorten) {
     data <- dplyr::mutate(
       data,
@@ -799,6 +875,9 @@ plot_charging_diffs <- function(
       .plot_label = .data[[label_col]]
     )
   }
+
+  # Labels are made first, so that they don't depend on what is left out
+  data <- dplyr::filter(data, !is.na(.data$diff))
 
   p <- ggplot(
     data,
@@ -821,7 +900,7 @@ plot_charging_diffs <- function(
       facet_wrap(vars(.data[[source_col]]), scales = "free_y")
   }
 
-  p
+  add_left_out(p, left_out, show_left_out)
 }
 
 #' Plot per-tRNA charging ratios.
@@ -843,6 +922,8 @@ plot_charging_diffs <- function(
 #' @param point_size Numeric size for [ggplot2::geom_jitter()]. Default
 #'   `0.8`.
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -861,8 +942,18 @@ plot_charging_ratios <- function(
   facet_col = NULL,
   shorten = TRUE,
   point_size = 0.8,
-  point_alpha = 0.4
+  point_alpha = 0.4,
+  show_left_out = TRUE
 ) {
+  left_out <- find_missing_values(
+    data,
+    "charging_ratio",
+    data$ref,
+    "No charging ratio"
+  )
+  if ("sample_id" %in% names(data)) {
+    left_out$item <- as.character(data$sample_id[is.na(data$charging_ratio)])
+  }
   if (shorten) {
     data <- dplyr::mutate(
       data,
@@ -871,6 +962,8 @@ plot_charging_ratios <- function(
   } else {
     data <- dplyr::mutate(data, .plot_label = .data$ref)
   }
+
+  data <- dplyr::filter(data, !is.na(.data$charging_ratio))
 
   p <- ggplot(
     data,
@@ -901,7 +994,7 @@ plot_charging_ratios <- function(
       )
   }
 
-  p
+  add_left_out(p, left_out, show_left_out)
 }
 
 #' Plot per-position base-calling error profiles.
@@ -920,6 +1013,8 @@ plot_charging_ratios <- function(
 #'   Default `c(ctl = "#0072B2", inf = "#D55E00")`.
 #' @param ncol Number of columns for [ggplot2::facet_wrap()]. Default
 #'   `1`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -938,11 +1033,41 @@ plot_bcerror_profile <- function(
   refs = NULL,
   mods = NULL,
   colors = c(ctl = "#0072B2", inf = "#D55E00"),
-  ncol = 1
+  ncol = 1,
+  show_left_out = TRUE
 ) {
+  absent <- setdiff(refs, data$ref)
+  if (length(absent) > 0 && length(absent) == length(unique(refs))) {
+    cli_abort(c(
+      "No tRNA name in {.arg refs} matches {.arg data}.",
+      i = "{.arg refs} has names like {.val {refs[1]}}.",
+      i = "{.arg data} has names like {.val {data$ref[1]}}."
+    ))
+  }
   if (!is.null(refs)) {
     data <- dplyr::filter(data, .data$ref %in% refs)
   }
+
+  no_error <- find_missing_values(
+    data,
+    "mean_error",
+    data$ref,
+    "No error rate"
+  )
+  no_error$item <- paste("position", data$pos[is.na(data$mean_error)])
+  left_out <- dplyr::bind_rows(
+    new_left_out(
+      kind = rep("tRNA", length(absent)),
+      trna = absent,
+      item = rep(NA_character_, length(absent)),
+      why = rep(
+        paste("Not in the data, which has names like", data$ref[1]),
+        length(absent)
+      )
+    ),
+    no_error
+  )
+  data <- dplyr::filter(data, !is.na(.data$mean_error))
 
   p <- ggplot(
     data,
@@ -966,7 +1091,7 @@ plot_bcerror_profile <- function(
       )
   }
 
-  p +
+  p <- p +
     facet_wrap(vars(.data$ref), ncol = ncol, scales = "free_y") +
     scale_color_manual(values = colors) +
     labs(
@@ -975,6 +1100,8 @@ plot_bcerror_profile <- function(
     ) +
     cowplot::theme_minimal_hgrid() +
     theme(legend.position = "top")
+
+  add_left_out(p, left_out, show_left_out)
 }
 
 # Modification landscape helpers -----------------------------------------------
@@ -1104,6 +1231,8 @@ create_sprinzl_axis <- function(data, pos_col, sprinzl_col, mod_col = NULL) {
 #' @param title Plot title. Default `NULL`.
 #' @param heights Numeric vector of relative panel heights. Default
 #'   `NULL` (equal heights).
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A patchwork object combining stacked ggplot panels.
 #'
@@ -1125,12 +1254,22 @@ plot_mod_landscape <- function(
   sprinzl_col = NULL,
   mod_col = NULL,
   title = NULL,
-  heights = NULL
+  heights = NULL,
+  show_left_out = TRUE
 ) {
   rlang::check_installed(
     "patchwork",
     reason = "to stack landscape panels."
   )
+
+  left_out <- purrr::map(metrics, function(metric) {
+    trna <- if ("ref" %in% names(data)) data$ref else rep(NA, nrow(data))
+    rows <- find_missing_values(data, metric, trna, paste("No", metric))
+    rows$item <- paste("position", data[[pos_col]][is.na(data[[metric]])])
+    rows
+  }) |>
+    dplyr::bind_rows()
+  inform_left_out(left_out)
 
   region_layers <- if (!is.null(region_col)) {
     add_region_shading(data, pos_col, region_col)
@@ -1148,8 +1287,8 @@ plot_mod_landscape <- function(
 
     p <- ggplot(data, aes(x = .data[[pos_col]], y = .data[[metric]])) +
       region_layers +
-      geom_line(linewidth = 0.5) +
-      geom_point(size = 0.8) +
+      geom_line(linewidth = 0.5, na.rm = TRUE) +
+      geom_point(size = 0.8, na.rm = TRUE) +
       labs(y = metric) +
       cowplot::theme_minimal_hgrid()
 
@@ -1177,9 +1316,10 @@ plot_mod_landscape <- function(
 
   combined <- patchwork::wrap_plots(panels, ncol = 1, heights = heights)
 
-  if (!is.null(title)) {
+  caption <- if (show_left_out) left_out_caption(left_out)
+  if (!is.null(title) || !is.null(caption)) {
     combined <- combined +
-      patchwork::plot_annotation(title = title)
+      patchwork::plot_annotation(title = title, caption = caption)
   }
 
   combined
@@ -1200,6 +1340,8 @@ plot_mod_landscape <- function(
 #'   `n_nonzero` columns.
 #' @param title Plot title. Default `"PCoA of tRNA rewiring"`.
 #' @param n_label Number of top isodecoders to label. Default `10`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -1223,11 +1365,24 @@ plot_pcoa_rewiring <- function(
   pcoa_result,
   rewiring_scores,
   title = "PCoA of tRNA rewiring",
-  n_label = 10
+  n_label = 10,
+  show_left_out = TRUE
 ) {
+  placed <- pcoa_result$coordinates$isodecoder
+  scored <- rewiring_scores$isodecoder
+  only <- list(
+    "No rewiring score" = setdiff(placed, scored),
+    "No PCoA coordinates" = setdiff(scored, placed)
+  )
+  left_out <- new_left_out(
+    kind = rep("tRNA", sum(lengths(only))),
+    trna = unlist(only, use.names = FALSE),
+    item = rep(NA_character_, sum(lengths(only))),
+    why = rep(names(only), lengths(only))
+  )
   rlang::check_installed("ggrepel", reason = "to label top isodecoders.")
 
-  plot_data <- dplyr::left_join(
+  plot_data <- dplyr::inner_join(
     pcoa_result$coordinates,
     rewiring_scores,
     by = "isodecoder"
@@ -1247,7 +1402,7 @@ plot_pcoa_rewiring <- function(
     )
   )
 
-  ggplot(plot_data, aes(x = .data$PC1, y = .data$PC2)) +
+  p <- ggplot(plot_data, aes(x = .data$PC1, y = .data$PC2)) +
     geom_point(
       aes(size = .data$n_nonzero, color = .data$euclidean_magnitude),
       alpha = 0.7
@@ -1276,4 +1431,6 @@ plot_pcoa_rewiring <- function(
     ) +
     cowplot::theme_cowplot() +
     theme(legend.position = "right")
+
+  add_left_out(p, left_out, show_left_out)
 }

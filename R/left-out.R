@@ -38,7 +38,10 @@ count_left_out <- function(left_out) {
       if (kind == "tRNA") {
         return(plural(nrow(rows), "tRNA"))
       }
-      trnas <- dplyr::n_distinct(rows$trna)
+      trnas <- dplyr::n_distinct(rows$trna, na.rm = TRUE)
+      if (trnas == 0) {
+        return(plural(nrow(rows), kind))
+      }
       paste(plural(nrow(rows), kind), "in", plural(trnas, "tRNA"))
     },
     character(1)
@@ -57,6 +60,8 @@ inform_left_out <- function(left_out) {
     function(rows) {
       named <- if (rows$kind[1] == "tRNA") {
         rows$trna
+      } else if (all(is.na(rows$trna))) {
+        rows$item
       } else {
         items <- split(rows$item, factor(rows$trna, unique(rows$trna)))
         paste(names(items), vapply(items, paste, "", collapse = ", "))
@@ -89,6 +94,26 @@ left_out_caption <- function(left_out, caption = NULL, marked = FALSE) {
     line <- paste0(line, ". * marks a tRNA with bases not shown")
   }
   paste(c(caption, line), collapse = "\n")
+}
+
+# Report what a plot leaves out, then add the line under it
+add_left_out <- function(p, left_out, show_left_out = TRUE) {
+  inform_left_out(left_out)
+  if (show_left_out && nrow(left_out) > 0) {
+    p <- p + labs(caption = left_out_caption(left_out))
+  }
+  p
+}
+
+# Rows of `data` in which `col` has no value, as things left out
+find_missing_values <- function(data, col, trna, why, kind = "value") {
+  rows <- which(is.na(data[[col]]))
+  new_left_out(
+    kind = rep(kind, length(rows)),
+    trna = as.character(trna[rows]),
+    item = rep(col, length(rows)),
+    why = rep(why, length(rows))
+  )
 }
 
 # Bases with no Sprinzl number -------------------------------------------------

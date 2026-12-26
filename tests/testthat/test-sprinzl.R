@@ -408,3 +408,12 @@ test_that("heatmaps say when a tRNA has no Sprinzl positions", {
 test_that("trna_regions is deprecated", {
   expect_snapshot(. <- trna_regions())
 })
+
+test_that("no eukaryotic nuclear tRNA uses a Sprinzl number twice", {
+  for (name in c("hg38", "sacCer", "dm6")) {
+    path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
+    coords <- read_sprinzl_coords(clover_example(path))
+    coords <- coords[!is.na(coords$sprinzl_label), ]
+    expect_equal(anyDuplicated(coords[c("trna_id", "sprinzl_label")]), 0)
+  }
+})

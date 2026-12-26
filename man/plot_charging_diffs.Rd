@@ -9,7 +9,8 @@ plot_charging_diffs(
   point_size = 2.5,
   source_col = NULL,
   label_col = "ref",
-  shorten = TRUE
+  shorten = TRUE,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -28,6 +29,9 @@ Default \code{"ref"}.}
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names on
 the y-axis, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
 would share a label keep more of their name, so each has its own.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

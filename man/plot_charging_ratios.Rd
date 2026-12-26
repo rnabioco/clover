@@ -10,7 +10,8 @@ plot_charging_ratios(
   facet_col = NULL,
   shorten = TRUE,
   point_size = 0.8,
-  point_alpha = 0.4
+  point_alpha = 0.4,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -33,6 +34,9 @@ would share a label keep more of their name, so each has its own.}
 \code{0.8}.}
 
 \item{point_alpha}{Numeric alpha for jittered points. Default \code{0.4}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

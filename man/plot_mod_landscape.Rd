@@ -12,7 +12,8 @@ plot_mod_landscape(
   sprinzl_col = NULL,
   mod_col = NULL,
   title = NULL,
-  heights = NULL
+  heights = NULL,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -39,6 +40,9 @@ ggtext). Default \code{NULL}.}
 
 \item{heights}{Numeric vector of relative panel heights. Default
 \code{NULL} (equal heights).}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A patchwork object combining stacked ggplot panels.

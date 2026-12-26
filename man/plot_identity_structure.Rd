@@ -11,6 +11,7 @@ plot_identity_structure(
   trna_id = NULL,
   amino_acid = NULL,
   outline_palette = NULL,
+  show_left_out = TRUE,
   ...
 )
 }
@@ -36,6 +37,9 @@ to RNA (T to U) and matching the first Sprinzl entry.}
 \item{outline_palette}{Named character vector of colors keyed by
 strength (\code{"strong"}, \code{"weak"}). Default uses red for strong
 and blue for weak determinants.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 
 \item{...}{Additional arguments passed to
 \code{\link[=plot_tRNA_structure]{plot_tRNA_structure()}}.}

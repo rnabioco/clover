@@ -583,6 +583,13 @@ summarize_by_genome <- function(
       "{.arg charging_data} has no nuclear or mitochondrial tRNAs."
     )
   }
+  other <- setdiff(charging_data$ref, data$ref)
+  left_out <- new_left_out(
+    kind = rep("tRNA", length(other)),
+    trna = other,
+    item = rep(NA_character_, length(other)),
+    why = rep("Neither nuclear nor mitochondrial", length(other))
+  )
   if (entries == "charged") {
     data <- dplyr::filter(data, !grepl("-uncharged$", .data$ref))
   }
@@ -609,7 +616,22 @@ summarize_by_genome <- function(
         c("sample_id", sample_cols, "genome", "group", "amino_acid")
       )
     ) |>
-    dplyr::mutate(total = sum(.data$reads), .by = "sample_id") |>
+    dplyr::mutate(total = sum(.data$reads), .by = "sample_id")
+  few <- result[result$reads < min_count | result$reads == 0, ]
+  left_out <- dplyr::bind_rows(
+    left_out,
+    new_left_out(
+      kind = rep("value", nrow(few)),
+      trna = few$group,
+      item = as.character(few$sample_id),
+      why = rep(
+        paste("Fewer than", max(min_count, 1), "reads in the sample"),
+        nrow(few)
+      )
+    )
+  )
+  inform_left_out(left_out)
+  result <- result |>
     dplyr::filter(.data$reads >= min_count, .data$reads > 0) |>
     dplyr::mutate(
       value = if (measure == "charging") {
@@ -623,7 +645,7 @@ summarize_by_genome <- function(
     dplyr::select(-"charged", -"total") |>
     dplyr::relocate("label", .after = "amino_acid")
   attr(result, "measure") <- measure
-  result
+  set_left_out(result, left_out)
 }
 
 #' Plot nuclear and mitochondrial tRNAs side by side.
@@ -638,6 +660,8 @@ summarize_by_genome <- function(
 #'   Default `"condition"`.
 #' @param colors Colors for the conditions. The default is the Okabe-Ito
 #'   palette.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -655,13 +679,19 @@ summarize_by_genome <- function(
 #'   counts_uncharged = c(20, 40, 30, 22, 38, 70)
 #' )
 #' plot_by_genome(summarize_by_genome(charging))
-plot_by_genome <- function(data, condition_col = "condition", colors = NULL) {
+plot_by_genome <- function(
+  data,
+  condition_col = "condition",
+  colors = NULL,
+  show_left_out = TRUE
+) {
   if (!all(c("genome", "label", "value") %in% names(data))) {
     cli_abort("{.arg data} must come from {.fn summarize_by_genome}.")
   }
   if (!is.null(condition_col) && !condition_col %in% names(data)) {
     cli_abort("Column {.val {condition_col}} not found in {.arg data}.")
   }
+  caption <- if (show_left_out) left_out_caption(get_left_out(data))
   measure <- attr(data, "measure") %||% "charging"
   if (is.null(condition_col)) {
     data$.condition <- "all"
@@ -705,10 +735,14 @@ plot_by_genome <- function(data, condition_col = "condition", colors = NULL) {
   if (measure == "abundance") {
     p +
       ggplot2::scale_x_log10() +
-      labs(x = "Share of mature tRNA reads (%, log scale)", y = NULL)
+      labs(
+        x = "Share of mature tRNA reads (%, log scale)",
+        y = NULL,
+        caption = caption
+      )
   } else {
     p +
       ggplot2::scale_x_continuous(limits = c(0, 1)) +
-      labs(x = "Share of reads charged", y = NULL)
+      labs(x = "Share of reads charged", y = NULL, caption = caption)
   }
 }

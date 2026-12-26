@@ -4,7 +4,12 @@
 \alias{plot_by_genome}
 \title{Plot nuclear and mitochondrial tRNAs side by side.}
 \usage{
-plot_by_genome(data, condition_col = "condition", colors = NULL)
+plot_by_genome(
+  data,
+  condition_col = "condition",
+  colors = NULL,
+  show_left_out = TRUE
+)
 }
 \arguments{
 \item{data}{Output of \code{\link[=summarize_by_genome]{summarize_by_genome()}}.}
@@ -14,6 +19,9 @@ Default \code{"condition"}.}
 
 \item{colors}{Colors for the conditions. The default is the Okabe-Ito
 palette.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

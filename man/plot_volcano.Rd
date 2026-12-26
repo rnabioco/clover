@@ -12,7 +12,8 @@ plot_volcano(
   point_size = 1.5,
   label_size = 3,
   sig_color = "#D55E00",
-  nonsig_color = "grey60"
+  nonsig_color = "grey60",
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -38,6 +39,9 @@ Default \code{3}.}
 
 \item{nonsig_color}{Color for non-significant points. Default
 \code{"grey60"}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

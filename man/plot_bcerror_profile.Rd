@@ -9,7 +9,8 @@ plot_bcerror_profile(
   refs = NULL,
   mods = NULL,
   colors = c(ctl = "#0072B2", inf = "#D55E00"),
-  ncol = 1
+  ncol = 1,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -27,6 +28,9 @@ Default \code{c(ctl = "#0072B2", inf = "#D55E00")}.}
 
 \item{ncol}{Number of columns for \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Default
 \code{1}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 A ggplot object.

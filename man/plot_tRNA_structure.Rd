@@ -15,7 +15,8 @@ plot_tRNA_structure(
   outline_palette = NULL,
   text_colors = NULL,
   position_markers = TRUE,
-  linkage_palette = c("#0072B2", "#D55E00")
+  linkage_palette = c("#0072B2", "#D55E00"),
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -64,6 +65,9 @@ colors for negative (exclusive) and positive (co-occurring)
 linkage values. Default \code{c("#0072B2", "#D55E00")} (blue for
 exclusive, vermillion for co-occurring). Stroke width encodes
 the magnitude of the value.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 The path to the annotated SVG file (invisibly).

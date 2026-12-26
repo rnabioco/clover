@@ -16,7 +16,8 @@ plot_chord_or(
   sprinzl_coords = NULL,
   mods = NULL,
   title = NULL,
-  transparency = 0.4
+  transparency = 0.4,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -55,6 +56,9 @@ as an annotation ring.}
 
 \item{transparency}{Transparency for chord colors (0 = opaque, 1 = fully
 transparent). Default \code{0.4}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 \code{invisible(NULL)}. Called for its side effect of producing a

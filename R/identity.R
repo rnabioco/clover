@@ -277,7 +277,19 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
   )
 
   merged$sprinzl_int <- NULL
-  merged
+
+  absent <- elements[!elements$sprinzl_int %in% coords$sprinzl_label, ]
+  left_out <- new_left_out(
+    kind = rep("identity element", nrow(absent)),
+    trna = rep(trna_id, nrow(absent)),
+    item = paste0(absent$nucleotide, absent$sprinzl_pos),
+    why = rep(
+      "Identity element at a position this tRNA doesn't have",
+      nrow(absent)
+    )
+  )
+  inform_left_out(left_out)
+  set_left_out(merged, left_out)
 }
 
 #' Plot tRNA structure with identity element overlays
@@ -302,6 +314,8 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
 #' @param outline_palette Named character vector of colors keyed by
 #'   strength (`"strong"`, `"weak"`). Default uses red for strong
 #'   and blue for weak determinants.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #' @param ... Additional arguments passed to
 #'   [plot_tRNA_structure()].
 #'
@@ -325,6 +339,7 @@ plot_identity_structure <- function(
   trna_id = NULL,
   amino_acid = NULL,
   outline_palette = NULL,
+  show_left_out = TRUE,
   ...
 ) {
   if (is.null(amino_acid)) {
@@ -348,9 +363,7 @@ plot_identity_structure <- function(
 
   mapped <- map_identity_to_trna(elements, sprinzl_coords, trna_id)
 
-  if (nrow(mapped) == 0) {
-    return(plot_tRNA_structure(trna, organism, ...))
-  }
+  left_out <- get_left_out(mapped)
 
   outlines <- dplyr::tibble(
     pos = mapped$pos,
@@ -364,13 +377,20 @@ plot_identity_structure <- function(
     )
   }
 
-  plot_tRNA_structure(
+  output <- plot_tRNA_structure(
     trna,
     organism,
-    outlines = outlines,
-    outline_palette = outline_palette,
+    outlines = if (nrow(mapped) > 0) outlines,
+    outline_palette = if (nrow(mapped) > 0) outline_palette,
+    show_left_out = show_left_out,
     ...
   )
+  if (show_left_out && nrow(left_out) > 0) {
+    svg_doc <- xml2::read_xml(output)
+    svg_doc <- add_structure_caption(svg_doc, left_out)
+    xml2::write_xml(svg_doc, output)
+  }
+  invisible(output)
 }
 
 #' Plot identity elements for multiple tRNAs in a grid

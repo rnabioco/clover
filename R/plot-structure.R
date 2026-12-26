@@ -89,6 +89,8 @@ structure_trnas <- function(organism) {
 #'   linkage values. Default `c("#0072B2", "#D55E00")` (blue for
 #'   exclusive, vermillion for co-occurring). Stroke width encodes
 #'   the magnitude of the value.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return The path to the annotated SVG file (invisibly).
 #'
@@ -109,7 +111,8 @@ plot_tRNA_structure <- function(
   outline_palette = NULL,
   text_colors = NULL,
   position_markers = TRUE,
-  linkage_palette = c("#0072B2", "#D55E00")
+  linkage_palette = c("#0072B2", "#D55E00"),
+  show_left_out = TRUE
 ) {
   rlang::check_installed("jsonlite", reason = "to read structure metadata.")
 
@@ -205,6 +208,19 @@ plot_tRNA_structure <- function(
       linkages,
       linkage_palette
     )
+  }
+
+  left_out <- find_undrawn(
+    nucs,
+    trna,
+    modifications = modifications,
+    outlines = outlines,
+    linkages = linkages,
+    text_colors = text_colors
+  )
+  inform_left_out(left_out)
+  if (show_left_out && nrow(left_out) > 0) {
+    svg_doc <- add_structure_caption(svg_doc, left_out)
   }
 
   xml2::write_xml(svg_doc, output)
@@ -332,6 +348,8 @@ structure_html <- function(svg_path) {
 #'   correspond to the nucleotides of the bundled structure.
 #' @param reference_id,query_id The `trna_id` of the reference and query tRNA
 #'   within their coordinate tables.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
 #'
 #' @return The path to the annotated SVG file (invisibly).
 #'
@@ -364,12 +382,13 @@ plot_tRNA_diff <- function(
   modifications = NULL,
   output = NULL,
   mod_palette = NULL,
-  position_markers = TRUE
+  position_markers = TRUE,
+  show_left_out = TRUE
 ) {
   rlang::check_installed("jsonlite", reason = "to read structure metadata.")
 
   diff <- diff_sprinzl(reference_coords, reference_id, query_coords, query_id)
-  ref_mods <- map_mods_to_reference(modifications, diff)
+  ref_mods <- map_mods_to_reference(modifications, diff, query_id)
 
   base_svg <- plot_tRNA_structure(
     trna,
@@ -407,6 +426,11 @@ plot_tRNA_diff <- function(
     legend_y
   )
 
+  left_out <- get_left_out(ref_mods)
+  if (show_left_out && nrow(left_out) > 0) {
+    svg_doc <- add_structure_caption(svg_doc, left_out)
+  }
+
   if (is.null(output)) {
     output <- tempfile(fileext = ".svg")
   }
@@ -423,7 +447,7 @@ diff_colors <- c(
   insertion = "#0072B2"
 )
 
-map_mods_to_reference <- function(modifications, diff) {
+map_mods_to_reference <- function(modifications, diff, query_id) {
   if (is.null(modifications)) {
     return(NULL)
   }
@@ -432,15 +456,18 @@ map_mods_to_reference <- function(modifications, diff) {
     diff$reference$query_pos
   )]
   lost <- is.na(ref_pos)
+  left_out <- new_left_out()
   if (any(lost)) {
-    cli::cli_inform(c(
-      "!" = "{sum(lost)} modification{?s} not drawn: no matching reference
-        position.",
-      "i" = "Query position{?s} {modifications$pos[lost]}."
-    ))
+    left_out <- new_left_out(
+      kind = rep("modification", sum(lost)),
+      trna = rep(query_id, sum(lost)),
+      item = paste(modifications$mod1, modifications$pos)[lost],
+      why = rep("Modification with no matching reference position", sum(lost))
+    )
+    inform_left_out(left_out)
   }
   modifications$pos <- ref_pos
-  modifications[!lost, ]
+  set_left_out(modifications[!lost, ], left_out)
 }
 
 check_diff_matches_structure <- function(reference, nucs, trna, reference_id) {
@@ -640,6 +667,69 @@ add_diff_legend <- function(
     }
   }
 
+  svg_doc
+}
+
+# Annotations at positions that the drawing doesn't have
+find_undrawn <- function(
+  nucs,
+  trna,
+  modifications = NULL,
+  outlines = NULL,
+  linkages = NULL,
+  text_colors = NULL
+) {
+  not_drawn <- function(kind, data, name = \(x) as.character(x$pos)) {
+    if (is.null(data) || nrow(data) == 0) {
+      return(new_left_out())
+    }
+    pos <- data[intersect(c("pos", "pos1", "pos2"), names(data))]
+    drawn <- Reduce(`&`, lapply(pos, \(x) x %in% nucs$pos))
+    rows <- data[!drawn, ]
+    new_left_out(
+      kind = rep(kind, nrow(rows)),
+      trna = rep(trna, nrow(rows)),
+      item = name(rows),
+      why = rep(
+        paste0(kind, " at a position that is not on the drawing"),
+        nrow(rows)
+      )
+    )
+  }
+  left_out <- dplyr::bind_rows(
+    not_drawn("modification", modifications, \(x) paste(x$mod1, x$pos)),
+    not_drawn("outline", outlines),
+    not_drawn("linkage", linkages, \(x) pair_names(x$pos1, x$pos2)),
+    not_drawn("text color", text_colors)
+  )
+  left_out$why <- sub("^(.)", "\\U\\1", left_out$why, perl = TRUE)
+  left_out
+}
+
+# Write what was left out under a structure, in space added for it
+add_structure_caption <- function(svg_doc, left_out) {
+  # A structure is one tRNA, so the line doesn't need to count them
+  left_out$trna <- NA_character_
+  text <- left_out_caption(left_out)
+  root <- xml2::xml_root(svg_doc)
+  box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), "\\s+")[[1]])
+  if (length(box) != 4) {
+    return(svg_doc)
+  }
+  xml2::xml_add_child(
+    root,
+    "text",
+    id = "clover-left-out",
+    x = as.character(box[1] + 4),
+    y = as.character(box[2] + box[4] + 9),
+    "font-size" = "7",
+    "font-family" = "Helvetica, Arial, sans-serif",
+    text
+  )
+  # Rough width of the text, so that a narrow drawing doesn't cut it off
+  box[3] <- max(box[3], 8 + 3.8 * nchar(text))
+  box[4] <- box[4] + 14
+  xml2::xml_set_attr(root, "viewBox", paste(box, collapse = " "))
   svg_doc
 }
 

@@ -9,7 +9,8 @@ prep_group_heatmap(
   sprinzl_coords,
   value_col = "delta",
   level = c("anticodon", "isodecoder", "amino_acid", "gene"),
-  weight_col = NULL
+  weight_col = NULL,
+  bases = c("auto", "standard", "all")
 )
 }
 \arguments{
@@ -28,6 +29,13 @@ together, combine their tables with \code{\link[dplyr:bind_rows]{dplyr::bind_row
 \item{weight_col}{Column with a weight for each row, such as the number of
 reads at that position over all samples. The default, \code{NULL}, counts each
 tRNA equally. See below.}
+
+\item{bases}{Which bases to show. Some tRNAs have bases that Sprinzl
+numbering has no number for. \code{"standard"} leaves them out and names them
+in a message. \code{"all"} gives each its own column beside the base it
+follows, named like \code{"20b+1"}. Two tRNAs in the same such column both have
+an extra base there, but the two bases may not match. \code{"auto"} (default)
+shows all bases when every tRNA is for the same amino acid.}
 }
 \value{
 A tibble with one row per group and position:

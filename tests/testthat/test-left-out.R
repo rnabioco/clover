@@ -3,6 +3,23 @@ coords <- function(name) {
   read_sprinzl_coords(clover_example(path))
 }
 
+# The text of every message and warning that `code` gives
+capture_conditions <- function(code) {
+  said <- character()
+  withCallingHandlers(
+    code,
+    message = \(m) {
+      said <<- c(said, conditionMessage(m))
+      invokeRestart("muffleMessage")
+    },
+    warning = \(w) {
+      said <<- c(said, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  said
+}
+
 made_up <- function(coords) {
   tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0.1)
 }
@@ -124,4 +141,161 @@ test_that("a clustered heatmap draws every human tRNA with positions", {
   )
   tiles <- ggplot2::layer_data(plot_mod_heatmap(result, "delta"))
   expect_length(unique(tiles$y), 432)
+})
+
+test_that("every plot says what it leaves out", {
+  skip_if_not_installed("circlize")
+  skip_if_not_installed("ggrepel")
+  skip_if_not_installed("jsonlite")
+  skip_if_not_installed("patchwork")
+
+  ecoli <- coords("ecoliK12")
+  new <- "tRNA-New-AAA-1-1"
+  trnas <- c("tRNA-Ser-GCU-1-1", "tRNA-Glu-UUC-1-1", "tRNA-Ala-GGC-1-1")
+  heatmap_data <- made_up(ecoli[ecoli$trna_id %in% trnas, ]) |>
+    tibble::add_row(ref = new, pos = 1, delta = 0)
+  abundance <- tibble::tibble(
+    ref = c(trnas, new),
+    log2FoldChange = c(1, 2, -1, 1),
+    padj = c(0.01, 0.2, 0.3, NA),
+    significant = c(TRUE, FALSE, FALSE, NA)
+  )
+  charging <- tibble::tibble(
+    ref = c(trnas, new),
+    diff = c(0.1, 0.2, -0.1, NA),
+    se_diff = 0.01
+  )
+  per_sample <- tibble::tibble(
+    sample_id = "ctl_1",
+    condition = "ctl",
+    ref = c(trnas, new),
+    genome = "nuclear",
+    charging_ratio = c(0.5, 0.6, 0.7, NA),
+    counts_charged = c(80, 60, 70, 1),
+    counts_uncharged = c(20, 40, 30, 1)
+  )
+  errors <- tibble::tibble(
+    ref = trnas[1],
+    pos = 1:3,
+    condition = "ctl",
+    mean_error = c(0.1, NA, 0.2)
+  )
+  pairs <- tibble::tibble(
+    pos1 = c(8, 8),
+    pos2 = c(20, 500),
+    log_odds_ratio = 2,
+    log_ror = 2,
+    p_value = 0.001,
+    total_obs = 500
+  )
+  one_trna <- ecoli[ecoli$trna_id == trnas[2], ]
+  mods <- tibble::tibble(pos = c(8, 500), mod1 = "m1A")
+  yeast <- coords("sacCer")
+  structure <- "tRNA-Glu-TTC"
+  not_in_tail <- one_trna[one_trna$sprinzl_label != "35", ]
+
+  plots <- list(
+    plot_abundance_charging = \(...) {
+      plot_abundance_charging(abundance, charging[1:3, ], ...)
+    },
+    plot_bcerror_profile = \(...) {
+      plot_bcerror_profile(errors, refs = c(trnas[1], new), ...)
+    },
+    plot_by_genome = \(...) {
+      plot_by_genome(summarize_by_genome(per_sample), ...)
+    },
+    plot_charging_diffs = \(...) plot_charging_diffs(charging, ...),
+    plot_charging_ratios = \(...) plot_charging_ratios(per_sample, ...),
+    plot_chord_or = \(...) {
+      plot_chord_or(pairs, sprinzl_coords = one_trna, mods = mods, ...)
+    },
+    plot_chord_ror = \(...) {
+      plot_chord_ror(pairs, sprinzl_coords = one_trna, mods = mods, ...)
+    },
+    plot_identity_panel = \(...) {
+      plot_identity_panel(structure, "Escherichia coli", not_in_tail, ...)
+    },
+    plot_identity_structure = \(...) {
+      plot_identity_structure(structure, "Escherichia coli", not_in_tail, ...)
+    },
+    plot_mod_heatmap = \(...) {
+      prep_mod_heatmap(heatmap_data, sprinzl_coords = ecoli) |>
+        plot_mod_heatmap("delta", ...)
+    },
+    plot_mod_landscape = \(...) plot_mod_landscape(errors, "mean_error", ...),
+    plot_pcoa_rewiring = \(...) {
+      plot_pcoa_rewiring(
+        list(
+          coordinates = tibble::tibble(isodecoder = trnas, PC1 = 1, PC2 = 2),
+          variance_explained = c(60, 40)
+        ),
+        tibble::tibble(
+          isodecoder = trnas[1:2],
+          euclidean_magnitude = 1:2,
+          n_nonzero = 1:2
+        ),
+        ...
+      )
+    },
+    plot_tRNA_diff = \(...) {
+      plot_tRNA_diff(
+        structure,
+        "Escherichia coli",
+        ecoli,
+        "tRNA-Glu-UUC-1-1",
+        ecoli,
+        "tRNA-Glu-UUC-1-1",
+        modifications = mods,
+        ...
+      )
+    },
+    plot_tRNA_structure = \(...) {
+      plot_tRNA_structure(
+        structure,
+        "Escherichia coli",
+        modifications = mods,
+        ...
+      )
+    },
+    plot_volcano = \(...) plot_volcano(abundance, ...)
+  )
+
+  # A new plot function has to be added above. plot_arc_diagram() is deprecated.
+  exported <- grep("^plot_", getNamespaceExports("clover"), value = TRUE)
+  expect_setequal(names(plots), setdiff(exported, "plot_arc_diagram"))
+
+  # The text under the plot, wherever that kind of plot keeps it
+  under <- function(plot, ...) {
+    file <- withr::local_tempfile(fileext = ".svg")
+    grDevices::svg(file)
+    result <- plot(...)
+    grDevices::dev.off()
+    if (inherits(result, "patchwork")) {
+      parts <- unlist(patchwork::patchworkGrob(result))
+      return(paste(parts[grepl("label$", names(parts))], collapse = " "))
+    }
+    if (inherits(result, "ggplot")) {
+      return(result$labels$caption)
+    }
+    if (is.character(result)) {
+      return(paste(readLines(result), collapse = ""))
+    }
+    drawn
+  }
+
+  local_mocked_bindings(
+    draw_chord_caption = \(text) drawn <<- text
+  )
+  drawn <- NULL
+  for (name in names(plots)) {
+    drawn <- NULL
+    said <- capture_conditions(shown <- under(plots[[name]]))
+    expect_match(paste(said, collapse = ""), "Not shown", info = name)
+    expect_match(shown, "Not shown", info = name)
+    drawn <- NULL
+    hidden <- suppressWarnings(suppressMessages(
+      under(plots[[name]], show_left_out = FALSE)
+    ))
+    expect_no_match(paste(hidden, collapse = ""), "Not shown", info = name)
+  }
 })

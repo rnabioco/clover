@@ -14,7 +14,8 @@ plot_tRNA_diff(
   modifications = NULL,
   output = NULL,
   mod_palette = NULL,
-  position_markers = TRUE
+  position_markers = TRUE,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -42,6 +43,9 @@ modification short name. If \code{NULL}, uses a default palette.}
 \item{position_markers}{Logical; if \code{TRUE} (default), draw small grey
 numbers at Sprinzl positions 10, 20, 30, ... Unlike
 \code{\link[=plot_tRNA_structure]{plot_tRNA_structure()}}, these are Sprinzl labels, not sequence indices.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
 }
 \value{
 The path to the annotated SVG file (invisibly).
