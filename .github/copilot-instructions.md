@@ -41,13 +41,12 @@ Use ggplot2:
 ```r
 ggplot(data, aes(x = x, y = y)) +
   geom_point() +
-  theme_minimal()
+  cowplot::theme_cowplot()
 ```
 
 ### Bioconductor Classes
 
 - SummarizedExperiment for experiment data
-- GRanges for genomic coordinates
 - Biostrings for DNA/RNA sequences
 
 ## Testing
@@ -61,4 +60,4 @@ test_that("description", {
 
 ## Dependencies
 
-Core: SummarizedExperiment, GenomicRanges, Biostrings, dplyr, tidyr, ggplot2
+Core: SummarizedExperiment, S4Vectors, Biostrings, dplyr, tidyr, ggplot2
