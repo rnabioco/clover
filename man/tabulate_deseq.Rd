@@ -20,8 +20,8 @@ An interactive \code{gt_tbl} object with search, sorting, and
 pagination.
 }
 \description{
-Create a formatted gt table of the top significant tRNAs from
-\code{\link[=tidy_deseq_results]{tidy_deseq_results()}} output, sorted by p-value.
+Create a formatted gt table of the tRNAs with the smallest p-values in
+\code{\link[=tidy_deseq_results]{tidy_deseq_results()}} output, whether or not they are significant.
 }
 \examples{
 res <- tibble::tibble(

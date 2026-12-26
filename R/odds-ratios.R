@@ -3,7 +3,8 @@
 #' Clean odds ratio data.
 #'
 #' Prepare odds ratio data for downstream analysis by capping infinite
-#' log odds ratio values and optionally removing adapter positions.
+#' log odds ratio values. Current pipeline output has no infinite values,
+#' so this only changes values in older files.
 #'
 #' @param data A tibble of odds ratio data with columns `ref`,
 #'   `odds_ratio`, and `log_odds_ratio`.
@@ -241,7 +242,8 @@ compute_ror_isodecoder <- function(
 #'   Default `mean`.
 #'
 #' @return A tibble with columns: `pos1`, `pos2`, `or_numerator`,
-#'   `or_denominator`, `ror`, and `log_ror`.
+#'   `or_denominator`, `ror`, and `log_ror`. `or_numerator` and
+#'   `or_denominator` are mean log odds ratios.
 #'
 #' @export
 #'

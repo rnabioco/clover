@@ -14,7 +14,8 @@ A factor with levels ordered by position number then suffix.
 }
 \description{
 Create an ordered factor from Sprinzl position labels. Handles numeric
-positions and lettered insertions (e.g., "20a", "20A", "47:e1").
+positions and lettered insertions (e.g., "20a", "20A") and variable arm
+positions (e.g., "e11").
 }
 \examples{
 order_sprinzl_positions(c("20a", "20", "1", "21"))

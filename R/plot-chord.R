@@ -26,7 +26,7 @@
 #' @param sprinzl_coords An optional tibble from [read_sprinzl_coords()] used
 #'   to order sectors by Sprinzl position and color by structural region.
 #' @param mods An optional tibble of modification annotations (e.g., from
-#'   [fetch_modomics_mods()]) with columns `pos` and `mod1`. When provided
+#'   [modomics_mods()]) with columns `pos` and `mod1`. When provided
 #'   along with `sprinzl_coords`, modification positions are highlighted
 #'   as an annotation ring.
 #' @param title Optional plot title.
@@ -124,7 +124,7 @@ plot_chord_or <- function(
 #' @param sprinzl_coords An optional tibble from [read_sprinzl_coords()] used
 #'   to order sectors and color by structural region.
 #' @param mods An optional tibble of modification annotations (e.g., from
-#'   [fetch_modomics_mods()]) with columns `pos` and `mod1`. When provided
+#'   [modomics_mods()]) with columns `pos` and `mod1`. When provided
 #'   along with `sprinzl_coords`, modification positions are highlighted
 #'   as an annotation ring.
 #' @param title Optional plot title.

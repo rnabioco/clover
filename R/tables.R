@@ -2,8 +2,8 @@
 
 #' Tabulate top DESeq2 differential expression results.
 #'
-#' Create a formatted gt table of the top significant tRNAs from
-#' [tidy_deseq_results()] output, sorted by p-value.
+#' Create a formatted gt table of the tRNAs with the smallest p-values in
+#' [tidy_deseq_results()] output, whether or not they are significant.
 #'
 #' @param data A tibble from [tidy_deseq_results()] with at least
 #'   `log2FoldChange`, `pvalue`, `padj`, and `significant` columns.

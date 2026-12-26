@@ -21,7 +21,9 @@ read_counts <- function(path) {
 #'
 #' Columns returned:
 #' - `ref`: reference tRNA name
-#' - `pos`: position in reference (1-based)
+#' - `pos`: position in reference (1-based). Files from
+#'   aa-tRNA-seq-pipeline v0.2.0 or later count from the first tRNA
+#'   nucleotide; older files include the 5' adapter
 #' - `cov`: coverage (spanning reads)
 #' - `a_freq`, `t_freq`, `g_freq`, `c_freq`: nucleotide frequencies
 #' - `mis`: mismatch frequency

@@ -8,7 +8,9 @@
 #' @param min_cov Minimum valid coverage to retain a position. Default `1`.
 #'
 #' @return A tibble with columns: `ref`, `pos`, `strand`, `mod_code`,
-#'   `n_valid`, `percent_mod`, `n_mod`, `n_canonical`.
+#'   `n_valid`, `percent_mod`, `n_mod`, `n_canonical`. `pos` is the
+#'   0-based start position from the file, so add 1 before joining to
+#'   Sprinzl coordinates or other clover tables, which are 1-based.
 #'
 #' @export
 #'

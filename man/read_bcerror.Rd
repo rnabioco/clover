@@ -20,7 +20,9 @@ contains per-position error rate statistics for a single sample.
 Columns returned:
 \itemize{
 \item \code{ref}: reference tRNA name
-\item \code{pos}: position in reference (1-based)
+\item \code{pos}: position in reference (1-based). Files from
+aa-tRNA-seq-pipeline v0.2.0 or later count from the first tRNA
+nucleotide; older files include the 5' adapter
 \item \code{cov}: coverage (spanning reads)
 \item \code{a_freq}, \code{t_freq}, \code{g_freq}, \code{c_freq}: nucleotide frequencies
 \item \code{mis}: mismatch frequency

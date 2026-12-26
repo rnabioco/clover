@@ -32,7 +32,8 @@ Default \code{mean}.}
 }
 \value{
 A tibble with columns: \code{pos1}, \code{pos2}, \code{or_numerator},
-\code{or_denominator}, \code{ror}, and \code{log_ror}.
+\code{or_denominator}, \code{ror}, and \code{log_ror}. \code{or_numerator} and
+\code{or_denominator} are mean log odds ratios.
 }
 \description{
 Compare modification co-occurrence between two conditions by computing

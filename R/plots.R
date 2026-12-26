@@ -92,8 +92,9 @@ cluster_refs_by_group <- function(
 #' Prepare data for [plot_mod_heatmap()].
 #'
 #' Join Sprinzl coordinates to a bcerror delta tibble, optionally
-#' annotate known modifications, order positions by canonical Sprinzl
-#' index, and shorten tRNA names for display.
+#' annotate known modifications, order positions by the smallest
+#' `global_index` of each Sprinzl label, and shorten tRNA names for
+#' display.
 #'
 #' @param data A tibble with at least `ref`, `pos`, and a value column
 #'   (e.g., `delta` from [compute_bcerror_delta()]).
@@ -213,7 +214,8 @@ prep_mod_heatmap <- function(
 #' @param color_limits Numeric vector of length 2 giving symmetric limits
 #'   for the color scale. Default `c(-0.25, 0.25)`.
 #' @param color_low Color for negative values. Default `"#0072B2"` (blue).
-#' @param color_high Color for positive values. Default `"#D55E00"` (red).
+#' @param color_high Color for positive values. Default `"#D55E00"`
+#'   (vermillion).
 #' @param na_value Color for missing positions. Default `"gray80"`.
 #' @param square Logical; use `coord_fixed(ratio = 1)`? Default `TRUE`.
 #' @param label_col Column name (string) with text labels to overlay on
@@ -222,7 +224,7 @@ prep_mod_heatmap <- function(
 #' @param label_size Font size for tile labels. Default `2.5`.
 #' @param highlight_col Column name (string) of a logical column; `TRUE`
 #'   cells get a dot overlay. Default `NULL` (no dots).
-#' @param highlight_size Dot size for highlighted cells. Default `0.8`.
+#' @param highlight_size Dot size for highlighted cells. Default `0.4`.
 #' @param highlight_offset Numeric vector of length 2 giving x/y offsets
 #'   from tile center for highlight dots. Default `c(-0.35, 0.35)`.
 #' @param cluster_threshold Numeric threshold for noise filtering during
@@ -750,17 +752,18 @@ plot_charging_diffs <- function(
 #' Plot per-tRNA charging ratios.
 #'
 #' Create a box-and-jitter plot of raw charging ratios grouped by
-#' condition. Expects the tibble stored in
-#' `metadata(se)$charging_ratios`.
+#' condition.
 #'
 #' @param data A tibble with at least `ref`, `charging_ratio`, and the
-#'   column named by `group_col`.
+#'   column named by `group_col`. Compute `charging_ratio` from
+#'   [read_charging()] output as
+#'   `counts_charged / (counts_charged + counts_uncharged)`.
 #' @param group_col Column name (string) for the x-axis grouping
 #'   variable (e.g., `"condition"`). Default `"condition"`.
 #' @param facet_col Optional column name (string) for faceting (e.g.,
 #'   `"strain"`). Default `NULL`.
-#' @param shorten Logical; if `TRUE` (default), shorten tRNA names on
-#'   the y-axis via [shorten_trna_names()].
+#' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
+#'   the panel titles via [shorten_trna_names()].
 #' @param point_size Numeric size for [ggplot2::geom_jitter()]. Default
 #'   `0.8`.
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.
@@ -836,7 +839,7 @@ plot_charging_ratios <- function(
 #' @param refs Character vector of tRNA names to plot (filters
 #'   `data$ref`). If `NULL` (default), all tRNAs are plotted.
 #' @param mods Optional tibble with `ref` and `pos` columns marking
-#'   modification positions (e.g., from [fetch_modomics_mods()]).
+#'   modification positions (e.g., from [modomics_mods()]).
 #' @param colors Named character vector of colors for conditions.
 #'   Default `c(ctl = "#0072B2", inf = "#D55E00")`.
 #' @param ncol Number of columns for [ggplot2::facet_wrap()]. Default
