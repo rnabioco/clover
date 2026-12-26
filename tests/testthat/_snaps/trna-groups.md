@@ -54,3 +54,35 @@
       Error in `plot_by_genome()`:
       ! Column "dose" not found in `data`.
 
+# prep_group_heatmap() explains what it cannot use
+
+    Code
+      result <- prep_group_heatmap(extra, x$coords)
+    Condition
+      Warning:
+      1 tRNA left out because `sprinzl_coords` does not have it: "tRNA-SeC-TCA-1-1".
+
+---
+
+    Code
+      prep_group_heatmap(x$data, x$coords, value_col = "change")
+    Condition
+      Error in `prep_group_heatmap()`:
+      ! `data` has no change column.
+    Code
+      prep_group_heatmap(x$data, x$coords["trna_id"])
+    Condition
+      Error in `prep_group_heatmap()`:
+      ! `sprinzl_coords` has no pos, sprinzl_label, and residue columns.
+    Code
+      prep_group_heatmap(rbind(x$data, x$data), x$coords)
+    Condition
+      Error in `prep_group_heatmap()`:
+      ! `data` must have one row per tRNA and position.
+      i Combine samples or conditions first, for example with `compute_bcerror_delta()`.
+    Code
+      prep_group_heatmap(transform(x$data, reads = -1), x$coords, weight_col = "reads")
+    Condition
+      Error in `prep_group_heatmap()`:
+      ! reads must not have negative values.
+

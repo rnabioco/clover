@@ -300,6 +300,189 @@ find_similar_trnas <- function(
   dplyr::arrange(pairs, .data$name, .data$n_bases, .data$similar_to)
 }
 
+#' Prepare a position heatmap with one row per group of tRNAs.
+#'
+#' [prep_mod_heatmap()] gives one row per tRNA, which is too many to read for
+#' most eukaryotes. `prep_group_heatmap()` gives one row per anticodon, or
+#' another level, for [plot_mod_heatmap()]. It also marks positions where the
+#' tRNAs in a group are not alike.
+#'
+#' @param data A data frame with `ref`, `pos` and a value column, such as the
+#'   output of [compute_bcerror_delta()], with one row per tRNA and position.
+#'   Rows for `-uncharged` entries are left out.
+#' @param sprinzl_coords Sprinzl coordinates from [read_sprinzl_coords()],
+#'   including the `residue` column. To show nuclear and mitochondrial tRNAs
+#'   together, combine their tables with [dplyr::bind_rows()].
+#' @param value_col Column with the value to show. Default `"delta"`.
+#' @param level How far to group. See [add_trna_groups()].
+#' @param weight_col Column with a weight for each row, such as the number of
+#'   reads at that position over all samples. The default, `NULL`, counts each
+#'   tRNA equally. See below.
+#'
+#' @return A tibble with one row per group and position:
+#'   - `group`, and `sprinzl_label` as a factor ordered from 5' to 3'
+#'   - the value column, named as in `data`
+#'   - `n_trnas`: tRNAs in the group
+#'   - `n_lacking`: tRNAs in the group that do not have this position
+#'   - `n_used`: tRNAs that went into the value
+#'   - `bases`: the bases at this position with the number of tRNAs that have
+#'     each, such as `"A:7 G:3"`
+#'   - `mixed`: `TRUE` when the tRNAs have different bases here, or when some
+#'     lack the position
+#'   - `lowest`, `highest`: the smallest and largest value of a single tRNA
+#'
+#' @section How a group's value is computed:
+#' The value is the mean over the tRNAs that have the position, whichever base
+#' they have. A tRNA that lacks the position is left out, not counted as zero.
+#' If only some tRNAs carry the modified base, the mean is therefore smaller
+#' than the change in those tRNAs, and if some go up and others go down, the
+#' mean can be near zero. Look at `mixed`, `bases`, `lowest` and `highest`, or
+#' open the group with [add_trna_groups()], before reading a pale cell as no
+#' change.
+#'
+#' [plot_mod_heatmap()] draws a gray cell both where no tRNA in the group has
+#' the position and where none has a usable value. `n_used` is 0 for the second.
+#'
+#' Without `weight_col`, a tRNA with few reads counts as much as one with
+#' many, and the pipeline reports an error rate of 0 for a tRNA with no reads.
+#' Filter out positions with few reads first, or give the reads as weights.
+#' Rows with a missing value, or a missing or zero weight, are not used. Take
+#' the difference between conditions for each tRNA first, as
+#' [compute_bcerror_delta()] does. If the reads were pooled first, a change in
+#' which tRNA is abundant would look like a change in modification.
+#'
+#' @inheritSection add_trna_groups How well reads separate similar tRNAs
+#'
+#' @export
+#'
+#' @examples
+#' coords <- read_sprinzl_coords(
+#'   clover_example("sprinzl/hg38_global_coords.tsv.gz")
+#' )
+#' ala <- dplyr::filter(coords, grepl("^tRNA-Ala", trna_id))
+#' # Made-up values
+#' changes <- tibble::tibble(
+#'   ref = ala$trna_id,
+#'   pos = ala$pos,
+#'   delta = ifelse(ala$sprinzl_label == "34", 0.2, 0)
+#' )
+#' heatmap <- prep_group_heatmap(changes, coords)
+#'
+#' # Dots mark positions where the tRNAs in a group are not alike
+#' plot_mod_heatmap(
+#'   heatmap,
+#'   value_col = "delta",
+#'   ref_col = "group",
+#'   cluster = FALSE,
+#'   highlight_col = "mixed"
+#' )
+prep_group_heatmap <- function(
+  data,
+  sprinzl_coords,
+  value_col = "delta",
+  level = c("anticodon", "isodecoder", "amino_acid", "gene"),
+  weight_col = NULL
+) {
+  level <- match.arg(level)
+  missing <- setdiff(c("ref", "pos", value_col, weight_col), names(data))
+  if (length(missing) > 0) {
+    cli_abort("{.arg data} has no {.field {missing}} column{?s}.")
+  }
+  missing <- setdiff(
+    c("trna_id", "pos", "sprinzl_label", "residue"),
+    names(sprinzl_coords)
+  )
+  if (length(missing) > 0) {
+    cli_abort("{.arg sprinzl_coords} has no {.field {missing}} column{?s}.")
+  }
+
+  data <- data[!grepl("-uncharged$", data$ref), ]
+  values <- tibble::tibble(
+    trna = add_trna_groups(data, "gene")$group,
+    pos = data$pos,
+    value = data[[value_col]],
+    weight = if (is.null(weight_col)) 1 else data[[weight_col]]
+  )
+  if (anyDuplicated(values[c("trna", "pos")])) {
+    cli_abort(c(
+      "{.arg data} must have one row per tRNA and position.",
+      i = "Combine samples or conditions first, for example with
+           {.fn compute_bcerror_delta}."
+    ))
+  }
+  if (any(values$weight < 0, na.rm = TRUE)) {
+    cli_abort("{.field {weight_col}} must not have negative values.")
+  }
+
+  positions <- tibble::tibble(
+    trna = add_trna_groups(
+      data.frame(ref = sprinzl_coords$trna_id),
+      "gene"
+    )$group,
+    pos = sprinzl_coords$pos,
+    sprinzl_label = sprinzl_coords$sprinzl_label,
+    base = chartr("T", "U", toupper(sprinzl_coords$residue))
+  )
+  unplaced <- setdiff(values$trna, positions$trna)
+  if (length(unplaced) > 0) {
+    cli_warn(
+      "{length(unplaced)} tRNA{?s} left out because {.arg sprinzl_coords} does
+       not have {?it/them}: {.val {unplaced}}."
+    )
+  }
+
+  # Start from every position each tRNA has, so that a tRNA without the
+  # position can be told from one without reads there
+  cells <- positions |>
+    dplyr::filter(
+      .data$trna %in% values$trna,
+      !is.na(.data$sprinzl_label)
+    ) |>
+    dplyr::left_join(values, by = c("trna", "pos")) |>
+    dplyr::mutate(
+      used = !is.na(.data$value) & !is.na(.data$weight) & .data$weight > 0,
+      ref = .data$trna
+    ) |>
+    add_trna_groups(level) |>
+    dplyr::mutate(n_trnas = dplyr::n_distinct(.data$trna), .by = "group")
+
+  result <- cells |>
+    dplyr::summarise(
+      mean = if (any(.data$used)) {
+        stats::weighted.mean(
+          .data$value[.data$used],
+          .data$weight[.data$used]
+        )
+      } else {
+        NA_real_
+      },
+      n_lacking = .data$n_trnas[1] - dplyr::n_distinct(.data$trna),
+      n_used = dplyr::n_distinct(.data$trna[.data$used]),
+      bases = count_bases(.data$trna, .data$base),
+      mixed = .data$n_lacking > 0 | dplyr::n_distinct(.data$base) > 1,
+      lowest = lowest_or_na(.data$value[.data$used]),
+      highest = -lowest_or_na(-.data$value[.data$used]),
+      .by = c("group", "sprinzl_label", "n_trnas")
+    ) |>
+    dplyr::mutate(
+      sprinzl_label = factor(
+        .data$sprinzl_label,
+        levels = sprinzl_levels(unique(.data$sprinzl_label))
+      )
+    ) |>
+    dplyr::relocate("mean", .after = "sprinzl_label") |>
+    dplyr::arrange(.data$group, .data$sprinzl_label)
+  names(result)[names(result) == "mean"] <- value_col
+  result
+}
+
+# "A:7 G:3", most common first
+count_bases <- function(trna, base) {
+  n <- table(base[!duplicated(paste(trna, base))])
+  n <- n[order(-n, names(n))]
+  paste0(names(n), ":", n, collapse = " ")
+}
+
 #' Summarize charging or abundance for nuclear and mitochondrial tRNAs.
 #'
 #' Nuclear and mitochondrial tRNAs are mostly charged by different enzymes, so

@@ -178,3 +178,116 @@ test_that("plot_by_genome() puts nuclear left and mitochondrial right", {
     plot_by_genome(summarize_by_genome(genome_example()), "dose")
   })
 })
+
+group_heatmap_example <- function() {
+  coords <- tibble::tibble(
+    trna_id = rep(paste0("tRNA-Ala-AGC-", 1:3, "-1"), c(3, 3, 2)),
+    pos = c(1:3, 1:3, 1:2),
+    sprinzl_label = c("9", "17", "17a", "9", "17", "17a", "9", "17"),
+    residue = c("A", "U", "G", "G", "T", "G", "A", "U")
+  )
+  data <- tibble::tibble(
+    ref = coords$trna_id,
+    pos = coords$pos,
+    delta = c(0.3, 0.1, 0.2, 0, 0.1, 0.4, 0, -0.2),
+    reads = c(10, 10, 10, 30, 10, 0, 0, 10)
+  )
+  list(data = data, coords = coords)
+}
+
+test_that("prep_group_heatmap() averages a group and marks unlike positions", {
+  x <- group_heatmap_example()
+  result <- prep_group_heatmap(x$data, x$coords)
+
+  expect_equal(as.character(result$sprinzl_label), c("9", "17", "17a"))
+  expect_equal(result$delta, c(0.1, 0, 0.3))
+  expect_equal(result$bases, c("A:2 G:1", "U:3", "G:2"))
+  expect_equal(result$n_lacking, c(0, 0, 1))
+  expect_equal(result$mixed, c(TRUE, FALSE, TRUE))
+  expect_equal(result$lowest, c(0, -0.2, 0.2))
+  expect_equal(result$highest, c(0.3, 0.1, 0.4))
+})
+
+test_that("prep_group_heatmap() weights by reads and tells no reads from no position", {
+  x <- group_heatmap_example()
+  result <- prep_group_heatmap(x$data, x$coords, weight_col = "reads")
+  expect_equal(result$delta, c(0.075, 0, 0.2))
+  expect_equal(result$n_used, c(2, 3, 1))
+  expect_equal(result$n_lacking, c(0, 0, 1))
+
+  x$data$delta[x$data$pos == 3] <- NA
+  result <- prep_group_heatmap(x$data, x$coords)
+  expect_equal(result$delta[3], NA_real_)
+  expect_equal(result$n_used[3], 0)
+})
+
+test_that("prep_group_heatmap() at gene level matches prep_mod_heatmap()", {
+  bcerror <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
+  delta <- compute_bcerror_delta(bcerror$bcerror_summary, delta = wt - tb)
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  one <- prep_mod_heatmap(delta, sprinzl_coords = coords)
+  one <- one[!is.na(one$delta), ]
+  suppressWarnings(
+    grouped <- prep_group_heatmap(delta, coords, level = "gene")
+  )
+  key <- \(ref, label) paste(dna_to_rna_anticodon(ref), label)
+  found <- match(
+    key(one$ref, one$sprinzl_label),
+    key(grouped$group, grouped$sprinzl_label)
+  )
+  expect_gt(nrow(one), 500)
+  expect_equal(grouped$delta[found], one$delta)
+  expect_equal(sum(grouped$mixed), 0)
+})
+
+test_that("prep_group_heatmap() keeps genomes apart and draws", {
+  read <- \(x) {
+    read_sprinzl_coords(
+      clover_example(paste0("sprinzl/", x, "_global_coords.tsv.gz"))
+    )
+  }
+  coords <- dplyr::bind_rows(read("hg38"), read("hg38_mito"))
+  data <- tibble::tibble(
+    ref = coords$trna_id,
+    pos = coords$pos,
+    delta = 0.1
+  )
+  result <- prep_group_heatmap(data, coords)
+  expect_equal(anyDuplicated(result[c("group", "sprinzl_label")]), 0)
+  expect_contains(result$group, c("tRNA-Ala-TGC", "mito-tRNA-Ala-TGC"))
+  expect_equal(range(result$delta), c(0.1, 0.1))
+  expect_equal(result$n_used + result$n_lacking, result$n_trnas)
+
+  p <- plot_mod_heatmap(
+    result,
+    value_col = "delta",
+    ref_col = "group",
+    cluster = FALSE,
+    highlight_col = "mixed"
+  )
+  built <- ggplot2::ggplot_build(p)
+  expect_equal(nrow(built$data[[2]]), sum(result$mixed))
+})
+
+test_that("prep_group_heatmap() explains what it cannot use", {
+  x <- group_heatmap_example()
+  extra <- dplyr::add_row(
+    x$data,
+    ref = "tRNA-SeC-TCA-1-1",
+    pos = 1,
+    delta = 0
+  )
+  expect_snapshot(result <- prep_group_heatmap(extra, x$coords))
+  expect_snapshot(error = TRUE, {
+    prep_group_heatmap(x$data, x$coords, value_col = "change")
+    prep_group_heatmap(x$data, x$coords["trna_id"])
+    prep_group_heatmap(rbind(x$data, x$data), x$coords)
+    prep_group_heatmap(
+      transform(x$data, reads = -1),
+      x$coords,
+      weight_col = "reads"
+    )
+  })
+})
