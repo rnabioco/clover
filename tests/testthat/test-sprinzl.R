@@ -313,3 +313,23 @@ test_that("nuclear and mitochondrial tRNAs never share a name", {
     )
   }
 })
+
+test_that("draft human mitochondrial coordinates place each anticodon at 34-36", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_mito_global_coords.tsv.gz")
+  )
+  by_trna <- split(coords, coords$trna_id)
+  expect_length(by_trna, 21)
+
+  anticodon <- vapply(
+    by_trna,
+    \(x) {
+      paste(x$residue[x$sprinzl_label %in% c("34", "35", "36")], collapse = "")
+    },
+    character(1)
+  )
+  expect_equal(unname(anticodon), sub(".*-", "", names(by_trna)))
+
+  unlabeled <- coords$trna_id[is.na(coords$sprinzl_label)]
+  expect_equal(unlabeled, rep("mito-tRNA-Lys-TTT", 2))
+})
