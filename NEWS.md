@@ -2,7 +2,7 @@
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
 
-* `build_coldata()` and `create_clover()` now stop with an error that names any sample missing from `sample_info`. Previously, a missing or mistyped `sample_id` gave no warning and assigned conditions to the wrong samples. Results with complete sample sheets do not change (#63).
+* `build_coldata()` and `create_clover()`, which attach a sample sheet (`sample_info`) to the counts, stop with an error that names any sample the sheet is missing. In clover 0.1.0, a missing or mistyped `sample_id` gave later samples their neighbor's condition, with no warning, so analyses that used an incomplete sheet should be rerun (#63).
 
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
