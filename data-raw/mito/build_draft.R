@@ -1,0 +1,108 @@
+# Draft Sprinzl tables for yeast and fly mitochondrial tRNAs
+#
+# Drafts for review: they are written to data-raw/mito/draft/, not to
+# inst/extdata/, so the package doesn't use them. The model choices below are
+# suggestions that nobody has approved yet.
+#
+#   Rscript data-raw/mito/build_draft.R <tRNAscan-SE lib/models folder>
+#
+# Needs Biostrings, dplyr and cli, and cmalign (Infernal) on PATH.
+
+source("data-raw/sprinzl-functions.R")
+out_dir <- "data-raw/mito/draft"
+
+# Model for each tRNA. Fly Ser-GCT has no D arm, so no model gives it columns
+# that clover's list of positions can use; it is kept without any positions.
+yeast_model <- function(aa, anticodon) "TRNAinf.cm"
+fly_model <- function(aa, anticodon) {
+  id <- paste0(aa, "-", anticodon)
+  if (id == "Ser-GCT") {
+    return(NA_character_)
+  }
+  if (id %in% c("Glu-TTC", "Leu-TAG")) {
+    return("TRNAinf.cm")
+  }
+  if (aa %in% c("Leu", "Ser")) {
+    aa <- paste0(aa, anticodon)
+  }
+  paste0("TRNAinf-mito-vert-", aa, ".cm")
+}
+
+unnumbered <- function(seq, id) {
+  bases <- strsplit(seq, "")[[1]]
+  dplyr::tibble(
+    trna_id = id,
+    seq_index = seq_along(bases),
+    sprinzl_label = NA_character_,
+    global_index = NA_integer_,
+    region = "unknown",
+    residue = bases
+  )
+}
+
+build_one <- function(seq, name, model, models_dir) {
+  # The genes don't encode CCA, which is added after transcription
+  seq <- paste0(seq, "CCA")
+  if (is.na(model)) {
+    return(unnumbered(seq, name))
+  }
+  fasta <- tempfile(fileext = ".fa")
+  on.exit(unlink(fasta))
+  Biostrings::writeXStringSet(
+    Biostrings::DNAStringSet(stats::setNames(seq, name)),
+    fasta
+  )
+  coords <- generate_sprinzl_coords(
+    fasta,
+    file.path(models_dir, model),
+    strip_cca = TRUE
+  )
+  # generate_sprinzl_coords() spells anticodons with U; names here use T
+  coords$trna_id <- name
+  # assign_sprinzl() repeats a label when a loop has more extra bases than
+  # there are positions for; keep the first and leave the rest unnumbered
+  label <- coords$sprinzl_label
+  coords$sprinzl_label[duplicated(label) & !is.na(label)] <- NA_character_
+  stopifnot(paste(coords$residue, collapse = "") == seq)
+  coords
+}
+
+build_draft <- function(fasta, organism, pick_model, models_dir) {
+  fa <- Biostrings::readDNAStringSet(fasta)
+  names(fa) <- sub(" .*", "", names(fa))
+  parts <- strsplit(names(fa), "-")
+  model <- vapply(parts, \(p) pick_model(p[3], p[4]), character(1))
+
+  tables <- Map(
+    \(seq, name, model) build_one(seq, name, model, models_dir),
+    as.character(fa),
+    names(fa),
+    model
+  )
+  coords <- dplyr::bind_rows(tables)
+  path <- file.path(out_dir, paste0(organism, "_mito_coords.tsv"))
+  write.table(coords, path, sep = "\t", quote = FALSE, row.names = FALSE)
+
+  used <- dplyr::bind_rows(Map(
+    function(x, model) {
+      gaps <- which(is.na(x$sprinzl_label))
+      dplyr::tibble(
+        trna_id = x$trna_id[1],
+        model = ifelse(is.na(model), "none", model),
+        n_unnumbered = length(gaps),
+        unnumbered_bases = paste0(x$residue[gaps], gaps, collapse = " ")
+      )
+    },
+    tables,
+    model
+  ))
+  path <- file.path(out_dir, paste0(organism, "_mito_models.tsv"))
+  write.table(used, path, sep = "\t", quote = FALSE, row.names = FALSE)
+  coords
+}
+
+models_dir <- commandArgs(TRUE)[1]
+invisible(
+  build_draft("data-raw/mito/sacCer3.fa", "sacCer", yeast_model, models_dir)
+)
+invisible(build_draft("data-raw/mito/dm6.fa", "dm6", fly_model, models_dir))

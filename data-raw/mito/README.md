@@ -1,8 +1,7 @@
 # Mitochondrial tRNAs: sequences and model comparison
 
 This folder compares covariance models for yeast and fly mitochondrial tRNAs.
-Nothing here is bundled with the package yet, and no Sprinzl numbers are
-assigned.
+Nothing here is bundled with the package yet.
 
 - `sacCer3.fa`, `dm6.fa`: tRNA sequences cut from the mitochondrial genomes,
   NC_001224.1 and NC_024511.2. The UCSC sacCer3 and dm6 chrM sequences are
@@ -11,13 +10,20 @@ assigned.
   NCBI record are kept. The genes don't encode CCA, so it is not included.
   Amino acids and anticodons are NCBI's. They differ from tRNAscan-SE's for the
   two Trp-TCA, which it calls suppressors, and for yeast Thr-TAG, where it reads
-  TTA. The names are working names.
+  TTA. Names spell the
+  anticodon with T and keep `mito-`.
 - `compare_models.py`: aligns each tRNA to each model. Its header explains the
   columns. The models are the ones that ship with tRNAscan-SE.
 - `*.models.tsv`: its output. The `trnadb_*` columns compare with base pairs
   from [tRNAdb](https://tdb.bioinf.uni-leipzig.de/) (CC BY 4.0). Release 1 is
   the 2009 compilation; release 3 was itself made with tRNAscan-SE and
   Infernal, so agreement with it is not independent.
+
+- `build_draft.R`, `draft/`: draft coordinate tables, for review. The model for
+  each tRNA is a suggestion and is recorded in `draft/*_models.tsv`, along with
+  the bases left without a position. CCA is added to each sequence. Fly Ser-GCT
+  has no positions at all. Yeast Cys-GCA, Tyr-GTA and Ser-GCT are numbered as
+  the general model places them, but the models disagree about them.
 
 To save a tRNAdb response for `--trnadb`:
 
@@ -49,7 +55,8 @@ Listed, not fixed.
 
 1. Yeast Cys-GCA and Tyr-GTA: the models place the D arm differently, and the
    general model has 16 of 21 and 17 of 21 of tRNAdb's base pairs. Cys-GCA is
-   one of the 18 with no problem found.
+   one of the 18 with no problem found. In Tyr-GTA, bases 24 to 27 have no
+   position.
 2. Yeast Lys-TTT, Met-CAT and Phe-GAA: base 50, in the T stem, has no position.
 3. Yeast Thr-TAG: the anticodon loop has 8 bases, so one has no position.
 4. Yeast Ser-GCT: two bases have no position, and the models disagree.
