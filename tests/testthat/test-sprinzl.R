@@ -150,3 +150,70 @@ test_that("diff_sprinzl errors for an unknown tRNA", {
   )
   expect_snapshot(diff_sprinzl(coords, "nope", coords, "nope"), error = TRUE)
 })
+
+test_that("bundled E. coli Thr-CGU-1-2 has its anticodon at 34-36", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  thr <- coords[coords$trna_id == "tRNA-Thr-CGU-1-2", ]
+  expect_equal(sum(is.na(thr$sprinzl_label)), 0)
+  expect_equal(
+    thr$residue[thr$sprinzl_label %in% c("34", "35", "36")],
+    c("C", "G", "T")
+  )
+})
+
+test_that("bundled human coordinates label the D-arm, T-loop and CCA", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  expect_length(unique(coords$trna_id), 431)
+
+  ala <- coords[coords$trna_id == "tRNA-Ala-AGC-1-1", ]
+  expect_equal(ala$pos, seq_len(75))
+  conserved <- ala[ala$sprinzl_label %in% c("14", "18", "19", "55", "56"), ]
+  expect_equal(conserved$residue, c("A", "G", "G", "T", "C"))
+  expect_equal(utils::tail(ala$sprinzl_label, 4), c("73", "74", "75", "76"))
+})
+
+test_that("coordinate tables hold one entry per tRNA, not one per charging state", {
+  ids <- function(file) {
+    unique(read_sprinzl_coords(clover_example(file))$trna_id)
+  }
+  ecoli <- ids("sprinzl/ecoliK12_global_coords.tsv.gz")
+  human <- ids("sprinzl/hg38_global_coords.tsv.gz")
+  expect_equal(grep("-uncharged$", c(ecoli, human), value = TRUE), character())
+})
+
+test_that("no bundled human tRNA has a doubled CCA tail", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  n_after_65 <- vapply(
+    split(coords, coords$trna_id),
+    \(x) max(x$pos) - x$pos[match("65", x$sprinzl_label)],
+    numeric(1)
+  )
+  expect_equal(names(n_after_65)[n_after_65 > 11], character())
+
+  lys <- coords[coords$trna_id == "tRNA-Lys-CTT-11-1", ]
+  expect_equal(utils::tail(lys$sprinzl_label, 11), as.character(66:76))
+  expect_equal(utils::tail(lys$residue, 5), c("T", "G", "C", "C", "A"))
+})
+
+test_that("human names spell the anticodon with T and match either spelling", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  expect_equal(
+    grep("-[ACG]*U[ACGU]*-", coords$trna_id, value = TRUE),
+    character()
+  )
+
+  n_matched <- \(ref) {
+    data <- tibble::tibble(ref = ref, pos = 1:3, value = 1:3)
+    nrow(prep_mod_heatmap(data, value_col = "value", sprinzl_coords = coords))
+  }
+  expect_equal(n_matched("tRNA-Ala-TGC-1-1"), 3)
+  expect_equal(n_matched("tRNA-Ala-UGC-1-1"), 3)
+})

@@ -137,7 +137,7 @@ prep_mod_heatmap <- function(
   strip_prefix = "^host-",
   shorten_labels = TRUE
 ) {
-  # Strip prefix and convert DNA -> RNA anticodon for Sprinzl matching
+  # Strip prefix and spell anticodons as RNA on both sides for Sprinzl matching
   result <- dplyr::mutate(
     data,
     trna_id = dna_to_rna_anticodon(sub(strip_prefix, "", .data[[ref_col]]))
@@ -146,10 +146,11 @@ prep_mod_heatmap <- function(
   # Join Sprinzl coordinates
   result <- dplyr::left_join(
     result,
-    dplyr::select(
-      sprinzl_coords,
-      dplyr::all_of(c("trna_id", "pos", "sprinzl_label", "global_index"))
-    ),
+    sprinzl_coords |>
+      dplyr::select(
+        dplyr::all_of(c("trna_id", "pos", "sprinzl_label", "global_index"))
+      ) |>
+      dplyr::mutate(trna_id = dna_to_rna_anticodon(.data$trna_id)),
     by = c("trna_id", "pos")
   ) |>
     dplyr::filter(!is.na(.data$sprinzl_label))
