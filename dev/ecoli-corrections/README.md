@@ -10,23 +10,23 @@ This branch corrects five things in how clover shows *E. coli* and phage data. E
 | 4 | Error profiles drew both conditions in the same gray | Line colors and legend | The lines could not be told apart |
 | 5 | The initiator tRNA had no known modifications | Modification marks | Yes, marks were missing on tRNA-fMet |
 
-## What we looked at
+## What I looked at
 
-We read and ran the public `devel` branch of clover at commit `81ae075` (December 26, 2026), with the *E. coli* and T4 example data that comes with it.
+I read and ran the public `devel` branch of clover at commit `81ae075` (December 26, 2026), with the *E. coli* and T4 example data that comes with it.
 
-We only looked at this repository. We don't know which clover version, input files or extra code were used for any figure made elsewhere, or whether these problems were already fixed there. Each section below says how to check a figure.
+I only looked at this repository. I don't know which clover version, input files or extra code were used for any figure made elsewhere, or whether these problems were already fixed there. Each section below says how to check a figure.
 
 ## 1. Positions in the example error files
 
 **Why it matters.** Error rates point to modifications only if each one sits on the right base.
 
-**What was wrong.** The six `*.bcerror.tsv.gz` files (three uninfected, three T4-infected) counted positions from the start of the 5' adapter, which is 24 bases long. Everything else in clover counts from the first base of the tRNA. When the files were combined with Sprinzl positions or known modifications, each error rate landed 24 bases away from its true position, and clover gave no warning.
+**What was wrong.** The six `*.bcerror.tsv.gz` files (three uninfected, three T4-infected) counted positions from the start of the 5' adapter. The adapter is 23 bases long and is followed by one N in the reference, so the tRNA starts at position 25. Everything else in clover counts from the first base of the tRNA. When the files were combined with Sprinzl positions or known modifications, each error rate landed 24 bases away from its true position, and clover gave no warning.
 
 **What changes.** `data-raw/ecoli-bcerror.R` subtracts 24 from each position and removes the adapter rows. The error rates themselves are the same.
 
 ![Error rates along tRNA-Ala-GGC before and after](figures/1-error-positions.png)
 
-*Error rate along tRNA-Ala-GGC. Dashed lines mark known modifications. Before, the line for Ψ55 falls on a flat stretch, and the peak it belongs to is at 79. After, the peak is at 55.*
+*Error rate along tRNA-Ala-GGC. Dashed lines mark known modifications. Before, the line for Ψ55 falls on a flat stretch, and the peak it belongs to is at 79. After, the peak is at 55. The spike to 100% at position 24 is the N, where every base call counts as an error; the fix removes it with the adapter.*
 
 **What could look different.** Anything drawn from these six files with positions on it.
 
@@ -75,7 +75,7 @@ We only looked at this repository. We don't know which clover version, input fil
 
 **What can't.** Which chords are drawn, their width, and the odds ratios. Diagrams drawn without `sprinzl_coords`, including the one in the rewiring article, stay the same.
 
-**How it was checked.** We compared each chord's color with the sign of its log odds ratio in all 42 combinations, and added a test for each mistake.
+**How it was checked.** I compared each chord's color with the sign of its log odds ratio in all 42 combinations, and added a test for each mistake.
 
 **Is a figure affected?** If the nucleotide legend has no U, the figure was drawn with the old code. The chord colors then need checking: redraw it, or compare each chord with the sign of its log odds ratio. `plot_chord_ror()` uses the same code, so "gained" and "lost" could be swapped there.
 
@@ -115,7 +115,7 @@ We only looked at this repository. We don't know which clover version, input fil
 
 **What can't.** Marks on the elongator stay where they were. It loses nine rows, but they sat at positions 55 and 56, where its own record has the same m5U and Ψ. Its row count drops from 21 to 12. No other *E. coli* or T4 tRNA changes.
 
-**How it was checked.** We compared the full *E. coli* and T4 table before and after, tRNA by tRNA. The bundled yeast methionine tRNAs give the same result as before.
+**How it was checked.** I compared the full *E. coli* and T4 table before and after, tRNA by tRNA. The bundled yeast methionine tRNAs give the same result as before.
 
 **Is a figure affected?** Look for known modifications on tRNA-fMet-CAT. If there are none, it was drawn with the old code. Totals made by counting rows of `modomics_mods()` also change (701 to 717).
 
