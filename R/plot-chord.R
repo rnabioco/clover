@@ -113,8 +113,9 @@ plot_chord_or <- function(
 #' odds ratios (ROR). Chords are colored by direction: gained dependencies
 #' (positive log ROR) vs. lost dependencies (negative log ROR).
 #'
-#' @param ror_data A tibble from [compute_ror()] with columns `pos1`, `pos2`,
-#'   and `log_ror`.
+#' @param ror_data A tibble from [compute_ror_isodecoder()] with columns
+#'   `pos1`, `pos2`, and `log_ror`. Filter it to one isodecoder first, as
+#'   positions from different tRNAs are otherwise drawn together.
 #' @param ror_cutoff Minimum absolute value of `log_ror` for a chord to be
 #'   drawn. Default `0.5`.
 #' @param gained_color Color for gained dependencies (positive log ROR).
@@ -141,12 +142,13 @@ plot_chord_or <- function(
 #'   clover_example("ecoli/config.yaml"),
 #'   types = "odds_ratios"
 #' )
-#' or_data <- results$odds_ratios
-#' or_data$condition <- ifelse(
-#'   grepl("ctl", or_data$sample_id), "ctl", "inf"
+#' or_data <- clean_odds_ratios(results$odds_ratios)
+#' is_ctl <- grepl("ctl", or_data$sample_id)
+#' ror <- compute_ror_isodecoder(
+#'   aggregate_or_isodecoder(or_data[!is_ctl, ]),
+#'   aggregate_or_isodecoder(or_data[is_ctl, ])
 #' )
-#' ror <- compute_ror(or_data, numerator = "inf", denominator = "ctl")
-#' plot_chord_ror(ror)
+#' plot_chord_ror(ror[grepl("Glu-TTC", ror$isodecoder), ])
 #' }
 plot_chord_ror <- function(
   ror_data,

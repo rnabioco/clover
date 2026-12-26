@@ -31,8 +31,10 @@ Default \code{0.05}.}
 \value{
 A tibble with columns: \code{isodecoder}, \code{pos1}, \code{pos2},
 \code{mean_log_or_num}, \code{mean_log_or_den}, \code{se_num}, \code{se_den}, \code{ror},
-\code{ror_se}, \code{z_score}, \code{p_value}, \code{p_adj}, \code{ci_lower}, \code{ci_upper},
-and \code{significant}.
+\code{log_ror}, \code{ror_se}, \code{z_score}, \code{p_value}, \code{p_adj}, \code{ci_lower},
+\code{ci_upper}, and \code{significant}. \code{ror} is already a difference of log
+odds ratios; \code{log_ror} holds the same value under the name that
+\code{\link[=plot_chord_ror]{plot_chord_ror()}} uses.
 }
 \description{
 Compare isodecoder-level odds ratios between two conditions by
