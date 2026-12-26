@@ -256,3 +256,13 @@ test_that("find_sprinzl_id keeps nuclear and mitochondrial tRNAs apart", {
   expect_null(find_sprinzl_id("tRNA-Phe-GAA", mito))
   expect_null(find_sprinzl_id("mito-tRNA-Phe-GAA", nuclear))
 })
+
+test_that("find_sprinzl_id accepts tables that spell anticodons with T", {
+  ids <- c("mito-tRNA-Ala-TGC", "tRNA-Ala-TGC-1-1", "tRNA-Arg-TCT")
+  mock_coords <- dplyr::tibble(trna_id = ids)
+
+  expect_equal(find_sprinzl_id("tRNA-Ala-TGC", mock_coords), ids[2])
+  expect_equal(find_sprinzl_id("tRNA-Ala-UGC", mock_coords), ids[2])
+  expect_equal(find_sprinzl_id("tRNA-Arg-TCT", mock_coords), ids[3])
+  expect_equal(find_sprinzl_id("mito-tRNA-Ala-UGC", mock_coords), ids[1])
+})

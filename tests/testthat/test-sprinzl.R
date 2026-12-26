@@ -275,13 +275,23 @@ test_that("no bundled yeast or fly tRNA has a doubled CCA tail", {
   }
 })
 
-test_that("nuclear and mitochondrial tRNAs never share a name", {
-  ids <- function(name) {
-    unique(
-      read_sprinzl_coords(
-        clover_example(paste0("sprinzl/", name, "_global_coords.tsv.gz"))
-      )$trna_id
+test_that("yeast and fly names spell the anticodon with T", {
+  for (name in c("sacCer", "dm6")) {
+    path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
+    ids <- unique(read_sprinzl_coords(clover_example(path))$trna_id)
+    expect_match(
+      ids,
+      "^tRNA-[A-Za-z]+-[ACGT]{3}-[0-9]+-[0-9]+$",
+      info = name
     )
+  }
+})
+
+test_that("nuclear and mitochondrial tRNAs never share a name", {
+  # Compare in one spelling: bundled tables use either T or U in anticodons
+  ids <- function(name) {
+    path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
+    anticodon_to_rna(unique(read_sprinzl_coords(clover_example(path))$trna_id))
   }
   mito <- ids("sacCer_mito")
   expect_equal(grep("^mito-", mito, value = TRUE, invert = TRUE), character())

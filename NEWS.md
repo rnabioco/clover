@@ -2,15 +2,17 @@
 
 * clover now bundles Sprinzl coordinates for 431 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb, with the anticodon in RNA letters (for example `tRNA-Ala-UGC-1-1`). Selenocysteine tRNA is not included. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
 
-* clover now bundles Sprinzl coordinates for 289 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Selenocysteine tRNA is not included (#40).
+* clover now bundles Sprinzl coordinates for 289 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is not included (#40).
 
-* Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-`, so `nuc-tRNA-Ala-AGC-1-1` is now `tRNA-Ala-AGC-1-1`, as in the *E. coli* table. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).
+* Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).
 
-* The bundled budding yeast nuclear Sprinzl coordinates are rebuilt from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Outside the 3' CCA, labels change in 78 of the 267 tRNAs, correcting a D-arm shift in 28 (Leu and Tyr) and a 4-nucleotide variable loop numbered 44, 46, 47, 48 in 35. The CCA tail is now labeled 74, 75, 76 in every tRNA. Five initiator Met tRNAs and tRNA-Asp-GUC-2-1 are added, for 273 in total. The table now has the same six columns as the *E. coli* table, and `global_index` is no longer shared across tRNAs. The yeast mitochondrial table is unchanged (#40, #43).
+* The bundled budding yeast nuclear Sprinzl coordinates are rebuilt from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Outside the 3' CCA, labels change in 78 of the 267 tRNAs, correcting a D-arm shift in 28 (Leu and Tyr) and a 4-nucleotide variable loop numbered 44, 46, 47, 48 in 35. The CCA tail is now labeled 74, 75, 76 in every tRNA. Five initiator Met tRNAs and tRNA-Asp-GTC-2-1 are added, for 273 in total. The table now has the same six columns as the *E. coli* table, and `global_index` is no longer shared across tRNAs. The yeast mitochondrial table is unchanged (#40, #43).
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
 
-* `plot_identity_structure()` and `plot_identity_panel()` now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no gene-copy suffix. Previously they stopped with "No Sprinzl coordinate entry found" for every bundled *E. coli* tRNA. IDs with `nuc-` still work (#31).
+* `plot_identity_structure()` and `plot_identity_panel()` now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no gene-copy suffix. Previously they stopped with "No Sprinzl coordinate entry found" for every bundled *E. coli* tRNA. IDs with `nuc-` still work, and anticodons can be spelled with T or U (#31).
+
+* `prep_mod_heatmap()` now matches Sprinzl tables whose tRNA names spell the anticodon with T as well as U (#40).
 
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
