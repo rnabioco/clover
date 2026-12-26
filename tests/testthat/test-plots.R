@@ -129,6 +129,19 @@ test_that("plot_volcano returns a ggplot object", {
   expect_s3_class(p, "ggplot")
 })
 
+test_that("plot_volcano labels the adjusted p-values it plots", {
+  res <- tibble::tibble(
+    ref = c("tRNA-1", "tRNA-2"),
+    log2FoldChange = c(1, -1),
+    pvalue = c(0.001, 0.01),
+    padj = c(0.01, 0.1),
+    significant = c(TRUE, FALSE)
+  )
+  p <- plot_volcano(res)
+  expect_equal(ggplot2::layer_data(p, 1)$y, -log10(res$padj))
+  expect_match(p$labels$y, "adjusted p-value", fixed = TRUE)
+})
+
 test_that("plot_volcano works with custom lab_col", {
   res <- tibble::tibble(
     gene = paste0("gene-", 1:5),

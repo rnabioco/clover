@@ -1,5 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
+* `plot_volcano()` labels its y axis "adjusted p-value", which is what it plots. In clover 0.2.0 and earlier, the axis said "p-value" although the points were the adjusted p-values in the `padj` column. The points and the cutoff line do not move (#62).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).
