@@ -70,7 +70,7 @@ write_provenance <- function(
 # GtRNAdb's mature tRNA FASTAs have introns removed and no 3' CCA, because
 # CCA is added after transcription and is not in the genome. They are in RNA
 # and name each tRNA "<Genus_species>_tRNA-...". prepare_gtrnadb_fasta()
-# renames to "nuc-tRNA-...", as in the yeast table, converts U to T for
+# removes the species, as in the E. coli table names, converts U to T for
 # readDNAStringSet(), drops SeC and undetermined (Und-NNN) tRNAs, and
 # appends CCA to every sequence. CCA goes on every sequence, not only those
 # that lack it, because some acceptor stems end in CCA by chance; with
@@ -80,11 +80,11 @@ write_provenance <- function(
 # encoded_cca lists the exceptions: genes whose sequence already includes the
 # 74-76 tail. A trailing CCA alone does not show that, so check_3p_end() stops
 # the build when a tRNA has more bases after 65 than 66-76 can hold.
-encoded_cca <- "nuc-tRNA-Lys-CTT-11-1" # human
+encoded_cca <- "tRNA-Lys-CTT-11-1" # human
 prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
   fa <- Biostrings::readRNAStringSet(fasta_path)
   ids <- sub(" .*", "", names(fa))
-  ids <- sub("^.*?_(tRNA-)", "nuc-\\1", ids, perl = TRUE)
+  ids <- sub("^.*?_(tRNA-)", "\\1", ids, perl = TRUE)
   keep <- !grepl("-(SeC|Und)-", ids)
   seqs <- paste0(
     chartr("U", "T", as.character(fa[keep])),

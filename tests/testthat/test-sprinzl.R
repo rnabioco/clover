@@ -169,7 +169,7 @@ test_that("bundled human coordinates label the D-arm, T-loop and CCA", {
   )
   expect_length(unique(coords$trna_id), 431)
 
-  ala <- coords[coords$trna_id == "nuc-tRNA-Ala-AGC-1-1", ]
+  ala <- coords[coords$trna_id == "tRNA-Ala-AGC-1-1", ]
   expect_equal(ala$pos, seq_len(75))
   conserved <- ala[ala$sprinzl_label %in% c("14", "18", "19", "55", "56"), ]
   expect_equal(conserved$residue, c("A", "G", "G", "T", "C"))
@@ -196,7 +196,18 @@ test_that("no bundled human tRNA has a doubled CCA tail", {
   )
   expect_equal(names(n_after_65)[n_after_65 > 11], character())
 
-  lys <- coords[coords$trna_id == "nuc-tRNA-Lys-CUU-11-1", ]
+  lys <- coords[coords$trna_id == "tRNA-Lys-CUU-11-1", ]
   expect_equal(utils::tail(lys$sprinzl_label, 11), as.character(66:76))
   expect_equal(utils::tail(lys$residue, 5), c("T", "G", "C", "C", "A"))
+})
+
+test_that("human coordinates match names with a DNA-letter anticodon", {
+  heatmap_data <- prep_mod_heatmap(
+    tibble::tibble(ref = "tRNA-Ala-TGC-1-1", pos = 1:3, value = 1:3),
+    value_col = "value",
+    sprinzl_coords = read_sprinzl_coords(
+      clover_example("sprinzl/hg38_global_coords.tsv.gz")
+    )
+  )
+  expect_equal(nrow(heatmap_data), 3)
 })

@@ -1,5 +1,5 @@
 table: hg38_global_coords.tsv.gz
-built: 2026-12-25
+built: 2026-12-26
 script: data-raw/sprinzl-euk.R
 input_fasta: hg38-mature-tRNAs.fa
 input_fasta_md5: 8a9921d85df7afb714418ac9ad1c2bd1
