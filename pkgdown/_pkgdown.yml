@@ -46,6 +46,7 @@ reference:
     - prepare_rewiring_matrix
     - run_deseq
     - tabulate_deseq
+    - test_charging_diffs
     - tidy_deseq_results
 
   - title: Plot

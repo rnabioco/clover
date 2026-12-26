@@ -279,3 +279,231 @@ test_that("pairwise_fisher_exact uses Haldane correction for zero cells", {
   expected_or <- (3 + 0.5) * (5 + 0.5) / ((0 + 0.5) * (2 + 0.5))
   expect_equal(result$odds_ratio, expected_or)
 })
+
+# Made-up reads for 30 tRNAs and three samples per condition. `change` is the
+# true change in log odds of charging in the treated samples.
+made_up_charging <- function(change, pair_effect = c(0, 0, 0)) {
+  withr::local_seed(1)
+  baseline <- seq(-1, 1, length.out = 30)
+  samples <- expand.grid(
+    culture = 1:3,
+    condition = c("control", "treated"),
+    stringsAsFactors = FALSE
+  )
+  purrr::pmap(samples, \(culture, condition) {
+    log_odds <- baseline +
+      pair_effect[culture] +
+      (condition == "treated") * change +
+      rnorm(30, sd = 0.05)
+    tibble::tibble(
+      ref = paste0("tRNA-", 1:30),
+      sample_id = paste(condition, culture, sep = "-"),
+      condition = condition,
+      culture = culture,
+      counts_charged = 1000 * plogis(log_odds),
+      counts_uncharged = 1000 * plogis(-log_odds)
+    )
+  }) |>
+    dplyr::bind_rows()
+}
+
+test_that("test_charging_diffs reports a drop that all tRNAs share", {
+  skip_if_not_installed("limma")
+  result <- test_charging_diffs(
+    made_up_charging(change = -1.5),
+    numerator = "treated",
+    denominator = "control"
+  )
+
+  expect_equal(result$overall$n_trna, 30)
+  expect_lt(result$overall$pvalue, 0.001)
+  expect_equal(result$overall$diff, plogis(-1.5) - plogis(0), tolerance = 0.05)
+  expect_equal(sum(result$per_trna$padj < 0.05), 30)
+  expect_equal(sum(result$per_trna$relative_padj < 0.05), 0)
+})
+
+test_that("test_charging_diffs separates a few tRNAs from the rest", {
+  skip_if_not_installed("limma")
+  result <- test_charging_diffs(
+    made_up_charging(change = c(rep(-1.5, 3), rep(0, 27))),
+    numerator = "treated",
+    denominator = "control"
+  )
+  changed <- paste0("tRNA-", 1:3)
+  per_trna <- result$per_trna
+
+  expect_gt(result$overall$pvalue, 0.05)
+  expect_setequal(per_trna$ref[per_trna$padj < 0.05], changed)
+  expect_setequal(per_trna$ref[per_trna$relative_padj < 0.05], changed)
+})
+
+test_that("test_charging_diffs calls nothing when nothing changed", {
+  skip_if_not_installed("limma")
+  result <- test_charging_diffs(
+    made_up_charging(change = 0),
+    numerator = "treated",
+    denominator = "control"
+  )
+
+  expect_gt(result$overall$pvalue, 0.05)
+  expect_equal(sum(result$per_trna$padj < 0.05), 0)
+  expect_equal(sum(result$per_trna$relative_padj < 0.05), 0)
+})
+
+test_that("test_charging_diffs reports the shared drop DESeq2 scales away", {
+  skip_if_not_installed("limma")
+  skip_if_not_installed("DESeq2")
+  control <- read_pipeline_results(
+    clover_example("ecoli/config.yaml"),
+    types = "charging"
+  )$charging |>
+    dplyr::filter(grepl("ctl", sample_id)) |>
+    dplyr::mutate(condition = "control")
+  # Half of the charged reads of every tRNA become uncharged
+  treated <- control |>
+    dplyr::mutate(
+      sample_id = sub("ctl", "trt", sample_id),
+      condition = "treated",
+      counts_uncharged = counts_uncharged + counts_charged / 2,
+      counts_charged = counts_charged / 2
+    )
+  charging <- dplyr::bind_rows(control, treated)
+
+  result <- test_charging_diffs(
+    charging,
+    numerator = "treated",
+    denominator = "control"
+  )
+  expect_lt(result$overall$pvalue, 0.05)
+  expect_equal(
+    result$overall$ratio_numerator / result$overall$ratio_denominator,
+    0.5,
+    tolerance = 0.02
+  )
+
+  mat <- charging_count_matrix(charging)
+  info <- dplyr::distinct(charging, sample_id, condition)
+  dds <- suppressMessages(suppressWarnings(run_deseq(
+    mat,
+    build_coldata(mat, info),
+    design = ~ condition + charge_status + condition:charge_status
+  )))
+  deseq <- DESeq2::results(
+    dds,
+    name = "conditiontreated.charge_statuscharged"
+  )
+  expect_equal(sum(deseq$padj < 0.05, na.rm = TRUE), 0)
+})
+
+test_that("test_charging_diffs overall test is a t-test on sample medians", {
+  skip_if_not_installed("limma")
+  charging <- made_up_charging(change = -0.2, pair_effect = c(-0.5, 0, 0.5))
+  medians <- charging |>
+    dplyr::summarise(
+      log_odds = median(log((counts_charged + 0.5) / (counts_uncharged + 0.5))),
+      .by = c("condition", "culture")
+    )
+  treated <- medians$log_odds[medians$condition == "treated"]
+  control <- medians$log_odds[medians$condition == "control"]
+
+  unpaired <- test_charging_diffs(
+    charging,
+    numerator = "treated",
+    denominator = "control"
+  )
+  by_hand <- t.test(treated, control, var.equal = TRUE)
+  expect_equal(unpaired$overall$pvalue, by_hand$p.value)
+  expect_equal(unpaired$overall$ratio_numerator, plogis(mean(treated)))
+  expect_equal(
+    unpaired$overall$diff_low,
+    plogis(mean(control) + by_hand$conf.int[1]) - plogis(mean(control))
+  )
+
+  paired <- test_charging_diffs(
+    charging,
+    numerator = "treated",
+    denominator = "control",
+    pair_col = "culture"
+  )
+  by_hand <- t.test(treated, control, paired = TRUE)
+  expect_equal(paired$overall$pvalue, by_hand$p.value)
+  expect_equal(paired$overall$diff, unpaired$overall$diff)
+  expect_lt(paired$overall$pvalue, unpaired$overall$pvalue)
+})
+
+test_that("test_charging_diffs gives the opposite sign when swapped", {
+  skip_if_not_installed("limma")
+  charging <- made_up_charging(change = -1.5)
+  down <- test_charging_diffs(
+    charging,
+    numerator = "treated",
+    denominator = "control"
+  )
+  up <- test_charging_diffs(
+    charging,
+    numerator = "control",
+    denominator = "treated"
+  )
+
+  expect_lt(down$overall$diff, 0)
+  expect_equal(up$overall$diff, -down$overall$diff)
+  expect_equal(up$overall$pvalue, down$overall$pvalue)
+})
+
+test_that("test_charging_diffs adds reads of -uncharged entries", {
+  skip_if_not_installed("limma")
+  charging <- made_up_charging(change = -0.5)
+  split <- dplyr::bind_rows(
+    dplyr::mutate(charging, counts_uncharged = 0),
+    dplyr::mutate(
+      charging,
+      ref = paste0(ref, "-uncharged"),
+      counts_charged = 0
+    )
+  )
+
+  expect_equal(
+    test_charging_diffs(split, numerator = "treated", denominator = "control"),
+    test_charging_diffs(
+      charging,
+      numerator = "treated",
+      denominator = "control"
+    )
+  )
+})
+
+test_that("test_charging_diffs names the tRNAs it leaves out", {
+  skip_if_not_installed("limma")
+  charging <- made_up_charging(change = 0) |>
+    dplyr::filter(!(ref == "tRNA-4" & sample_id == "control-2"))
+
+  expect_snapshot(
+    result <- test_charging_diffs(
+      charging,
+      numerator = "treated",
+      denominator = "control"
+    )
+  )
+  expect_equal(result$overall$n_trna, 29)
+})
+
+test_that("test_charging_diffs explains input it can't use", {
+  skip_if_not_installed("limma")
+  charging <- made_up_charging(change = 0)
+  run <- function(data, numerator = "treated", ...) {
+    test_charging_diffs(
+      data,
+      numerator = numerator,
+      denominator = "control",
+      ...
+    )
+  }
+
+  expect_snapshot(error = TRUE, {
+    run(charging, pair_col = "flask")
+    run(charging, numerator = "starved")
+    run(dplyr::filter(charging, sample_id != "control-3"), pair_col = "culture")
+    run(dplyr::mutate(charging, sample_id = "one"))
+    run(dplyr::filter(charging, ref %in% c("tRNA-1", "tRNA-2")))
+  })
+})

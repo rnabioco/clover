@@ -49,6 +49,7 @@ Suggests:
     igraph,
     jsonlite,
     knitr,
+    limma,
     patchwork,
     pwalign,
     rmarkdown,
