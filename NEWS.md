@@ -2,6 +2,8 @@
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
 
+* The bundled *E. coli* base-calling error (bcerror) files now number positions from the first tRNA nucleotide, as current aa-tRNA-seq-pipeline output, the bundled odds ratio files and the Sprinzl coordinates do. They previously included the adapters, so every position was 24 too high and joining them to Sprinzl coordinates gave wrong labels without a warning. `read_bcerror()` is unchanged: files made with a pipeline older than v0.2.0 still need the adapter positions removed (#41).
+
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
