@@ -417,3 +417,27 @@ test_that("no eukaryotic nuclear tRNA uses a Sprinzl number twice", {
     expect_equal(anyDuplicated(coords[c("trna_id", "sprinzl_label")]), 0)
   }
 })
+
+test_that("tRNAs corrected by hand have their stems numbered", {
+  bases <- function(name, id, numbers) {
+    path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
+    coords <- read_sprinzl_coords(clover_example(path))
+    coords <- coords[coords$trna_id == id, ]
+    found <- coords$residue[match(numbers, coords$sprinzl_label)]
+    paste(found, collapse = "")
+  }
+  expect_equal(bases("sacCer", "tRNA-Asp-GTC-2-1", c(1:7, 9)), "TCCAACAA")
+  for (id in c("tRNA-Leu-TAG-1-1", "tRNA-Leu-TAG-1-2")) {
+    arm <- c("e13", "e14", "e1", "e2", "e3", "e4", "e24", "e23")
+    expect_equal(bases("dm6", id, arm), "CCGAAAGG")
+  }
+  expect_equal(bases("dm6", "tRNA-SeC-TCA-1-1", 8:9), "TG")
+  expect_equal(
+    bases("dm6_mito_draft", "mito-tRNA-Leu-TAA", c(49:53, 61:65)),
+    "AAAGTACTTT"
+  )
+  expect_equal(
+    bases("sacCer_mito_draft", "mito-tRNA-Tyr-GTA", c(10:13, 21:25)),
+    "TTCATTGGA"
+  )
+})

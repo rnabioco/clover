@@ -29,6 +29,7 @@
 #   - Biostrings, dplyr, cli and readr
 
 source("data-raw/sprinzl-functions.R")
+source("data-raw/sprinzl-corrections.R")
 
 cm_file <- "data-raw/structures/TRNAinf-euk.cm"
 out_dir <- "inst/extdata/sprinzl"
@@ -142,7 +143,8 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     id_prefix = "^$",
     rna_anticodon = FALSE
   ) |>
-    check_3p_end()
+    check_3p_end() |>
+    correct_sprinzl(sprinzl_corrections[[name]])
   n_input <- length(Biostrings::fasta.seqlengths(src_fasta))
   stopifnot(length(unique(coords$trna_id)) == n_input)
   fname <- paste0(name, "_global_coords.tsv.gz")
@@ -160,7 +162,17 @@ build_gtrnadb <- function(name, genome_dir, genome) {
       "input has no 3' CCA; CCA appended to every sequence except those in",
       "encoded_cca, removed before alignment and labeled 74-76"
     ),
-    extra = paste("source:", src_url)
+    extra = c(
+      paste("source:", src_url),
+      paste(
+        "corrected by hand (data-raw/sprinzl-corrections.R):",
+        if (is.null(sprinzl_corrections[[name]])) {
+          "none"
+        } else {
+          paste(names(sprinzl_corrections[[name]]), collapse = ", ")
+        }
+      )
+    )
   )
   coords
 }

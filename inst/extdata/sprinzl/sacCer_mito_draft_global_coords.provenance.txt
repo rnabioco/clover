@@ -7,5 +7,6 @@ input_fasta_md5: b3a7c1e19fb84135a3ad6cbb29541842
 cmalign: INFERNAL 1.1.5 (Sep 2023)
 trnas: 24
 cca: not in the genes; appended, and labeled 74-76
+corrected by hand (data-raw/sprinzl-corrections.R): mito-tRNA-Tyr-GTA
 models: from tRNAscan-SE 2.0.12 (model, md5)
   TRNAinf.cm 782a8ebd56b9d3124152b62a9861f545

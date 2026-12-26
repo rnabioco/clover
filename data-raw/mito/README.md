@@ -55,14 +55,15 @@ Listed, not fixed.
 
 1. Yeast Cys-GCA and Tyr-GTA: the models place the D arm differently, and the
    general model has 16 of 21 and 17 of 21 of tRNAdb's base pairs. Cys-GCA is
-   one of the 18 with no problem found. In Tyr-GTA, bases 24 to 27 have no
-   position.
+   one of the 18 with no problem found. The general model leaves bases 24 to 27
+   of Tyr-GTA without a position; `sprinzl-corrections.R` numbers them.
 2. Yeast Lys-TTT, Met-CAT and Phe-GAA: base 50, in the T stem, has no position.
 3. Yeast Thr-TAG: the anticodon loop has 8 bases, so one has no position.
 4. Yeast Ser-GCT: two bases have no position, and the models disagree.
 5. Fly Ser-GCT: it has no D arm. The mitochondrial model made for it has 76
    columns, which clover's list of positions can't use.
-6. Fly Leu-TAA and Lys-CTT: one base has no position.
+6. Fly Lys-CTT: one base has no position. Leu-TAA had one too, until
+   `sprinzl-corrections.R` renumbered its T arm.
 7. Fly D and T loops: many are short, and the models number the same bases
    differently. Only Val-TAC gets the same positions from all four models.
 8. Clover's bundled yeast mitochondrial table lacks Asn, Gln, Pro, Trp, fMet

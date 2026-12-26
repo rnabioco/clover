@@ -10,3 +10,4 @@ trnas: 432
 excluded: none (mitochondrial tRNAs are in a separate table)
 cca: input has no 3' CCA; CCA appended to every sequence except those in encoded_cca, removed before alignment and labeled 74-76
 source: https://gtrnadb.ucsc.edu/genomes/eukaryota/Hsapi38/hg38-mature-tRNAs.fa
+corrected by hand (data-raw/sprinzl-corrections.R): none

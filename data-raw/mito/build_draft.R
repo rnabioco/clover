@@ -10,6 +10,7 @@
 # Needs Biostrings, dplyr, readr and cli, and cmalign (Infernal) on PATH.
 
 source("data-raw/sprinzl-functions.R")
+source("data-raw/sprinzl-corrections.R")
 out_dir <- "data-raw/mito/draft"
 dir.create(out_dir, showWarnings = FALSE)
 
@@ -81,7 +82,9 @@ build_draft <- function(fasta, organism, pick_model, models_dir) {
     names(fa),
     model
   )
-  coords <- dplyr::bind_rows(tables)
+  fixes <- sprinzl_corrections[[paste0(organism, "_mito")]]
+  coords <- correct_sprinzl(dplyr::bind_rows(tables), fixes)
+  tables <- split(coords, factor(coords$trna_id, names(fa)))
   file <- paste0(organism, "_mito_draft_global_coords")
   table_path <- file.path("inst/extdata/sprinzl", paste0(file, ".tsv.gz"))
   readr::write_tsv(coords, table_path)
@@ -102,6 +105,10 @@ build_draft <- function(fasta, organism, pick_model, models_dir) {
       ),
       paste("trnas:", length(fa)),
       "cca: not in the genes; appended, and labeled 74-76",
+      paste(
+        "corrected by hand (data-raw/sprinzl-corrections.R):",
+        paste(names(fixes), collapse = ", ")
+      ),
       "models: from tRNAscan-SE 2.0.12 (model, md5)",
       paste0("  ", basename(used_models), " ", md5(used_models))
     ),
