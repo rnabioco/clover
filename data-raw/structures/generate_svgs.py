@@ -656,7 +656,7 @@ def create_stockholm(name: str, sequence: str, structure: str) -> str:
     - ``j`` at the innermost acceptor pair (junction entry point)
     - ``1``, ``2``, etc. at each internal stem start
     """
-    # Ensure CCA tail and amino acid placeholder are present
+    # Ensure CCA tail is present
     sequence, structure = ensure_cca_tail(sequence, structure)
 
     seq_len = len(sequence)
