@@ -23,7 +23,8 @@ plot_bcerror_profile(
 modification positions (e.g., from \code{\link[=fetch_modomics_mods]{fetch_modomics_mods()}}).}
 
 \item{colors}{Named character vector of colors for conditions.
-Default \code{c(ctl = "#0072B2", inf = "#D55E00")}.}
+Default \code{c(ctl = "#0072B2", inf = "#D55E00")}. Conditions without a
+named color get one from a colorblind-friendly palette.}
 
 \item{ncol}{Number of columns for \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Default
 \code{1}.}

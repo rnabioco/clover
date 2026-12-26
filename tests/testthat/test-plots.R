@@ -348,6 +348,30 @@ test_that("plot_bcerror_profile returns a ggplot object", {
   expect_s3_class(p, "ggplot")
 })
 
+test_that("plot_bcerror_profile colors conditions not named ctl and inf", {
+  df <- tidyr::expand_grid(
+    ref = "tRNA-Ala",
+    pos = 1:3,
+    condition = c("wt", "tb")
+  )
+  df$mean_error <- 0.1
+
+  drawn <- ggplot2::layer_data(plot_bcerror_profile(df), 1)$colour
+  expect_setequal(drawn, c("#0072B2", "#D55E00"))
+})
+
+test_that("fill_condition_colors keeps named colors and fills the rest", {
+  defaults <- c(ctl = "#0072B2", inf = "#D55E00")
+  expect_equal(fill_condition_colors(defaults, c("ctl", "inf")), defaults)
+  expect_equal(
+    fill_condition_colors(defaults, c("ctl", "mut"))[["mut"]],
+    "#D55E00"
+  )
+  expect_equal(fill_condition_colors(c("red", "blue"), "wt"), c("red", "blue"))
+  many <- fill_condition_colors(defaults, paste0("c", 1:12))
+  expect_equal(anyDuplicated(many[paste0("c", 1:12)]), 0L)
+})
+
 test_that("plot_bcerror_profile filters by refs", {
   df <- tidyr::expand_grid(
     ref = c("tRNA-Ala", "tRNA-Gly", "tRNA-Ser"),

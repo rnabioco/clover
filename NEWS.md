@@ -1,5 +1,7 @@
 # clover 0.1.0.9000 (development version)
 
+* `plot_bcerror_profile()` now gives every condition its own color. The default colors only covered conditions named `ctl` and `inf`, so any other names were all drawn in the same gray with no legend, as in four figures in the vignettes. Plots of `ctl` and `inf` do not change.
+
 * `plot_chord_or()` and `plot_chord_ror()` with `sprinzl_coords` now color every nucleotide and keep each chord's own color. Uridines had no color in the nucleotide ring, because the coordinate tables write them as T and the palette as U. Chords could take the color of another pair when pairs without a Sprinzl label, such as those with the charging position 999, were dropped.
 
 * `plot_volcano()` now labels its y axis "adjusted p-value". It has always plotted the adjusted p-values in the `padj` column, but the axis said "p-value". The points and the cutoff line do not move.
