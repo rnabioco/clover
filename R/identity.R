@@ -596,7 +596,9 @@ find_sprinzl_id <- function(trna, sprinzl_coords) {
     parts[3] <- chartr("T", "U", parts[3])
   }
   rna_name <- paste(parts, collapse = "-")
-  pattern <- paste0("^nuc-", rna_name, "-")
+  # The nuc- prefix and the gene-copy suffix are both optional: nuclear tables
+  # may use either form, and phage IDs have no copy suffix.
+  pattern <- paste0("^(nuc-)?", rna_name, "(-|$)")
 
   ids <- unique(sprinzl_coords$trna_id)
   matches <- grep(pattern, ids, value = TRUE)

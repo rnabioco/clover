@@ -1,5 +1,7 @@
 # clover 0.1.0.9000 (development version)
 
+* `plot_identity_structure()` and `plot_identity_panel()` now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no gene-copy suffix. Previously they stopped with "No Sprinzl coordinate entry found" for every bundled *E. coli* tRNA. IDs with `nuc-` still work (#31).
+
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
