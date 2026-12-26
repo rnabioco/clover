@@ -150,3 +150,15 @@ test_that("diff_sprinzl errors for an unknown tRNA", {
   )
   expect_snapshot(diff_sprinzl(coords, "nope", coords, "nope"), error = TRUE)
 })
+
+test_that("bundled E. coli Thr-CGU-1-2 has its anticodon at 34-36", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  thr <- coords[coords$trna_id == "tRNA-Thr-CGU-1-2", ]
+  expect_equal(sum(is.na(thr$sprinzl_label)), 0)
+  expect_equal(
+    thr$residue[thr$sprinzl_label %in% c("34", "35", "36")],
+    c("C", "G", "T")
+  )
+})

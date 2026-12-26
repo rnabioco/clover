@@ -307,11 +307,13 @@ assign_sprinzl <- function(aln_seq, rf_chars, cm_map) {
 
 # --- Run cmalign and generate Sprinzl coords ---
 
+# Align globally (-g): in cmalign's default local mode a local end puts "~"
+# in the RF line, which shifts the CM column count in assign_sprinzl().
 run_cmalign <- function(fasta_path, cm_path) {
   sto_file <- tempfile(fileext = ".sto")
   system2(
     "cmalign",
-    args = c("--notrunc", "-o", sto_file, cm_path, fasta_path),
+    args = c("-g", "--notrunc", "-o", sto_file, cm_path, fasta_path),
     stdout = "",
     stderr = ""
   )
