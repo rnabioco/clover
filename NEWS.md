@@ -1,6 +1,6 @@
 # clover 0.1.0.9000 (development version)
 
-* clover now bundles Sprinzl coordinates for 431 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb, with the anticodon in RNA letters (for example `tRNA-Ala-UGC-1-1`). Selenocysteine tRNA is not included. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
+* clover now bundles Sprinzl coordinates for 431 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is not included. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
 
 * clover now bundles Sprinzl coordinates for 289 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is not included (#40).
 
@@ -12,8 +12,6 @@
 
 * `plot_identity_structure()` and `plot_identity_panel()` now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no gene-copy suffix. Previously they stopped with "No Sprinzl coordinate entry found" for every bundled *E. coli* tRNA. IDs with `nuc-` still work, and anticodons can be spelled with T or U (#31).
 
-* `prep_mod_heatmap()` now matches Sprinzl tables whose tRNA names spell the anticodon with T as well as U (#40).
-
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
@@ -23,6 +21,8 @@
 * The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a 4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8 of 87 *E. coli* tRNAs and 1 of 8 T4 tRNAs), as GtRNAdb does. The fix is in `assign_sprinzl()` in `data-raw/sprinzl.R`. The bundled T5 and yeast mitochondrial tables, and tRNAs with a variable arm, are not yet regenerated (#43).
 
 * `plot_tRNA_structure()` gains a new bundled organism, "GCE suppressor tRNAs", with cloverleaf structures for the *Methanosarcina* pyrrolysyl-tRNA and *Methanocaldococcus jannaschii* tyrosyl-tRNA amber suppressors used in genetic code expansion. Use `structure_trnas("GCE suppressor tRNAs")` to list them.
+
+* `prep_mod_heatmap()` matches tRNA names to Sprinzl coordinates whether either one spells the anticodon with T or U (#40).
 
 # clover 0.1.0
 

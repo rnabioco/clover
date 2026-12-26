@@ -138,11 +138,10 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     nuc_fasta,
     cm_file,
     strip_cca = TRUE,
-    id_prefix = "^$"
+    id_prefix = "^$",
+    rna_anticodon = FALSE
   ) |>
     check_3p_end()
-  # generate_sprinzl_coords() spells anticodons with U; use T, as GtRNAdb does
-  coords$trna_id <- chartr("U", "T", coords$trna_id)
   fname <- paste0(name, "_global_coords.tsv.gz")
   readr::write_tsv(coords, file.path(out_dir, fname))
   cli::cli_inform(

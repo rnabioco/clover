@@ -325,11 +325,14 @@ cm_clen <- function(cm_path) {
 # strip_cca: remove a 3' CCA before aligning and label it 74, 75, 76
 # afterwards. Needed for the eukaryotic CM, which has no CCA columns.
 # id_prefix: regular expression removed from FASTA names to make trna_id.
+# rna_anticodon: spell the anticodon in trna_id with U, as the bundled E. coli
+# and T4 tables do. The eukaryotic tables use T, as in GtRNAdb.
 generate_sprinzl_coords <- function(
   fasta_path,
   cm_path,
   strip_cca = FALSE,
-  id_prefix = "^host-|^phage-"
+  id_prefix = "^host-|^phage-",
+  rna_anticodon = TRUE
 ) {
   # Convert FASTA to RNA if needed
   fa <- Biostrings::readDNAStringSet(fasta_path)
@@ -372,20 +375,22 @@ generate_sprinzl_coords <- function(
         )
       )
     }
-    # Build trna_id: strip prefix, convert anticodon DNA→RNA
+    # Build trna_id: strip prefix, convert anticodon DNA→RNA if asked
     trna_id <- sub(id_prefix, "", name)
-    trna_id <- sub(
-      "(tRNA-[A-Za-z0-9]+-)([ACGT]{3})",
-      paste0(
-        "\\1",
-        chartr(
-          "T",
-          "U",
-          sub(".*tRNA-[A-Za-z0-9]+-([ACGT]{3}).*", "\\1", name)
-        )
-      ),
-      trna_id
-    )
+    if (rna_anticodon) {
+      trna_id <- sub(
+        "(tRNA-[A-Za-z0-9]+-)([ACGT]{3})",
+        paste0(
+          "\\1",
+          chartr(
+            "T",
+            "U",
+            sub(".*tRNA-[A-Za-z0-9]+-([ACGT]{3}).*", "\\1", name)
+          )
+        ),
+        trna_id
+      )
+    }
     coords$trna_id <- trna_id
     results[[name]] <- coords
   }

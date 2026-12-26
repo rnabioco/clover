@@ -200,20 +200,26 @@ test_that("no bundled human tRNA has a doubled CCA tail", {
   )
   expect_equal(names(n_after_65)[n_after_65 > 11], character())
 
-  lys <- coords[coords$trna_id == "tRNA-Lys-CUU-11-1", ]
+  lys <- coords[coords$trna_id == "tRNA-Lys-CTT-11-1", ]
   expect_equal(utils::tail(lys$sprinzl_label, 11), as.character(66:76))
   expect_equal(utils::tail(lys$residue, 5), c("T", "G", "C", "C", "A"))
 })
 
-test_that("human coordinates match names with a DNA-letter anticodon", {
-  heatmap_data <- prep_mod_heatmap(
-    tibble::tibble(ref = "tRNA-Ala-TGC-1-1", pos = 1:3, value = 1:3),
-    value_col = "value",
-    sprinzl_coords = read_sprinzl_coords(
-      clover_example("sprinzl/hg38_global_coords.tsv.gz")
-    )
+test_that("human names spell the anticodon with T and match either spelling", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
   )
-  expect_equal(nrow(heatmap_data), 3)
+  expect_equal(
+    grep("-[ACG]*U[ACGU]*-", coords$trna_id, value = TRUE),
+    character()
+  )
+
+  n_matched <- \(ref) {
+    data <- tibble::tibble(ref = ref, pos = 1:3, value = 1:3)
+    nrow(prep_mod_heatmap(data, value_col = "value", sprinzl_coords = coords))
+  }
+  expect_equal(n_matched("tRNA-Ala-TGC-1-1"), 3)
+  expect_equal(n_matched("tRNA-Ala-UGC-1-1"), 3)
 })
 
 test_that("bundled yeast and fly coordinates label the D-arm, T-loop and CCA", {
