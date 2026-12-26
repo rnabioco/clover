@@ -40,6 +40,31 @@ test_that("prep_mod_heatmap matches tables with T or U anticodons", {
   expect_equal(with_t, with_u)
 })
 
+test_that("prep_mod_heatmap matches old yeast names that start with nuc-", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_global_coords.tsv.gz")
+  )
+  data <- tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0.1)
+  old <- dplyr::mutate(data, ref = paste0("nuc-", dna_to_rna_anticodon(ref)))
+
+  new_names <- prep_mod_heatmap(data, sprinzl_coords = coords)
+  old_names <- prep_mod_heatmap(old, sprinzl_coords = coords)
+  expect_equal(nrow(old_names), nrow(new_names))
+  expect_setequal(old_names$ref, old$ref)
+
+  # Tables with the old names still work, with either spelling in the data
+  old_coords <- dplyr::mutate(coords, trna_id = paste0("nuc-", trna_id))
+  for (x in list(data, old)) {
+    result <- prep_mod_heatmap(x, sprinzl_coords = old_coords)
+    expect_equal(nrow(result), nrow(new_names))
+  }
+
+  # A mitochondrial name never matches a nuclear tRNA
+  mito <- dplyr::mutate(data, ref = paste0("mito-", ref))
+  both <- prep_mod_heatmap(rbind(mito, old), sprinzl_coords = coords)
+  expect_equal(both$ref, old_names$ref)
+})
+
 test_that("prep_mod_heatmap annotates modifications", {
   data <- tibble::tibble(
     ref = rep("host-tRNA-Glu-TTC-1-1", 2),

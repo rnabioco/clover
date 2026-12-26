@@ -89,13 +89,20 @@ cluster_refs_by_group <- function(
   list(ref_order = ref_order, group_sizes = group_sizes)
 }
 
+# Spell tRNA names one way on both sides of a match to a Sprinzl table: U in the
+# anticodon, and no "nuc-", which older yeast references and tables use.
+# "mito-" stays, so nuclear and mitochondrial tRNAs never match each other.
+sprinzl_match_name <- function(x) {
+  dna_to_rna_anticodon(sub("^nuc-", "", x))
+}
+
 # Some tRNAs, such as mitochondrial Ser-GCT without a D arm, are in a Sprinzl
 # table without any positions. Say so when a heatmap has to leave them out.
 warn_unnumbered <- function(trnas, sprinzl_coords) {
   numbered <- sprinzl_coords$trna_id[!is.na(sprinzl_coords$sprinzl_label)]
   unnumbered <- setdiff(sprinzl_coords$trna_id, numbered)
   shown <- unnumbered[
-    dna_to_rna_anticodon(unnumbered) %in% dna_to_rna_anticodon(trnas)
+    sprinzl_match_name(unnumbered) %in% sprinzl_match_name(trnas)
   ]
   if (length(shown) > 0) {
     cli_warn(
@@ -162,10 +169,10 @@ prep_mod_heatmap <- function(
 ) {
   position_order <- match.arg(position_order)
 
-  # Strip prefix and spell anticodons as RNA on both sides for Sprinzl matching
+  # Strip prefix and spell names the same way on both sides for Sprinzl matching
   result <- dplyr::mutate(
     data,
-    trna_id = dna_to_rna_anticodon(sub(strip_prefix, "", .data[[ref_col]]))
+    trna_id = sprinzl_match_name(sub(strip_prefix, "", .data[[ref_col]]))
   )
 
   # Join Sprinzl coordinates
@@ -175,7 +182,7 @@ prep_mod_heatmap <- function(
       dplyr::select(
         dplyr::all_of(c("trna_id", "pos", "sprinzl_label", "global_index"))
       ) |>
-      dplyr::mutate(trna_id = dna_to_rna_anticodon(.data$trna_id)),
+      dplyr::mutate(trna_id = sprinzl_match_name(.data$trna_id)),
     by = c("trna_id", "pos")
   )
   warn_unnumbered(result$trna_id, sprinzl_coords)

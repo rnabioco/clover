@@ -18,6 +18,8 @@
 
 * `plot_by_genome()` and `summarize_by_genome()` show the charging or abundance of nuclear and mitochondrial tRNAs side by side (#39).
 
+* `prep_mod_heatmap()` matches yeast data whose names start with `nuc-`, such as `nuc-tRNA-Ala-UGC-1-1`, to the renamed yeast Sprinzl table, and tables that still have those names (#40).
+
 * `prep_group_heatmap()` prepares a position heatmap with one row per anticodon, isodecoder or amino acid. Each value is the mean over the tRNAs that have the position, and positions where the tRNAs have different bases, or where some lack the position, are marked (#39).
 
 * `create_clover()` and `read_pipeline_results()` now add what each tRNA is (`name`, `organism`, `genome`, `amino_acid`, `anticodon` and `reference`) as columns, taken from the names or from a table given in the new `reference_table` argument. Existing columns do not change (#39).
