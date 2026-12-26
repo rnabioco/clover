@@ -1,5 +1,12 @@
 #' Read a counts TSV file.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' The pipeline no longer writes a counts file. Use [read_charging()] for
+#' its per-tRNA counts, or [readr::read_tsv()] for your own table.
+#'
 #' Read a per-tRNA counts file produced by the tRNA sequencing pipeline.
 #'
 #' @param path Path to a counts TSV file (may be gzipped).
@@ -11,6 +18,7 @@
 #' @examples
 #' read_counts(clover_example("ecoli/counts.tsv"))
 read_counts <- function(path) {
+  lifecycle::deprecate_warn("0.2.0", "read_counts()", "readr::read_tsv()")
   readr::read_tsv(path, show_col_types = FALSE)
 }
 

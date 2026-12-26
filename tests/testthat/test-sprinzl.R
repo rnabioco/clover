@@ -58,12 +58,14 @@ test_that("order_sprinzl_positions handles variable loop labels", {
 })
 
 test_that("trna_regions returns named list of integers", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()
   expect_type(regions, "list")
   expect_true(all(vapply(regions, is.integer, logical(1))))
 })
 
 test_that("trna_regions contains expected region names", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()
   expected <- c(
     "acceptor_stem",
@@ -79,6 +81,7 @@ test_that("trna_regions contains expected region names", {
 })
 
 test_that("trna_regions CCA positions are 74-76", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()
   expect_equal(regions$cca, 74L:76L)
 })
@@ -161,4 +164,8 @@ test_that("bundled E. coli Thr-CGU-1-2 has its anticodon at 34-36", {
     thr$residue[thr$sprinzl_label %in% c("34", "35", "36")],
     c("C", "G", "T")
   )
+})
+
+test_that("trna_regions is deprecated", {
+  expect_snapshot(. <- trna_regions())
 })

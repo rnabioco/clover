@@ -229,6 +229,13 @@ compute_ror_isodecoder <- function(
 
 #' Compute ratio of odds ratios between conditions.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use [compute_ror_isodecoder()] instead. It keeps tRNAs apart, while
+#' `compute_ror()` averages the same position pair across tRNAs.
+#'
 #' Compare modification co-occurrence between two conditions by computing
 #' the ratio of odds ratios (ROR). Replicates within each condition are
 #' aggregated using the specified function.
@@ -268,6 +275,11 @@ compute_ror <- function(
   min_obs = 100,
   agg_fun = mean
 ) {
+  lifecycle::deprecate_warn(
+    "0.2.0",
+    "compute_ror()",
+    "compute_ror_isodecoder()"
+  )
   # Filter by minimum observations
   filtered <- odds_data |>
     dplyr::filter(.data$total_obs >= min_obs)

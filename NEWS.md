@@ -1,6 +1,13 @@
 # clover 0.1.0.9000 (development version)
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
+
+* `build_or_network()` and `plot_arc_diagram()` are deprecated and will be removed in a future release. Use `plot_chord_or()` or `plot_chord_ror()` instead.
+
+* `calc_fold_change()`, `cohens_d()`, `propagate_error_diff()` and `propagate_error_ratio()` are deprecated and will be removed in a future release. No other clover function uses them.
+
+* `compute_ror()` is deprecated and will be removed in a future release. Use `compute_ror_isodecoder()` instead, which keeps tRNAs apart rather than averaging a position pair across them.
+
 * `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
 
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
@@ -8,6 +15,10 @@
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
 
 * `plot_tRNA_diff()` draws a query tRNA on a reference cloverleaf layout and highlights the differences: reference positions missing from the query are empty grey circles, different bases are outlined, and extra query bases are marked on the backbone and listed in the legend.
+
+* `read_counts()` and `read_mod_annotations()` are deprecated and will be removed in a future release. Use `read_charging()` for per-tRNA counts, `modomics_mods()` for known modifications, or `readr::read_tsv()` for your own tables.
+
+* `trna_regions()` is deprecated and will be removed in a future release. Use the `region` column of `read_sprinzl_coords()` instead.
 
 * The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a 4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8 of 87 *E. coli* tRNAs and 1 of 8 T4 tRNAs), as GtRNAdb does. The fix is in `assign_sprinzl()` in `data-raw/sprinzl.R`. The bundled T5 and yeast tables, and tRNAs with a variable arm, are not yet regenerated (#43).
 
