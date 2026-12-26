@@ -26,3 +26,4 @@
 ^\.clang-format$
 ^data-raw$
 ^vignettes/\.quarto$
+^dev$
