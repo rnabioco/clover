@@ -6,8 +6,10 @@
 #'
 #' bedMethyl counts positions from 0. `pos` is converted to count from 1, like
 #' [read_bcerror()], [modomics_mods()] and the Sprinzl coordinates, so it can be
-#' joined to them directly. Earlier versions returned the 0-based start, so
-#' remove any step that adds 1 to `pos`. A message says so once per session.
+#' joined to them directly. clover 0.1.0, and development versions before issue
+#' 65 was fixed, returned `pos` counted from 0. Remove any step that adds 1 to
+#' `pos` in a script written for those versions. A message says so once per
+#' session.
 #'
 #' @param path Path to a bedMethyl file (may be gzipped).
 #' @param min_cov Minimum valid coverage to retain a position. Default `1`.
@@ -70,9 +72,10 @@ read_bedmethyl <- function(path, min_cov = 1) {
 
   cli::cli_inform(
     c(
-      "!" = "{.fn read_bedmethyl} now returns {.field pos} counted from 1.",
-      "i" = "Earlier versions counted from 0. If your script adds 1 to
-             {.field pos}, remove that step."
+      "!" = "In this version of clover, {.fn read_bedmethyl} counts {.field pos}
+             from 1.",
+      "i" = "clover 0.1.0 counted from 0. If your script adds 1 to {.field pos},
+             remove that step."
     ),
     .frequency = "once",
     .frequency_id = "clover_read_bedmethyl_pos"

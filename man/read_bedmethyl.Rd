@@ -23,8 +23,10 @@ per-position counts and percentages for each modification type.
 \details{
 bedMethyl counts positions from 0. \code{pos} is converted to count from 1, like
 \code{\link[=read_bcerror]{read_bcerror()}}, \code{\link[=modomics_mods]{modomics_mods()}} and the Sprinzl coordinates, so it can be
-joined to them directly. Earlier versions returned the 0-based start, so
-remove any step that adds 1 to \code{pos}. A message says so once per session.
+joined to them directly. clover 0.1.0, and development versions before issue
+65 was fixed, returned \code{pos} counted from 0. Remove any step that adds 1 to
+\code{pos} in a script written for those versions. A message says so once per
+session.
 }
 \examples{
 # read_bedmethyl("sample.bedmethyl.gz")
