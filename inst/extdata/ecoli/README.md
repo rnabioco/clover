@@ -17,11 +17,14 @@ Example data from a T4 phage infection time-course experiment on wild-type
 
 ### Pipeline output (`summary/tables/{sample}/`)
 
-These TSV files are subsets of the full pipeline output, containing 7 host
-tRNAs (charged + uncharged). They are used by `create_clover()` to
-demonstrate the data-loading workflow.
+These files are used by `create_clover()` to demonstrate the data-loading
+workflow. The bcerror files hold 5 host tRNAs, the odds ratio files 7 host
+tRNAs, and the charging files all 95 tRNAs (87 host, 8 phage).
 
-- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates
+- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates.
+  `Position` is 1-based and counts from the first tRNA nucleotide, without
+  adapters. `data-raw/ecoli-bcerror.R` converted these files from adapted
+  reference positions (24 nt before the tRNA, 40 nt after).
 - `{sample}.charging.cpm.tsv.gz` -- charging counts per million
 - `{sample}.odds_ratios_filtered.tsv.gz` -- pairwise modification co-occurrence (BH-filtered)
 - `{sample}.align_stats.tsv.gz` -- alignment statistics
@@ -74,3 +77,9 @@ The pipeline TSV subsets were created by filtering the full output to 5
 tRNAs. The `bcerror_summary.rds` was created by reading the full bcerror
 TSVs for 10 tRNAs, filtering to charged species, and summarizing mean
 error rates per position per condition across the 3 replicates.
+
+The bcerror files were converted to tRNA-only positions on 2026-12-26 by
+`data-raw/ecoli-bcerror.R`, from the files in commit 184caa1. The adapter
+lengths were checked against `validated.fa.gz` (MD5
+26918a989b490ca6c870d4cbeef809cc) and `trna_only.fa.gz` (MD5
+19b0b523401b4e85794efdd77ec5e090). Error rates were not recomputed from reads.

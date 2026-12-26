@@ -1,5 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
+* The bundled *E. coli* base-calling error files (`*.bcerror.tsv.gz`) number positions from the first base of the tRNA, so they line up with the Sprinzl coordinates and the bundled odds ratios. In clover 0.2.0 and earlier, they counted from the start of the 5' adapter, so every position was 24 too high. If you combined these files with Sprinzl coordinates or known modifications, remake the result; if your script subtracts 24 from `pos`, delete that line first. `read_bcerror()` is unchanged, so your own files from aa-tRNA-seq-pipeline versions before v0.2.0 still include the adapter positions (#41, #62).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).
