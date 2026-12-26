@@ -39,6 +39,10 @@ dna_to_rna_anticodon <- function(x) {
 #' and the gene-copy suffix (`-\d+-\d+`) to produce compact labels
 #' suitable for plot axes.
 #'
+#' Different tRNAs can get the same short name: `tRNA-Leu-CAG-1-1` and
+#' `tRNA-Leu-CAG-2-1` both become `Leu-CAG`. clover's plots add back the parts
+#' of the name that tell such tRNAs apart.
+#'
 #' @param x Character vector of tRNA name strings.
 #' @param strip_prefix Regex pattern for source prefixes to remove.
 #'   Default `"^(host|phage)-"`.
@@ -55,4 +59,36 @@ shorten_trna_names <- function(x, strip_prefix = "^(host|phage)-") {
     sub(strip_prefix, "", x = _) |>
     sub("^tRNA-", "", x = _) |>
     sub("-\\d+-\\d+$", "", x = _)
+}
+
+# Short plot labels that never give two tRNAs the same label. A label starts as
+# short as possible, such as "Leu-CAG". Names that share it get back the parts
+# that shorten_trna_names() drops, one at a time until they differ: "phage-",
+# then the first number, then both numbers, then the whole name.
+plot_trna_labels <- function(x) {
+  x <- as.character(x)
+  names <- unique(x)
+
+  source <- ifelse(startsWith(names, "phage-"), "phage-", "")
+  numbered <- sub("^(host|phage)-", "", names)
+  numbered <- sub("^(mito-)?tRNA-", "\\1", numbered)
+  short <- sub("-\\d+-\\d+$", "", numbered)
+  candidates <- cbind(
+    short,
+    paste0(source, short),
+    paste0(source, sub("(-\\d+)-\\d+$", "\\1", numbered)),
+    paste0(source, numbered),
+    names
+  )
+
+  step <- rep(1L, length(names))
+  repeat {
+    labels <- candidates[cbind(seq_along(names), step)]
+    shared <- labels %in% labels[duplicated(labels)] & step < ncol(candidates)
+    if (!any(shared)) {
+      break
+    }
+    step[shared] <- step[shared] + 1L
+  }
+  labels[match(x, names)]
 }

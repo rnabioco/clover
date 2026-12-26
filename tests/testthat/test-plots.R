@@ -676,3 +676,42 @@ test_that("plot_pcoa_rewiring returns a ggplot object", {
   p <- plot_pcoa_rewiring(pcoa, scores)
   expect_s3_class(p, "ggplot")
 })
+
+test_that("plots keep tRNAs with the same short name apart", {
+  refs <- c(
+    "host-tRNA-Leu-CAG-1-1",
+    "host-tRNA-Leu-CAG-1-3",
+    "phage-tRNA-Leu-CAG"
+  )
+  labels <- c("Leu-CAG-1-1", "Leu-CAG-1-3", "phage-Leu-CAG")
+  diffs <- tibble::tibble(ref = refs, diff = c(-0.1, 0, 0.1), se_diff = 0.01)
+
+  p <- plot_charging_diffs(diffs)
+  expect_equal(p$data$.plot_label, labels)
+  expect_length(unique(ggplot2::ggplot_build(p)$data[[2]]$y), 3)
+
+  ratios <- tibble::tibble(
+    ref = rep(refs, each = 4),
+    condition = rep(c("ctl", "inf"), 6),
+    charging_ratio = seq(0.3, 0.8, length.out = 12)
+  )
+  p <- plot_charging_ratios(ratios)
+  expect_length(unique(ggplot2::ggplot_build(p)$data[[1]]$PANEL), 3)
+
+  skip_if_not_installed("ggrepel")
+  deseq <- tibble::tibble(ref = refs, log2FoldChange = 1:3, padj = 0.001)
+  p <- plot_abundance_charging(deseq, diffs)
+  expect_equal(p$data$.plot_label, labels)
+})
+
+test_that("a clustered heatmap draws every E. coli tRNA on its own row", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  data <- tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0.1)
+  heatmap <- prep_mod_heatmap(data, sprinzl_coords = coords)
+  p <- plot_mod_heatmap(heatmap, value_col = "delta", ref_col = "trna_label")
+  tiles <- ggplot2::ggplot_build(p)$data[[1]]
+  expect_length(unique(tiles$y), 87)
+  expect_equal(anyDuplicated(tiles[c("x", "y")]), 0)
+})

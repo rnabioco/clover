@@ -26,7 +26,8 @@ variable (e.g., \code{"condition"}). Default \code{"condition"}.}
 \code{"strain"}). Default \code{NULL}.}
 
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names in
-the panel titles via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
+panel titles, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
+would share a label keep \verb{phage-} or their numbers, so each has its own.}
 
 \item{point_size}{Numeric size for \code{\link[ggplot2:geom_jitter]{ggplot2::geom_jitter()}}. Default
 \code{0.8}.}

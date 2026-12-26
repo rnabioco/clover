@@ -134,7 +134,8 @@ warn_unnumbered <- function(trnas, sprinzl_coords) {
 #'   matching Sprinzl coordinates. Default `"^host-"`.
 #' @param shorten_labels Logical; if `TRUE` (default), create a
 #'   `trna_label` column with shortened names (e.g.,
-#'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`).
+#'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`). tRNAs in `data` that would
+#'   share a label keep `phage-` or their numbers, so each has its own.
 #'
 #' @return A tibble ready for [plot_mod_heatmap()], with
 #'   `sprinzl_label` as an ordered factor and optionally `has_mod` and
@@ -206,7 +207,7 @@ prep_mod_heatmap <- function(
   if (shorten_labels) {
     result <- dplyr::mutate(
       result,
-      trna_label = shorten_trna_names(.data[[ref_col]], strip_prefix = "^$")
+      trna_label = plot_trna_labels(.data[[ref_col]])
     )
   }
 
@@ -560,7 +561,8 @@ plot_volcano <- function(
 #' @param label_size Numeric size for [ggrepel::geom_text_repel()].
 #'   Default `3`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
-#'   point labels via [shorten_trna_names()].
+#'   point labels, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
+#'   would share a label keep `phage-` or their numbers, so each has its own.
 #' @param source_col Optional column name (string) for faceting, e.g.,
 #'   `"source"` to separate host and phage tRNAs. When provided, the
 #'   column must exist in `deseq_res`. Default `NULL`.
@@ -603,7 +605,7 @@ plot_abundance_charging <- function(
   if (shorten) {
     data <- dplyr::mutate(
       data,
-      .plot_label = shorten_trna_names(.data[[lab_col]])
+      .plot_label = plot_trna_labels(.data[[lab_col]])
     )
   } else {
     data <- dplyr::mutate(data, .plot_label = .data[[lab_col]])
@@ -709,7 +711,8 @@ plot_abundance_charging <- function(
 #' @param label_col Column name (string) to use for y-axis labels.
 #'   Default `"ref"`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names on
-#'   the y-axis via [shorten_trna_names()].
+#'   the y-axis, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
+#'   would share a label keep `phage-` or their numbers, so each has its own.
 #'
 #' @return A ggplot object.
 #'
@@ -732,7 +735,7 @@ plot_charging_diffs <- function(
   if (shorten) {
     data <- dplyr::mutate(
       data,
-      .plot_label = shorten_trna_names(.data[[label_col]])
+      .plot_label = plot_trna_labels(.data[[label_col]])
     )
   } else {
     data <- dplyr::mutate(
@@ -779,7 +782,8 @@ plot_charging_diffs <- function(
 #' @param facet_col Optional column name (string) for faceting (e.g.,
 #'   `"strain"`). Default `NULL`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
-#'   the panel titles via [shorten_trna_names()].
+#'   panel titles, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
+#'   would share a label keep `phage-` or their numbers, so each has its own.
 #' @param point_size Numeric size for [ggplot2::geom_jitter()]. Default
 #'   `0.8`.
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.
@@ -806,7 +810,7 @@ plot_charging_ratios <- function(
   if (shorten) {
     data <- dplyr::mutate(
       data,
-      .plot_label = shorten_trna_names(.data$ref)
+      .plot_label = plot_trna_labels(.data$ref)
     )
   } else {
     data <- dplyr::mutate(data, .plot_label = .data$ref)
