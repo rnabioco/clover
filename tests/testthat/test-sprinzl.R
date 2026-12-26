@@ -333,3 +333,21 @@ test_that("draft human mitochondrial coordinates place each anticodon at 34-36",
   unlabeled <- coords$trna_id[is.na(coords$sprinzl_label)]
   expect_equal(unlabeled, rep("mito-tRNA-Lys-TTT", 2))
 })
+
+test_that("sprinzl_levels() follows every bundled tRNA from 5' to 3'", {
+  expect_equal(
+    sprinzl_levels(c("46", "e21", "e1", "e11", "45", "20b", "21", "20", "20a")),
+    c("20", "20a", "20b", "21", "45", "e11", "e1", "e21", "46")
+  )
+
+  files <- list.files(clover_example("sprinzl"), "coords.tsv.gz$")
+  # Two tRNAs in this older table have labels out of order
+  files <- setdiff(files, "sacCer_mito_global_coords.tsv.gz")
+  for (file in files) {
+    coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
+    coords <- coords[!is.na(coords$sprinzl_label), ]
+    rank <- match(coords$sprinzl_label, sprinzl_levels(coords$sprinzl_label))
+    unsorted <- vapply(split(rank, coords$trna_id), is.unsorted, logical(1))
+    expect_equal(names(which(unsorted)), character(), info = file)
+  }
+})

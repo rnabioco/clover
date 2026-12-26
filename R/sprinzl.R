@@ -82,6 +82,25 @@ order_sprinzl_positions <- function(labels) {
   factor(labels, levels = ordering$label)
 }
 
+# Sprinzl labels in 5' to 3' order. The variable arm sits between 45 and 46, and
+# its 3' strand counts down so that paired positions share a last digit.
+sprinzl_levels <- function(labels) {
+  labels <- unique(labels[!is.na(labels) & labels != ""])
+  arm <- c(paste0("e", 11:17), paste0("e", 1:5), paste0("e", 27:21))
+  in_arm <- match(labels, arm)
+  number <- as.numeric(stringr::str_extract(labels, "^\\d+"))
+  number[!is.na(in_arm)] <- 45
+  suffix <- match(
+    tolower(stringr::str_extract(labels, "(?<=\\d)[A-Za-z]$")),
+    letters
+  )
+  labels[order(
+    number,
+    dplyr::coalesce(in_arm, 0L),
+    dplyr::coalesce(suffix, 0L)
+  )]
+}
+
 #' tRNA structural regions.
 #'
 #' Return a named list mapping canonical tRNA structural region names

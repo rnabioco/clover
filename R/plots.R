@@ -112,6 +112,12 @@ cluster_refs_by_group <- function(
 #' @param shorten_labels Logical; if `TRUE` (default), create a
 #'   `trna_label` column with shortened names (e.g.,
 #'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`).
+#' @param position_order How to order positions. `"table"` (default) uses
+#'   `global_index`, which can put a few insertions such as `20a` out of place
+#'   when tRNAs of different lengths are combined. `"sprinzl"` uses the order
+#'   of the Sprinzl labels from 5' to 3', with the variable arm as `e11`-`e17`,
+#'   `e1`-`e5`, `e27`-`e21`. Use it to combine nuclear and mitochondrial tRNAs,
+#'   or tRNAs from several organisms.
 #'
 #' @return A tibble ready for [plot_mod_heatmap()], with
 #'   `sprinzl_label` as an ordered factor and optionally `has_mod` and
@@ -135,8 +141,11 @@ prep_mod_heatmap <- function(
   sprinzl_coords,
   mods = NULL,
   strip_prefix = "^host-",
-  shorten_labels = TRUE
+  shorten_labels = TRUE,
+  position_order = c("table", "sprinzl")
 ) {
+  position_order <- match.arg(position_order)
+
   # Strip prefix and spell anticodons as RNA on both sides for Sprinzl matching
   result <- dplyr::mutate(
     data,
@@ -174,6 +183,9 @@ prep_mod_heatmap <- function(
     ) |>
     dplyr::arrange(.data$global_index) |>
     dplyr::pull(.data$sprinzl_label)
+  if (position_order == "sprinzl") {
+    label_order <- sprinzl_levels(label_order)
+  }
 
   result <- dplyr::mutate(
     result,
