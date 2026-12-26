@@ -1,18 +1,25 @@
 # Sprinzl coordinate functions ------------------------------------------------
 
-#' Read Sprinzl coordinates from a global coordinates TSV file.
+#' Read Sprinzl coordinates from a TSV file.
 #'
-#' Read a tRNAs-in-space global coordinates file and return a tibble with
-#' standardized column names. These files map each position of each tRNA
-#' to its Sprinzl numbering, structural region, and global alignment index.
+#' Read a coordinate file and return a tibble with standardized column
+#' names. These files map each position of each tRNA to its Sprinzl
+#' numbering, structural region, and alignment column.
 #'
-#' @param path Path to a global coordinates TSV file (may be gzipped).
+#' The bundled *E. coli*, T4 and T5 files are made by
+#' `data-raw/sprinzl.R`, which aligns tRNAs to a tRNAscan-SE covariance
+#' model with Infernal. The bundled yeast files come from
+#' [tRNAs-in-space](https://github.com/lkwhite/tRNAs-in-space).
+#'
+#' @param path Path to a coordinate TSV file (may be gzipped).
 #'
 #' @return A tibble with columns:
 #'   - `trna_id`: tRNA identifier (e.g., `nuc-tRNA-Ala-AGC-1-1`)
 #'   - `pos`: 1-based position in tRNA body
-#'   - `sprinzl_label`: Sprinzl position (character: "1", "20a", "47:e1", etc.)
-#'   - `global_index`: cross-tRNA universal alignment position
+#'   - `sprinzl_label`: Sprinzl position (character: "1", "20a", "e11", etc.)
+#'   - `global_index`: alignment column. The same Sprinzl label can have
+#'     different values in different tRNAs, so compare tRNAs by
+#'     `sprinzl_label` instead
 #'   - `region`: structural region (acceptor-stem, D-stem, D-loop, etc.)
 #'   - `residue`: reference nucleotide
 #'
@@ -42,7 +49,8 @@ read_sprinzl_coords <- function(path) {
 #' Order Sprinzl position labels.
 #'
 #' Create an ordered factor from Sprinzl position labels. Handles numeric
-#' positions and lettered insertions (e.g., "20a", "20A", "47:e1").
+#' positions and lettered insertions (e.g., "20a", "20A") and variable arm
+#' positions (e.g., "e11").
 #'
 #' @param labels Character vector of Sprinzl labels.
 #'

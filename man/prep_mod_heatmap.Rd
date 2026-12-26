@@ -46,8 +46,9 @@ A tibble ready for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}, with
 }
 \description{
 Join Sprinzl coordinates to a bcerror delta tibble, optionally
-annotate known modifications, order positions by canonical Sprinzl
-index, and shorten tRNA names for display.
+annotate known modifications, order positions by the smallest
+\code{global_index} of each Sprinzl label, and shorten tRNA names for
+display.
 }
 \examples{
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
