@@ -1,11 +1,7 @@
 # Write a reference and results the way aa-tRNA-seq-pipeline does, and return
 # the config path. The counts and error rates are made up. The names, adapters,
 # file layout, columns and numbering (1 = first tRNA base) follow the pipeline.
-local_pipeline_run <- function(
-  sequences,
-  env = parent.frame(),
-  uncharged = TRUE
-) {
+local_pipeline_run <- function(sequences, env = parent.frame()) {
   before <- "CCTAAGAGCAAGAAGAAGCCTGGN"
   after <- c(
     charged = "GGCTTCTTCTTGCTCTTCCAACCTTGCCTTAAAAAAAAAA",
@@ -18,12 +14,10 @@ local_pipeline_run <- function(
   entries <- paste0(before, sequences, after[["charged"]])
   names(entries) <- names(sequences)
   lengths <- nchar(sequences)
-  if (uncharged) {
-    paired <- paste0(before, sequences, after[["uncharged"]])
-    names(paired) <- paste0(names(sequences), "-uncharged")
-    entries <- c(entries, paired)
-    lengths <- c(lengths, lengths)
-  }
+  paired <- paste0(before, sequences, after[["uncharged"]])
+  names(paired) <- paste0(names(sequences), "-uncharged")
+  entries <- c(entries, paired)
+  lengths <- c(lengths, lengths)
   Biostrings::writeXStringSet(
     Biostrings::DNAStringSet(entries),
     file.path(dir, "ref.fa")

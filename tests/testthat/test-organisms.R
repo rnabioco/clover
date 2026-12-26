@@ -1,4 +1,5 @@
-# From a pipeline-style reference to a finished figure, for each organism. The
+# From a pipeline-style reference to a finished figure, for each organism. Every
+# eukaryotic reference is built the same way, from the bundled tables. The
 # eukaryotic runs hold made-up numbers; see helper-pipeline-run.R.
 
 bundled_coords <- function(name) {
@@ -7,7 +8,7 @@ bundled_coords <- function(name) {
   )
 }
 
-expect_organism_works <- function(nuclear, mito, organism, rename = identity) {
+expect_organism_works <- function(nuclear, mito, organism) {
   nuclear <- bundled_coords(nuclear)
   keep <- unique(nuclear$trna_id)
   keep <- keep[seq(1, length(keep), by = 8)]
@@ -27,9 +28,8 @@ expect_organism_works <- function(nuclear, mito, organism, rename = identity) {
     character(1)
   )
   trnas <- names(sequences)
-  names(sequences) <- rename(trnas)
 
-  config <- local_pipeline_run(sequences, uncharged = organism != "human")
+  config <- local_pipeline_run(sequences)
   table <- create_reference_table(
     file.path(dirname(config), "ref.fa"),
     organism = organism,
@@ -88,11 +88,7 @@ test_that("yeast works from reference to figure", {
 })
 
 test_that("human works from reference to figure", {
-  # Names as in the human reference proposed for the pipeline
-  expect_organism_works("hg38", "hg38_mito", "human", rename = function(x) {
-    x <- sub("^mito-tRNA-", "mito-hg38-", x)
-    paste0(sub("^tRNA-", "nuc-hg38-", x), "-adapted")
-  })
+  expect_organism_works("hg38", "hg38_mito", "human")
 })
 
 test_that("fly works from reference to figure", {
