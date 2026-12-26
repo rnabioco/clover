@@ -1,0 +1,516 @@
+# Group tRNAs, and compare nuclear with mitochondrial tRNAs --------------------
+
+#' Add a column that groups similar tRNAs.
+#'
+#' Eukaryotic genomes hold hundreds of tRNA genes, and many differ by a base or
+#' two. `add_trna_groups()` says which group each row belongs to, so that a
+#' figure can start with one row per anticodon and a group can then be opened
+#' with [dplyr::filter()].
+#'
+#' Nuclear, mitochondrial, host and phage tRNAs are never put in one group:
+#' `mito-` and `phage-` stay in the group's name.
+#'
+#' @param data A data frame with a `ref` column, such as results from
+#'   [read_pipeline_results()], [compute_charging_diffs()] or
+#'   [tidy_deseq_results()]. A `name` column from a reference table is used if
+#'   there is one. Otherwise the tRNA is read from `ref`.
+#' @param level How far to group:
+#'   - `"anticodon"` (default): `tRNA-Ala-AGC`
+#'   - `"isodecoder"`: `tRNA-Ala-AGC-1`, genes with the same number after the
+#'     anticodon. In GtRNAdb names these usually share a mature sequence.
+#'   - `"amino_acid"`: `tRNA-Ala`
+#'   - `"gene"`: `tRNA-Ala-AGC-1-1`, no grouping
+#'
+#' @return `data` with a `group` column. Rows whose name is not understood are
+#'   their own group.
+#'
+#' @section How well reads separate similar tRNAs:
+#' It is not known how reliably nanopore reads align to the right one of
+#' several nearly identical references. Read differences between members of a
+#' group with care. Use [find_similar_trnas()] to list tRNAs that are close to
+#' one in another group, where a misplaced read would also change the group's
+#' total.
+#'
+#' @export
+#'
+#' @examples
+#' charging <- read_pipeline_results(
+#'   clover_example("ecoli/config.yaml"),
+#'   types = "charging"
+#' )$charging
+#' grouped <- add_trna_groups(charging)
+#'
+#' # Open one group into its tRNAs
+#' dplyr::filter(grouped, group == "tRNA-Ala-GGC")
+add_trna_groups <- function(
+  data,
+  level = c("anticodon", "isodecoder", "amino_acid", "gene")
+) {
+  level <- match.arg(level)
+  if (!"ref" %in% names(data)) {
+    cli_abort("{.arg data} must have a {.field ref} column.")
+  }
+  ref <- as.character(data$ref)
+  name <- parse_reference_names(ref)$name
+  if ("name" %in% names(data)) {
+    name <- dplyr::coalesce(as.character(data$name), name)
+  }
+
+  pattern <- c(
+    anticodon = "^(.*tRNA-[^-]+-[ACGTN]{3}).*$",
+    isodecoder = "^(.*tRNA-[^-]+-[ACGTN]{3}(?:-[0-9]+)?).*$",
+    amino_acid = "^(.*tRNA-[^-]+).*$",
+    gene = "^(.*)$"
+  )[[level]]
+  data$group <- dplyr::coalesce(sub(pattern, "\\1", name, perl = TRUE), ref)
+  data
+}
+
+#' Add up charging counts within groups of tRNAs.
+#'
+#' The result has the same columns as charging data for single tRNAs, with the
+#' group in `ref`, so it can go straight into [compute_charging_diffs()],
+#' [abundance_count_matrix()] or [charging_count_matrix()].
+#'
+#' Counts from entries for the uncharged tRNA stay separate, with
+#' `-uncharged` at the end of `ref`, as they are for single tRNAs.
+#'
+#' @param charging_data Charging data for one or more samples, from
+#'   [read_pipeline_results()] or [read_charging_multi()].
+#' @param level How far to group. See [add_trna_groups()].
+#'
+#' @return A tibble with one row per sample and group: every column of
+#'   `charging_data` that has a single value within each group, the summed
+#'   count and CPM columns, and `n_trnas`, the number of tRNAs added up.
+#'
+#' @inheritSection add_trna_groups How well reads separate similar tRNAs
+#'
+#' @seealso [find_split_groups()] to find groups whose tRNAs change in
+#'   opposite directions, which a sum hides.
+#'
+#' @export
+#'
+#' @examples
+#' charging <- read_pipeline_results(
+#'   clover_example("ecoli/config.yaml"),
+#'   types = "charging"
+#' )$charging
+#' sum_trna_groups(charging)
+sum_trna_groups <- function(
+  charging_data,
+  level = c("anticodon", "isodecoder", "amino_acid", "gene")
+) {
+  level <- match.arg(level)
+  data <- add_trna_groups(charging_data, level)
+  uncharged <- grepl("-uncharged$", data$ref) & data$group != data$ref
+  data$ref <- paste0(data$group, ifelse(uncharged, "-uncharged", ""))
+
+  counts <- grep("^(counts|cpm)_(un)?charged$", names(data), value = TRUE)
+  keys <- intersect(c("sample_id", "ref"), names(data))
+  other <- setdiff(names(data), c(keys, counts, "name", "group"))
+  single <- vapply(
+    other,
+    \(col) {
+      nrow(dplyr::distinct(data[c(keys, col)])) ==
+        nrow(dplyr::distinct(data[keys]))
+    },
+    logical(1)
+  )
+  if ("organism" %in% other && !single[["organism"]]) {
+    cli_abort(
+      "Some groups hold tRNAs from more than one organism. Filter
+       {.arg charging_data} to one organism first."
+    )
+  }
+
+  data |>
+    dplyr::summarise(
+      dplyr::across(dplyr::all_of(counts), sum),
+      n_trnas = dplyr::n(),
+      .by = dplyr::all_of(c(keys, other[single]))
+    ) |>
+    dplyr::relocate(dplyr::all_of(c(keys, counts, "n_trnas")))
+}
+
+#' Find groups whose tRNAs change in opposite directions.
+#'
+#' When one tRNA in a group goes up and another goes down, their sum can look
+#' unchanged. `find_split_groups()` finds those groups from the changes of the
+#' single tRNAs.
+#'
+#' @param changes A data frame with one row per tRNA, from
+#'   [compute_charging_diffs()] or [tidy_deseq_results()].
+#' @param level How far to group. See [add_trna_groups()].
+#' @param min_change Smallest change that counts, in the units of `changes`.
+#'   The default is 0.05 for charging ratios and 0.5 for log2 fold changes.
+#' @param min_se A change must also be at least this many standard errors from
+#'   zero. Default `2`.
+#'
+#' @return A tibble with one row per group:
+#'   - `group`, `n_trnas`
+#'   - `n_up`, `n_down`: tRNAs that go up or down by enough to count
+#'   - `n_unclear`: tRNAs with no change or no standard error, for example
+#'     because a condition has one sample
+#'   - `split`: `TRUE` when some go up and others go down
+#'   - `lowest`, `highest`: the smallest and largest change in the group
+#'
+#' `split = FALSE` does not show that the members agree. The change may be too
+#' small or too variable to call.
+#'
+#' @inheritSection add_trna_groups How well reads separate similar tRNAs
+#'
+#' @export
+#'
+#' @examples
+#' changes <- tibble::tibble(
+#'   ref = c("tRNA-Ala-AGC-1-1", "tRNA-Ala-AGC-2-1", "tRNA-Gly-GCC-1-1"),
+#'   diff = c(0.2, -0.2, 0.1),
+#'   se_diff = 0.02
+#' )
+#' find_split_groups(changes)
+find_split_groups <- function(
+  changes,
+  level = c("anticodon", "isodecoder", "amino_acid"),
+  min_change = NULL,
+  min_se = 2
+) {
+  level <- match.arg(level)
+  if (all(c("diff", "se_diff") %in% names(changes))) {
+    change <- changes$diff
+    se <- changes$se_diff
+    min_change <- min_change %||% 0.05
+  } else if (all(c("log2FoldChange", "lfcSE") %in% names(changes))) {
+    change <- changes$log2FoldChange
+    se <- changes$lfcSE
+    min_change <- min_change %||% 0.5
+  } else {
+    cli_abort(
+      "{.arg changes} must come from {.fn compute_charging_diffs} or
+       {.fn tidy_deseq_results}."
+    )
+  }
+
+  clear <- abs(change) >= min_change & abs(change) >= min_se * se
+  changes <- add_trna_groups(changes, level)
+  tibble::tibble(group = changes$group, change = change, clear = clear) |>
+    dplyr::summarise(
+      n_trnas = dplyr::n(),
+      n_up = sum(.data$clear & .data$change > 0, na.rm = TRUE),
+      n_down = sum(.data$clear & .data$change < 0, na.rm = TRUE),
+      n_unclear = sum(is.na(.data$clear)),
+      split = .data$n_up > 0 & .data$n_down > 0,
+      lowest = lowest_or_na(.data$change),
+      highest = -lowest_or_na(-.data$change),
+      .by = "group"
+    ) |>
+    dplyr::arrange(dplyr::desc(.data$split), .data$group)
+}
+
+lowest_or_na <- function(x) {
+  if (all(is.na(x))) NA_real_ else min(x, na.rm = TRUE)
+}
+
+#' Find tRNAs that are nearly the same as another in the reference.
+#'
+#' List pairs of tRNAs whose sequences, without adapters, differ by only a few
+#' bases. By default only pairs with different anticodons are listed: if reads
+#' from one were placed on the other, grouping by anticodon would not hide it.
+#'
+#' The list describes the reference, not the data. It does not show that reads
+#' are misplaced.
+#'
+#' @param fasta The alignment reference: a path to a FASTA file or a
+#'   [Biostrings::DNAStringSet].
+#' @param reference_table Its table, from [create_reference_table()] or
+#'   [read_reference_table()], or a path to a saved one. It says where the tRNA
+#'   is in each entry.
+#' @param max_bases Largest number of bases that may differ. A changed, a
+#'   missing and an extra base each count as one. Default `2`.
+#' @param different_anticodon If `TRUE` (default), list only pairs with
+#'   different anticodons. If `FALSE`, list all pairs. With `max_bases = 0`,
+#'   that gives the tRNAs with identical sequences.
+#'
+#' @return A tibble with `name`, `anticodon`, `similar_to`,
+#'   `similar_anticodon` and `n_bases`, the number of bases that differ. Each
+#'   pair appears twice, once for each tRNA. Entries whose tRNA has no known
+#'   start and end are left out, with a warning.
+#'
+#' @export
+#'
+#' @examples
+#' fasta <- clover_example("ecoli/validated.fa.gz")
+#' tbl <- create_reference_table(
+#'   fasta,
+#'   organism = c(host = "Escherichia coli", phage = "T4 phage")
+#' )
+#' find_similar_trnas(fasta, tbl)
+find_similar_trnas <- function(
+  fasta,
+  reference_table,
+  max_bases = 2,
+  different_anticodon = TRUE
+) {
+  table <- check_reference_table(reference_table)
+  entries <- reference_sequences(fasta)
+  entries <- entries[!duplicated(names(entries))]
+  table <- table[match(names(entries), table$ref), ]
+
+  placed <- !is.na(table$bases_before) &
+    !is.na(table$bases_after) &
+    !is.na(table$name)
+  if (any(!placed)) {
+    cli_warn(
+      "{sum(!placed)} entr{?y/ies} left out, with no name or no known tRNA
+       start and end: {.val {names(entries)[!placed]}}."
+    )
+  }
+  keep <- placed & !table$reference %in% "uncharged"
+  table <- table[keep, ]
+  entries <- entries[keep]
+  trna <- substr(
+    entries,
+    table$bases_before + 1,
+    nchar(entries) - table$bases_after
+  )
+
+  # Compare each distinct sequence once
+  distinct <- unique(unname(trna))
+  distance <- utils::adist(distinct)
+  row <- match(trna, distinct)
+  close <- which(
+    distance[row, row, drop = FALSE] <= max_bases,
+    arr.ind = TRUE
+  )
+  a <- close[, 1]
+  b <- close[, 2]
+  pairs <- tibble::tibble(
+    name = table$name[a],
+    anticodon = table$anticodon[a],
+    similar_to = table$name[b],
+    similar_anticodon = table$anticodon[b],
+    n_bases = as.integer(distance[cbind(row[a], row[b])])
+  )
+  pairs <- pairs[a != b, ]
+  if (different_anticodon) {
+    pairs <- dplyr::filter(
+      pairs,
+      .data$anticodon != .data$similar_anticodon
+    )
+  }
+  dplyr::arrange(pairs, .data$name, .data$n_bases, .data$similar_to)
+}
+
+#' Summarize charging or abundance for nuclear and mitochondrial tRNAs.
+#'
+#' Nuclear and mitochondrial tRNAs are mostly charged by different enzymes, so
+#' it matters whether a change happens in one set, the other or both.
+#' `summarize_by_genome()` gives one value per sample, genome and group of
+#' tRNAs, and [plot_by_genome()] draws them side by side.
+#'
+#' @param charging_data Charging data with `sample_id` and `genome` columns,
+#'   from [read_pipeline_results()] or [create_clover()]. When entry names do
+#'   not say which tRNAs are nuclear, supply a reference table made with
+#'   `create_reference_table(genome = "nuclear")`.
+#' @param measure `"charging"` for the share of a group's reads that are
+#'   charged, or `"abundance"` for the group's reads as a percentage of all
+#'   nuclear and mitochondrial tRNA reads in the sample.
+#' @param level How far to group. See [add_trna_groups()].
+#' @param min_count Leave out a group in a sample with fewer reads than this.
+#'   Default `50`.
+#' @param entries Which reference entries to use when the reference has a
+#'   charged and an uncharged entry for each tRNA. The default follows the
+#'   rest of clover: `"charged"` for charging, as in
+#'   [compute_charging_diffs()], and `"all"` for abundance. Many reads can sit
+#'   on the uncharged entries, so check how the choice affects your data.
+#'
+#' @return A tibble with `sample_id`, `genome`, `group`, `amino_acid`,
+#'   `label` (the group without `mito-` and `tRNA-`, the same in both genomes),
+#'   `n_trnas`, `reads`, `value`, and any column of `charging_data` with one
+#'   value per sample, such as `condition`.
+#'
+#' @section What abundance means here:
+#' The library captures tRNAs with a mature 3' end, so abundance is the share
+#' of that pool, not of all tRNA in the cell. It is also relative: if nuclear
+#' tRNAs go up, mitochondrial ones go down even when their number is unchanged.
+#'
+#' @inheritSection add_trna_groups How well reads separate similar tRNAs
+#'
+#' @export
+#'
+#' @examples
+#' charging <- tibble::tibble(
+#'   sample_id = "s1",
+#'   ref = c("tRNA-Ala-AGC-1-1", "tRNA-Ala-AGC-2-1", "mito-tRNA-Ala-TGC"),
+#'   genome = c("nuclear", "nuclear", "mitochondrial"),
+#'   counts_charged = c(80, 60, 30),
+#'   counts_uncharged = c(20, 40, 70)
+#' )
+#' summarize_by_genome(charging)
+summarize_by_genome <- function(
+  charging_data,
+  measure = c("charging", "abundance"),
+  level = c("anticodon", "isodecoder", "amino_acid", "gene"),
+  min_count = 50,
+  entries = NULL
+) {
+  measure <- match.arg(measure)
+  level <- match.arg(level)
+  entries <- entries %||% if (measure == "charging") "charged" else "all"
+  entries <- match.arg(entries, c("charged", "all"))
+
+  needed <- c(
+    "ref",
+    "sample_id",
+    "genome",
+    "counts_charged",
+    "counts_uncharged"
+  )
+  missing <- setdiff(needed, names(charging_data))
+  if (length(missing) > 0) {
+    cli_abort("{.arg charging_data} has no {.field {missing}} column{?s}.")
+  }
+  if (anyNA(charging_data$genome)) {
+    cli_abort(c(
+      "The genome is not known for every tRNA in {.arg charging_data}.",
+      i = "Load the data with a reference table made with
+           {.code create_reference_table(genome = \"nuclear\")}."
+    ))
+  }
+  data <- dplyr::filter(
+    charging_data,
+    .data$genome %in% c("nuclear", "mitochondrial")
+  )
+  if (nrow(data) == 0) {
+    cli_abort(
+      "{.arg charging_data} has no nuclear or mitochondrial tRNAs."
+    )
+  }
+  if (entries == "charged") {
+    data <- dplyr::filter(data, !grepl("-uncharged$", .data$ref))
+  }
+
+  sample_cols <- setdiff(
+    names(data),
+    c(needed, reference_info_cols, "cpm_charged", "cpm_uncharged", "group")
+  )
+  n_samples <- length(unique(data$sample_id))
+  sample_cols <- Filter(
+    \(col) nrow(dplyr::distinct(data[c("sample_id", col)])) == n_samples,
+    sample_cols
+  )
+
+  data <- add_trna_groups(data, level)
+  data$amino_acid <- sub("^.*tRNA-([^-]+).*$", "\\1", data$group)
+  data$trna <- sub("-uncharged$", "", data$ref)
+  result <- data |>
+    dplyr::summarise(
+      n_trnas = dplyr::n_distinct(.data$trna),
+      reads = sum(.data$counts_charged + .data$counts_uncharged),
+      charged = sum(.data$counts_charged),
+      .by = dplyr::all_of(
+        c("sample_id", sample_cols, "genome", "group", "amino_acid")
+      )
+    ) |>
+    dplyr::mutate(total = sum(.data$reads), .by = "sample_id") |>
+    dplyr::filter(.data$reads >= min_count, .data$reads > 0) |>
+    dplyr::mutate(
+      value = if (measure == "charging") {
+        .data$charged / .data$reads
+      } else {
+        100 * .data$reads / .data$total
+      },
+      genome = factor(.data$genome, levels = c("nuclear", "mitochondrial")),
+      label = sub("^(mito-)?(pre)?tRNA-", "\\2", .data$group)
+    ) |>
+    dplyr::select(-"charged", -"total") |>
+    dplyr::relocate("label", .after = "amino_acid")
+  attr(result, "measure") <- measure
+  result
+}
+
+#' Plot nuclear and mitochondrial tRNAs side by side.
+#'
+#' Each row is a group of tRNAs, with nuclear tRNAs in the left panel and
+#' mitochondrial tRNAs in the right. Small points are samples and large points
+#' are means. A row with points in one panel only means that the other genome
+#' has no such tRNA, or too few reads.
+#'
+#' @param data Output of [summarize_by_genome()].
+#' @param condition_col Column with the condition to color by, or `NULL`.
+#'   Default `"condition"`.
+#' @param colors Colors for the conditions. The default is the Okabe-Ito
+#'   palette.
+#'
+#' @return A ggplot object.
+#'
+#' @inheritSection summarize_by_genome What abundance means here
+#'
+#' @export
+#'
+#' @examples
+#' charging <- tibble::tibble(
+#'   sample_id = rep(c("ctl_1", "trt_1"), each = 3),
+#'   condition = rep(c("control", "treated"), each = 3),
+#'   ref = rep(c("tRNA-Ala-AGC-1-1", "tRNA-Gly-GCC-1-1", "mito-tRNA-Ala-TGC"), 2),
+#'   genome = rep(c("nuclear", "nuclear", "mitochondrial"), 2),
+#'   counts_charged = c(80, 60, 70, 78, 62, 30),
+#'   counts_uncharged = c(20, 40, 30, 22, 38, 70)
+#' )
+#' plot_by_genome(summarize_by_genome(charging))
+plot_by_genome <- function(data, condition_col = "condition", colors = NULL) {
+  if (!all(c("genome", "label", "value") %in% names(data))) {
+    cli_abort("{.arg data} must come from {.fn summarize_by_genome}.")
+  }
+  if (!is.null(condition_col) && !condition_col %in% names(data)) {
+    cli_abort("Column {.val {condition_col}} not found in {.arg data}.")
+  }
+  measure <- attr(data, "measure") %||% "charging"
+  if (is.null(condition_col)) {
+    data$.condition <- "all"
+  } else {
+    data$.condition <- factor(data[[condition_col]])
+  }
+  data$label <- factor(data$label, levels = rev(sort(unique(data$label))))
+  means <- dplyr::summarise(
+    data,
+    value = mean(.data$value),
+    .by = c("genome", "label", ".condition")
+  )
+  colors <- colors %||%
+    c("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00", "#56B4E9")
+  dodge <- ggplot2::position_dodge(width = 0.6)
+
+  p <- ggplot(
+    data,
+    aes(x = .data$value, y = .data$label, color = .data$.condition)
+  ) +
+    ggplot2::geom_point(size = 0.8, alpha = 0.5, position = dodge) +
+    ggplot2::geom_point(data = means, size = 2.2, position = dodge) +
+    ggplot2::facet_grid(
+      cols = vars(.data$genome),
+      labeller = ggplot2::as_labeller(c(
+        nuclear = "Nuclear",
+        mitochondrial = "Mitochondrial"
+      ))
+    ) +
+    ggplot2::scale_color_manual(
+      values = unname(colors),
+      name = NULL,
+      guide = if (is.null(condition_col)) "none" else "legend"
+    ) +
+    cowplot::theme_cowplot() +
+    cowplot::background_grid(major = "y", minor = "none") +
+    theme(
+      axis.text.y = element_text(size = rel(0.7)),
+      legend.position = "bottom"
+    )
+  if (measure == "abundance") {
+    p +
+      ggplot2::scale_x_log10() +
+      labs(x = "Share of mature tRNA reads (%, log scale)", y = NULL)
+  } else {
+    p +
+      ggplot2::scale_x_continuous(limits = c(0, 1)) +
+      labs(x = "Share of reads charged", y = NULL)
+  }
+}

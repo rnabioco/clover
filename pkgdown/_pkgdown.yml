@@ -31,6 +31,11 @@ reference:
     contents:
     - abundance_count_matrix
     - add_reference_info
+    - add_trna_groups
+    - find_similar_trnas
+    - find_split_groups
+    - sum_trna_groups
+    - summarize_by_genome
     - aggregate_or_isodecoder
     - build_coldata
     - calculate_rewiring_scores
@@ -54,6 +59,7 @@ reference:
     - prep_mod_heatmap
     - plot_abundance_charging
     - plot_bcerror_profile
+    - plot_by_genome
     - plot_charging_diffs
     - plot_charging_ratios
     - plot_chord_or

@@ -14,6 +14,10 @@
 
 * clover now bundles draft Sprinzl coordinates for human, yeast and fly mitochondrial tRNAs, in `sprinzl/hg38_mito_global_coords.tsv.gz`, `sprinzl/sacCer_mito_draft_global_coords.tsv.gz` and `sprinzl/dm6_mito_draft_global_coords.tsv.gz`. They may change, because the choice of covariance models is not final. The existing yeast mitochondrial table is unchanged (#40).
 
+* `add_trna_groups()` and `sum_trna_groups()` group similar tRNAs by anticodon, isodecoder or amino acid. Nuclear, mitochondrial, host and phage tRNAs are never put in one group. `find_split_groups()` finds groups whose tRNAs change in opposite directions, and `find_similar_trnas()` lists tRNAs within two bases of one with a different anticodon (#39).
+
+* `plot_by_genome()` and `summarize_by_genome()` show the charging or abundance of nuclear and mitochondrial tRNAs side by side (#39).
+
 * `create_clover()` and `read_pipeline_results()` now add what each tRNA is (`name`, `organism`, `genome`, `amino_acid`, `anticodon` and `reference`) as columns, taken from the names or from a table given in the new `reference_table` argument. Existing columns do not change (#39).
 
 * `add_reference_info()` adds the same columns to a file read on its own, and `read_reference_table()` loads a reference table that was saved or corrected by hand (#39).
