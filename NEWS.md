@@ -12,6 +12,8 @@
 
 * `plot_identity_structure()` and `plot_identity_panel()` now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no gene-copy suffix. Previously they stopped with "No Sprinzl coordinate entry found" for every bundled *E. coli* tRNA. IDs with `nuc-` still work, and anticodons can be spelled with T or U (#31).
 
+* `create_reference_table()` makes a table with one row per entry in an alignment FASTA: which tRNA it is, its organism and genome, whether it is the charged or uncharged version, and how many bases sit on each side of the tRNA. It finds the tRNA by its sequence and assumes no adapter lengths, so it works on references built with any adapters, or none. Anything it cannot work out is left blank and reported (#39, #41).
+
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.

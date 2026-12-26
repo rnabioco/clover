@@ -1,15 +1,17 @@
 # Draft Sprinzl tables for yeast and fly mitochondrial tRNAs
 #
-# Drafts for review: they are written to data-raw/mito/draft/, not to
-# inst/extdata/, so the package doesn't use them. The model choices below are
-# suggestions that nobody has approved yet.
+# Drafts for review: the model choices below are suggestions that nobody has
+# approved yet. The tables are bundled with "draft" in their names, and the
+# existing yeast table, sacCer_mito_global_coords.tsv.gz, is not replaced.
+# data-raw/mito/draft/ lists the model and the unnumbered bases of each tRNA.
 #
 #   Rscript data-raw/mito/build_draft.R <tRNAscan-SE lib/models folder>
 #
-# Needs Biostrings, dplyr and cli, and cmalign (Infernal) on PATH.
+# Needs Biostrings, dplyr, readr and cli, and cmalign (Infernal) on PATH.
 
 source("data-raw/sprinzl-functions.R")
 out_dir <- "data-raw/mito/draft"
+dir.create(out_dir, showWarnings = FALSE)
 
 # Model for each tRNA. Fly Ser-GCT has no D arm, so no model gives it columns
 # that clover's list of positions can use; it is kept without any positions.
@@ -80,8 +82,31 @@ build_draft <- function(fasta, organism, pick_model, models_dir) {
     model
   )
   coords <- dplyr::bind_rows(tables)
-  path <- file.path(out_dir, paste0(organism, "_mito_coords.tsv"))
-  write.table(coords, path, sep = "\t", quote = FALSE, row.names = FALSE)
+  file <- paste0(organism, "_mito_draft_global_coords")
+  table_path <- file.path("inst/extdata/sprinzl", paste0(file, ".tsv.gz"))
+  readr::write_tsv(coords, table_path)
+
+  md5 <- \(f) unname(tools::md5sum(f))
+  used_models <- file.path(models_dir, sort(unique(model[!is.na(model)])))
+  writeLines(
+    c(
+      paste("table:", basename(table_path)),
+      "status: draft; the choice of models is not final",
+      paste("built:", format(Sys.Date())),
+      "script: data-raw/mito/build_draft.R",
+      paste("input_fasta:", fasta),
+      paste("input_fasta_md5:", md5(fasta)),
+      paste(
+        "cmalign:",
+        sub("^#\\s*", "", system2("cmalign", "-h", stdout = TRUE)[2])
+      ),
+      paste("trnas:", length(fa)),
+      "cca: not in the genes; appended, and labeled 74-76",
+      "models: from tRNAscan-SE 2.0.12 (model, md5)",
+      paste0("  ", basename(used_models), " ", md5(used_models))
+    ),
+    file.path("inst/extdata/sprinzl", paste0(file, ".provenance.txt"))
+  )
 
   used <- dplyr::bind_rows(Map(
     function(x, model) {

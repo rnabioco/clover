@@ -108,9 +108,15 @@ list_pipeline_files <- function(
 #' @param config_path Path to a Snakemake `config.yaml` file.
 #' @param types Character vector of result types to load. Valid values:
 #'   `"charging"`, `"bcerror"`, `"odds_ratios"`.
+#' @param reference_table What each entry in the alignment reference is: a
+#'   table from [create_reference_table()] or [read_reference_table()], or a
+#'   path to a saved one. If `NULL`, clover works out what it can from the
+#'   names and the config's FASTA. `organism` is then always `NA`.
 #'
 #' @return A named list of tibbles, one per requested type. Each tibble
-#'   includes a `sample_id` column identifying the source sample.
+#'   includes a `sample_id` column identifying the source sample, and the
+#'   columns `name`, `organism`, `genome`, `amino_acid`, `anticodon` and
+#'   `reference` from the reference table (see [add_reference_info()]).
 #'
 #' @export
 #'
@@ -120,11 +126,18 @@ list_pipeline_files <- function(
 #' results$odds_ratios
 read_pipeline_results <- function(
   config_path,
-  types = c("charging", "bcerror", "odds_ratios")
+  types = c("charging", "bcerror", "odds_ratios"),
+  reference_table = NULL
 ) {
   types <- match.arg(types, several.ok = TRUE)
-
   config <- read_pipeline_config(config_path)
+  load_pipeline_results(config, types, reference_table)$results
+}
+
+# Internal helpers -----------------------------------------------------------
+
+# Read the results, and return them with the reference table added to them
+load_pipeline_results <- function(config, types, reference_table = NULL) {
   files <- list_pipeline_files(config, types = types)
 
   reader_map <- list(
@@ -159,10 +172,23 @@ read_pipeline_results <- function(
     }
   })
 
-  stats::setNames(results, types)
-}
+  results <- stats::setNames(results, types)
 
-# Internal helpers -----------------------------------------------------------
+  refs <- unique(unlist(purrr::map(results, "ref"), use.names = FALSE))
+  if (is.null(reference_table)) {
+    reference_table <- default_reference_table(refs, config$fasta)
+  } else {
+    reference_table <- check_reference_table(reference_table)
+    warn_missing_refs(refs, reference_table)
+  }
+
+  list(
+    results = purrr::map(results, function(data) {
+      if (!is.null(data)) join_reference_info(data, reference_table)
+    }),
+    reference_table = reference_table
+  )
+}
 
 #' Read a samples TSV file, handling both headered and headerless formats.
 #'
