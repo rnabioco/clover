@@ -135,7 +135,7 @@ warn_unnumbered <- function(trnas, sprinzl_coords) {
 #' @param shorten_labels Logical; if `TRUE` (default), create a
 #'   `trna_label` column with shortened names (e.g.,
 #'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`). tRNAs in `data` that would
-#'   share a label keep `phage-` or their numbers, so each has its own.
+#'   share a label keep more of their name, so each has its own.
 #'
 #' @return A tibble ready for [plot_mod_heatmap()], with
 #'   `sprinzl_label` as an ordered factor and optionally `has_mod` and
@@ -562,7 +562,7 @@ plot_volcano <- function(
 #'   Default `3`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
 #'   point labels, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
-#'   would share a label keep `phage-` or their numbers, so each has its own.
+#'   would share a label keep more of their name, so each has its own.
 #' @param source_col Optional column name (string) for faceting, e.g.,
 #'   `"source"` to separate host and phage tRNAs. When provided, the
 #'   column must exist in `deseq_res`. Default `NULL`.
@@ -712,7 +712,7 @@ plot_abundance_charging <- function(
 #'   Default `"ref"`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names on
 #'   the y-axis, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
-#'   would share a label keep `phage-` or their numbers, so each has its own.
+#'   would share a label keep more of their name, so each has its own.
 #'
 #' @return A ggplot object.
 #'
@@ -783,7 +783,7 @@ plot_charging_diffs <- function(
 #'   `"strain"`). Default `NULL`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
 #'   panel titles, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
-#'   would share a label keep `phage-` or their numbers, so each has its own.
+#'   would share a label keep more of their name, so each has its own.
 #' @param point_size Numeric size for [ggplot2::geom_jitter()]. Default
 #'   `0.8`.
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.

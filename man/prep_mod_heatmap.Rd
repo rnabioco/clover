@@ -38,7 +38,7 @@ matching Sprinzl coordinates. Default \code{"^host-"}.}
 \item{shorten_labels}{Logical; if \code{TRUE} (default), create a
 \code{trna_label} column with shortened names (e.g.,
 \code{"tRNA-Glu-TTC-1-1"} becomes \code{"Glu-TTC"}). tRNAs in \code{data} that would
-share a label keep \verb{phage-} or their numbers, so each has its own.}
+share a label keep more of their name, so each has its own.}
 }
 \value{
 A tibble ready for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}, with

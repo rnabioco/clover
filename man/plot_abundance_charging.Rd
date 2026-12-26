@@ -42,7 +42,7 @@ Default \code{3}.}
 
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names in
 point labels, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
-would share a label keep \verb{phage-} or their numbers, so each has its own.}
+would share a label keep more of their name, so each has its own.}
 
 \item{source_col}{Optional column name (string) for faceting, e.g.,
 \code{"source"} to separate host and phage tRNAs. When provided, the

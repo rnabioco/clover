@@ -27,7 +27,7 @@ Default \code{"ref"}.}
 
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names on
 the y-axis, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
-would share a label keep \verb{phage-} or their numbers, so each has its own.}
+would share a label keep more of their name, so each has its own.}
 }
 \value{
 A ggplot object.
