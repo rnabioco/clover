@@ -136,7 +136,8 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     nuc_fasta,
     cm_file,
     strip_cca = TRUE,
-    id_prefix = "^$"
+    id_prefix = "^$",
+    rna_anticodon = FALSE
   ) |>
     check_3p_end()
   fname <- paste0(name, "_global_coords.tsv.gz")
