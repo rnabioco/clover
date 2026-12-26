@@ -400,4 +400,3 @@ generate_sprinzl_coords <- function(
       residue
     )
 }
-
