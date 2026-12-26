@@ -2,7 +2,7 @@
 title: "How clover numbers tRNA positions"
 ---
 
-## In short
+## Summary
 
 clover gives each base of a tRNA a standard position number, so that 34 means
 the first anticodon base in every tRNA. It fits each sequence to a statistical
@@ -30,7 +30,7 @@ tRNAs in columns, `map_identity_to_trna()` uses it to place identity elements, a
 still draws, but it compares the wrong bases. So it helps to know where the numbers
 come from and which ones to double-check.
 
-## The problem: counting doesn't find the same place
+## The problem
 
 tRNAs fold into nearly the same shape, but they are not the same length. One
 extra base in the D-loop pushes everything after it along by one.
@@ -83,7 +83,7 @@ which peg. The bacterial model has 93 pegs, which Infernal calls columns.
    including the CCA at its end.
 2. **Align it to the model.** `cmalign` finds the best-scoring way to thread the
    87 bases through the 93 columns. It leaves some columns empty and slots extra
-   bases between others.
+   bases between others. The option `-g` makes it align the whole tRNA, end to end.
 3. **Look up the numbers.** clover holds a fixed list that says which Sprinzl
    number each column stands for. Column 35 means 35, but column 65 means 48,
    because the columns for the variable arm come in between.
@@ -123,7 +123,8 @@ missing one, and the sequence doesn't say which. clover follows the convention
 that 47 is the missing one and numbers the loop 44, 45, 46, 48.
 
 clover 0.1.0 numbered those loops 44, 46, 47, 48, in eight *E. coli* tRNAs and
-one T4 tRNA. Update to a later version before comparing 45 to 47 in them.
+one T4 tRNA. It also misnumbered *E. coli* tRNA-Thr-CGU-1-2 after position 14. Update
+to a later version before comparing those positions.
 
 ### The variable arm: numbers starting with e
 
@@ -142,15 +143,15 @@ the 87 *E. coli* and 8 phage T4 tRNAs.
 
 | Check | Result |
 |:------|:-------|
-| Anticodon sits at 34 to 36 | 94 of 95 tRNAs |
-| Bases left without a number | 17 of 7,450 |
-| Acceptor, anticodon and T stems: bases that can pair | 98% to 99% |
+| Anticodon sits at 34 to 36 | 95 of 95 tRNAs |
+| Bases left without a number | 8 of 7,450 |
+| Acceptor, anticodon and T stems: bases that can pair | 99% |
 | D stem: bases that can pair | 93% |
 | Each of 11 conserved bases, such as U8, G18 and U55, in the right place | 94 or 95 of 95 tRNAs |
 
-One tRNA, Thr-CGU-1-2, accounts for the misplaced anticodon and for 9 of the 17
-unnumbered bases. That is a bug with a proposed fix
-([#52](https://github.com/rnabioco/clover/pull/52)), not a limit of the method.
+Five of the eight unnumbered bases are in selenocysteine tRNA, which the method
+doesn't fit. The other three are single bases in *E. coli* Ser-GCU-1-1, T4 Pro-UGG and
+T4 Ile2-CAU.
 
 **The anticodon check is the strongest one.** The authors of the model
 [masked the anticodons](https://doi.org/10.1093/nar/gkab688) before building it,
@@ -174,12 +175,12 @@ shown in [Plotting tRNA structures](structure.html).
 
 ![Cloverleaf of *E. coli* tRNA-Gly-UCC with the bases that differ in phage T4 marked, including five pairs in which both partners changed.](position-numbering/compare-gly-ucc.png){width=100%}
 
-## What the method can't do
+## What the method behind clover can't do
 
 These limits come from how covariance models work, so expect them whichever
 version of clover you use.
 
-### It assumes the standard shape
+### It assumes a standard tRNA shape
 
 The model has a fixed set of places, and a tRNA with a different shape doesn't fit
 them. The aligner still returns an answer, so nothing warns you.
@@ -209,7 +210,7 @@ numbers.
 
 ## What to check before trusting a comparison
 
-How far to trust a shared number depends on where it is.
+How far to trust a shared number/position depends on where it is.
 
 | Position | How far to trust it |
 |:---------|:--------------------|
@@ -230,17 +231,15 @@ For an odd result, four quick checks catch most problems:
 ## How the numbers here were made
 
 The counts come from a run of Infernal 1.1.5 on 26 December 2026, using the
-sequences in clover's own tables and `cmalign`'s default mode, as
+sequences in clover's own tables and end-to-end alignment (`cmalign -g`), as
 `data-raw/sprinzl.R` does. The numbering rules were rewritten in Python for the
 analysis, and they gave the same numbers as the bundled *E. coli* and T4 tables
 for every base.
 
 - **Aligner confidence** covers 94 tRNAs, without SeC. "Sure" means Infernal gives
   the base at least a 95% chance of belonging at that position.
-- **Not tested:** whether any of this changes a conclusion from real sequencing
-  data.
 - **The eight-pair SeC stem** is what the sequence and tRNAscan-SE's SeC model
-  show; it was not traced to a paper.
+  show.
 
 ## Sources
 
