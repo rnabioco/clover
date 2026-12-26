@@ -30,6 +30,7 @@ reference:
   - title: Analysis
     contents:
     - abundance_count_matrix
+    - add_reference_info
     - aggregate_or_isodecoder
     - build_coldata
     - calculate_rewiring_scores

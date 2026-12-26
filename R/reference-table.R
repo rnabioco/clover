@@ -10,7 +10,8 @@
 #' with, including one without adapters.
 #'
 #' Anything that cannot be worked out is left as `NA` and reported in a
-#' warning. Correct the table by hand where needed and keep it with the FASTA.
+#' warning. Correct the table where needed, save it with [readr::write_tsv()],
+#' and keep it with the FASTA. Load it again with [read_reference_table()].
 #'
 #' # Where the tRNA starts and ends
 #'
@@ -121,6 +122,73 @@ create_reference_table <- function(
 
   warn_reference_gaps(table, entries, bounds$disagrees)
   table
+}
+
+#' Read a saved reference table.
+#'
+#' Read a table made by [create_reference_table()] and saved as a TSV file,
+#' for example after correcting it by hand.
+#'
+#' @param path Path to a TSV file. It needs a `ref` column with one row per
+#'   entry in the alignment reference. Any other column that
+#'   [create_reference_table()] makes is filled with `NA` if it is missing, and
+#'   extra columns are kept.
+#'
+#' @return A tibble with the columns described in [create_reference_table()].
+#'
+#' @export
+#'
+#' @examples
+#' tbl <- create_reference_table(
+#'   clover_example("ecoli/validated.fa.gz"),
+#'   organism = c(host = "Escherichia coli", phage = "T4 phage")
+#' )
+#' path <- tempfile(fileext = ".tsv")
+#' readr::write_tsv(tbl, path)
+#' read_reference_table(path)
+read_reference_table <- function(path) {
+  table <- readr::read_tsv(
+    path,
+    col_types = readr::cols(.default = readr::col_character())
+  )
+  check_reference_table(table)
+}
+
+#' Add reference metadata to a table of results.
+#'
+#' Look up each row's `ref` in a reference table and add what the table says
+#' about it: `name`, `organism`, `genome`, `amino_acid`, `anticodon` and
+#' `reference`. [read_pipeline_results()] and [create_clover()] do this for
+#' you. Use this function for files read one at a time, such as with
+#' [read_bcerror()] or [read_bedmethyl()].
+#'
+#' @param data A data frame with a `ref` column holding names as the aligner
+#'   reports them.
+#' @param reference_table A table from [create_reference_table()] or
+#'   [read_reference_table()], or a path to a saved one.
+#'
+#' @return `data` with the metadata columns added at the end. Rows and their
+#'   order do not change. Columns of the same names already in `data` are
+#'   replaced, so a corrected table can be added again. Rows whose `ref` is not
+#'   in the table get `NA`, with a warning.
+#'
+#' @export
+#'
+#' @examples
+#' tbl <- create_reference_table(
+#'   clover_example("ecoli/validated.fa.gz"),
+#'   organism = c(host = "Escherichia coli", phage = "T4 phage")
+#' )
+#' path <- "ecoli/summary/tables/wt-15-ctl-01/wt-15-ctl-01.bcerror.tsv.gz"
+#' read_bcerror(clover_example(path)) |>
+#'   add_reference_info(tbl)
+add_reference_info <- function(data, reference_table) {
+  if (!"ref" %in% names(data)) {
+    cli_abort("{.arg data} must have a {.field ref} column.")
+  }
+  table <- check_reference_table(reference_table)
+  warn_missing_refs(data$ref, table)
+  join_reference_info(data, table)
 }
 
 reference_sequences <- function(x) {
@@ -388,4 +456,93 @@ warn_reference_gaps <- function(table, entries, disagrees) {
     "Some entries in the reference need checking.",
     stats::setNames(lines, rep("!", length(lines)))
   ))
+}
+
+reference_info_cols <- c(
+  "name",
+  "organism",
+  "genome",
+  "amino_acid",
+  "anticodon",
+  "reference"
+)
+
+check_reference_table <- function(table) {
+  if (is.character(table) && length(table) == 1) {
+    return(read_reference_table(table))
+  }
+  if (!is.data.frame(table) || !"ref" %in% names(table)) {
+    cli_abort(
+      "The reference table must be a data frame with a {.field ref} column, or
+       a path to one.",
+      call = NULL
+    )
+  }
+  table <- tibble::as_tibble(table)
+  if (anyNA(table$ref) || anyDuplicated(table$ref)) {
+    cli_abort(
+      "Each {.field ref} in the reference table must be present and appear
+       once.",
+      call = NULL
+    )
+  }
+
+  for (col in c("ref", reference_info_cols, "bounds_from")) {
+    table[[col]] <- as.character(table[[col]] %||% NA)
+  }
+  for (col in c("bases_before", "bases_after")) {
+    table[[col]] <- as.integer(table[[col]] %||% NA)
+  }
+  check_genomes(table$genome)
+  dplyr::relocate(
+    table,
+    dplyr::all_of(c(
+      "ref",
+      reference_info_cols,
+      "bases_before",
+      "bases_after",
+      "bounds_from"
+    ))
+  )
+}
+
+join_reference_info <- function(data, table) {
+  rows <- match(as.character(data$ref), table$ref)
+  info <- table[rows, reference_info_cols]
+  dplyr::bind_cols(
+    dplyr::select(data, -dplyr::any_of(reference_info_cols)),
+    info
+  )
+}
+
+warn_missing_refs <- function(refs, table) {
+  missing <- setdiff(as.character(refs), table$ref)
+  if (length(missing) > 0) {
+    cli_warn(
+      "{length(missing)} name{?s} in the data {?is/are} not in the reference
+       table: {.val {missing}}."
+    )
+  }
+}
+
+# The table used when none is supplied: whatever the names and the FASTA give.
+# It never warns, because create_reference_table() is there to list the gaps.
+default_reference_table <- function(refs, fasta = NULL) {
+  bounds <- NULL
+  if (!is.null(fasta) && file.exists(fasta)) {
+    bounds <- tryCatch(
+      suppressWarnings(create_reference_table(fasta)),
+      error = function(e) NULL
+    )
+  }
+  # Read all the names together, so that "-uncharged" in any of them counts
+  refs <- unique(c(bounds$ref, as.character(refs)))
+  table <- dplyr::bind_cols(
+    tibble::tibble(ref = refs),
+    parse_reference_names(refs)
+  )
+  for (col in c("bases_before", "bases_after", "bounds_from")) {
+    table[[col]] <- bounds[[col]][match(refs, bounds$ref)]
+  }
+  check_reference_table(table)
 }
