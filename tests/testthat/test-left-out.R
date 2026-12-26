@@ -268,8 +268,8 @@ test_that("every plot says what it leaves out", {
   under <- function(plot, ...) {
     file <- withr::local_tempfile(fileext = ".svg")
     grDevices::svg(file)
+    on.exit(grDevices::dev.off(), add = TRUE)
     result <- plot(...)
-    grDevices::dev.off()
     if (inherits(result, "patchwork")) {
       parts <- unlist(patchwork::patchworkGrob(result))
       return(paste(parts[grepl("label$", names(parts))], collapse = " "))
