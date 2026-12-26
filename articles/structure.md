@@ -467,11 +467,11 @@ png <- structure_to_png(svg, width = 600)
 sessionInfo()
 #> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.5 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -489,41 +489,41 @@ sessionInfo()
 #> [1] dplyr_1.2.1       clover_0.1.0.9000
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] SummarizedExperiment_1.42.0 gtable_0.3.6               
-#>  [3] xfun_0.62                   bslib_0.12.0               
-#>  [5] ggplot2_4.0.3               htmlwidgets_1.6.4          
-#>  [7] Biobase_2.72.0              lattice_0.23-1             
-#>  [9] tzdb_0.5.0                  vctrs_0.7.3                
+#>  [1] SummarizedExperiment_1.44.1 gtable_0.3.6               
+#>  [3] xfun_0.64                   bslib_0.12.0               
+#>  [5] ggplot2_4.0.5               htmlwidgets_1.6.4          
+#>  [7] Biobase_2.74.1              lattice_0.23-1             
+#>  [9] tzdb_0.5.0                  vctrs_0.7.4                
 #> [11] tools_4.6.2                 generics_0.1.4             
 #> [13] parallel_4.6.2              stats4_4.6.2               
 #> [15] tibble_3.3.1                pkgconfig_2.0.3            
 #> [17] Matrix_1.7-6                RColorBrewer_1.1-3         
-#> [19] S7_0.2.2                    desc_1.4.3                 
-#> [21] S4Vectors_0.50.3            lifecycle_1.0.5            
+#> [19] S7_1.0.1                    desc_1.4.3                 
+#> [21] S4Vectors_0.52.1            lifecycle_1.0.5            
 #> [23] compiler_4.6.2              farver_2.1.2               
-#> [25] textshaping_1.0.5           Biostrings_2.80.2          
-#> [27] Seqinfo_1.2.0               htmltools_0.5.9            
-#> [29] sass_0.4.10                 yaml_2.3.12                
+#> [25] textshaping_1.1.0           Biostrings_2.82.0          
+#> [27] Seqinfo_1.4.0               htmltools_0.5.9            
+#> [29] sass_0.5.0                  yaml_2.3.12                
 #> [31] pkgdown_2.2.1               pillar_1.11.1              
 #> [33] crayon_1.5.3                jquerylib_0.1.4            
-#> [35] DelayedArray_0.38.2         cachem_1.1.0               
+#> [35] DelayedArray_0.40.0         cachem_1.1.0               
 #> [37] abind_1.4-8                 tidyselect_1.2.1           
-#> [39] digest_0.6.39               purrr_1.2.2                
+#> [39] digest_0.6.39               purrr_1.3.0                
 #> [41] fastmap_1.2.0               grid_4.6.2                 
-#> [43] cli_3.6.6                   SparseArray_1.12.3         
-#> [45] magrittr_2.0.5              S4Arrays_1.12.1            
+#> [43] cli_3.6.6                   SparseArray_1.14.0         
+#> [45] magrittr_2.0.5              S4Arrays_1.14.3            
 #> [47] utf8_1.2.6                  readr_2.2.0                
 #> [49] withr_3.0.3                 scales_1.4.0               
-#> [51] bit64_4.8.6                 rmarkdown_2.32             
-#> [53] pwalign_1.8.0               XVector_0.52.0             
-#> [55] matrixStats_1.5.0           bit_4.6.0                  
-#> [57] otel_0.3.0                  ragg_1.5.2                 
+#> [51] bit64_4.8.6                 rmarkdown_2.33             
+#> [53] pwalign_1.10.0              XVector_0.54.0             
+#> [55] matrixStats_1.6.0           bit_4.6.0                  
+#> [57] otel_0.3.0                  ragg_1.6.0                 
 #> [59] hms_1.1.4                   evaluate_1.0.5             
-#> [61] knitr_1.52                  GenomicRanges_1.64.0       
-#> [63] IRanges_2.46.0              rlang_1.3.0                
+#> [61] knitr_1.53                  GenomicRanges_1.66.0       
+#> [63] IRanges_2.48.0              rlang_1.3.0                
 #> [65] glue_1.8.1                  xml2_1.6.0                 
-#> [67] BiocGenerics_0.58.1         vroom_1.7.1                
-#> [69] jsonlite_2.0.0              R6_2.6.1                   
-#> [71] MatrixGenerics_1.24.0       systemfonts_1.3.2          
+#> [67] BiocGenerics_0.60.1         vroom_1.7.1                
+#> [69] jsonlite_2.1.0              R6_2.6.1                   
+#> [71] MatrixGenerics_1.26.0       systemfonts_1.3.6          
 #> [73] fs_2.1.0
 ```

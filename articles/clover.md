@@ -429,11 +429,11 @@ article](https://rnabioco.github.io/clover/articles/rewiring.html).
 sessionInfo()
 #> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.5 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -450,39 +450,39 @@ sessionInfo()
 #> 
 #> other attached packages:
 #>  [1] tidyr_1.3.2                 dplyr_1.2.1                
-#>  [3] SummarizedExperiment_1.42.0 Biobase_2.72.0             
-#>  [5] GenomicRanges_1.64.0        Seqinfo_1.2.0              
-#>  [7] IRanges_2.46.0              S4Vectors_0.50.3           
-#>  [9] BiocGenerics_0.58.1         generics_0.1.4             
-#> [11] MatrixGenerics_1.24.0       matrixStats_1.5.0          
+#>  [3] SummarizedExperiment_1.44.1 Biobase_2.74.1             
+#>  [5] GenomicRanges_1.66.0        Seqinfo_1.4.0              
+#>  [7] IRanges_2.48.0              S4Vectors_0.52.1           
+#>  [9] BiocGenerics_0.60.1         generics_0.1.4             
+#> [11] MatrixGenerics_1.26.0       matrixStats_1.6.0          
 #> [13] clover_0.1.0.9000          
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] tidyselect_1.2.1    farver_2.1.2        Biostrings_2.80.2  
-#>  [4] S7_0.2.2            fastmap_1.2.0       digest_0.6.39      
-#>  [7] lifecycle_1.0.5     pwalign_1.8.0       magrittr_2.0.5     
-#> [10] compiler_4.6.2      rlang_1.3.0         sass_0.4.10        
+#>  [1] tidyselect_1.2.1    farver_2.1.2        Biostrings_2.82.0  
+#>  [4] S7_1.0.1            fastmap_1.2.0       digest_0.6.39      
+#>  [7] lifecycle_1.0.5     pwalign_1.10.0      magrittr_2.0.5     
+#> [10] compiler_4.6.2      rlang_1.3.0         sass_0.5.0         
 #> [13] tools_4.6.2         utf8_1.2.6          yaml_2.3.12        
-#> [16] gt_1.4.0            knitr_1.52          S4Arrays_1.12.1    
+#> [16] gt_1.4.0            knitr_1.53          S4Arrays_1.14.3    
 #> [19] labeling_0.4.3      htmlwidgets_1.6.4   bit_4.6.0          
-#> [22] DelayedArray_0.38.2 xml2_1.6.0          RColorBrewer_1.1-3 
-#> [25] abind_1.4-8         BiocParallel_1.46.0 withr_3.0.3        
-#> [28] purrr_1.2.2         desc_1.4.3          grid_4.6.2         
-#> [31] ggplot2_4.0.3       scales_1.4.0        cli_3.6.6          
-#> [34] rmarkdown_2.32      crayon_1.5.3        ragg_1.5.2         
+#> [22] DelayedArray_0.40.0 xml2_1.6.0          RColorBrewer_1.1-3 
+#> [25] abind_1.4-8         BiocParallel_1.48.1 withr_3.0.3        
+#> [28] purrr_1.3.0         desc_1.4.3          grid_4.6.2         
+#> [31] ggplot2_4.0.5       scales_1.4.0        cli_3.6.6          
+#> [34] rmarkdown_2.33      crayon_1.5.3        ragg_1.6.0         
 #> [37] otel_0.3.0          tzdb_0.5.0          cachem_1.1.0       
-#> [40] stringr_1.6.0       parallel_4.6.2      XVector_0.52.0     
-#> [43] vctrs_0.7.3         Matrix_1.7-6        jsonlite_2.0.0     
-#> [46] litedown_1.0        hms_1.1.4           bit64_4.8.6        
-#> [49] ggrepel_0.9.8       systemfonts_1.3.2   locfit_1.5-9.12    
+#> [40] stringr_1.6.0       parallel_4.6.2      XVector_0.54.0     
+#> [43] vctrs_0.7.4         Matrix_1.7-6        jsonlite_2.1.0     
+#> [46] litedown_1.1        hms_1.1.4           bit64_4.8.6        
+#> [49] ggrepel_0.9.8       systemfonts_1.3.6   locfit_1.5-9.12    
 #> [52] jquerylib_0.1.4     glue_1.8.1          reactR_0.6.1       
 #> [55] pkgdown_2.2.1       codetools_0.2-20    ggtext_0.2.0       
 #> [58] cowplot_1.2.0       stringi_1.8.9       gtable_0.3.6       
 #> [61] tibble_3.3.1        pillar_1.11.1       htmltools_0.5.9    
-#> [64] reactable_0.4.5     R6_2.6.1            textshaping_1.0.5  
+#> [64] reactable_0.4.5     R6_2.6.1            textshaping_1.1.0  
 #> [67] vroom_1.7.1         evaluate_1.0.5      lattice_0.23-1     
 #> [70] markdown_2.1        readr_2.2.0         gridtext_0.1.6     
-#> [73] bslib_0.12.0        Rcpp_1.1.2          SparseArray_1.12.3 
-#> [76] DESeq2_1.52.0       xfun_0.62           fs_2.1.0           
+#> [73] bslib_0.12.0        Rcpp_1.1.2          SparseArray_1.14.0 
+#> [76] DESeq2_1.54.2       xfun_0.64           fs_2.1.0           
 #> [79] forcats_1.0.1       pkgconfig_2.0.3
 ```

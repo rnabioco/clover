@@ -201,11 +201,11 @@ conditions.
 sessionInfo()
 #> R version 4.6.2 (2026-10-29)
 #> Platform: x86_64-pc-linux-gnu
-#> Running under: Ubuntu 24.04.5 LTS
+#> Running under: Ubuntu 26.04.1 LTS
 #> 
 #> Matrix products: default
 #> BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
-#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so;  LAPACK version 3.12.0
+#> LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 #> 
 #> locale:
 #>  [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
@@ -221,36 +221,36 @@ sessionInfo()
 #> [8] base     
 #> 
 #> other attached packages:
-#>  [1] dplyr_1.2.1                 SummarizedExperiment_1.42.0
-#>  [3] Biobase_2.72.0              GenomicRanges_1.64.0       
-#>  [5] Seqinfo_1.2.0               IRanges_2.46.0             
-#>  [7] S4Vectors_0.50.3            BiocGenerics_0.58.1        
-#>  [9] generics_0.1.4              MatrixGenerics_1.24.0      
-#> [11] matrixStats_1.5.0           clover_0.1.0.9000          
+#>  [1] dplyr_1.2.1                 SummarizedExperiment_1.44.1
+#>  [3] Biobase_2.74.1              GenomicRanges_1.66.0       
+#>  [5] Seqinfo_1.4.0               IRanges_2.48.0             
+#>  [7] S4Vectors_0.52.1            BiocGenerics_0.60.1        
+#>  [9] generics_0.1.4              MatrixGenerics_1.26.0      
+#> [11] matrixStats_1.6.0           clover_0.1.0.9000          
 #> 
 #> loaded via a namespace (and not attached):
 #>  [1] shape_1.4.6.1       circlize_0.4.18     gtable_0.3.6       
-#>  [4] xfun_0.62           bslib_0.12.0        ggplot2_4.0.3      
+#>  [4] xfun_0.64           bslib_0.12.0        ggplot2_4.0.5      
 #>  [7] GlobalOptions_0.1.4 htmlwidgets_1.6.4   ggrepel_0.9.8      
-#> [10] lattice_0.23-1      tzdb_0.5.0          vctrs_0.7.3        
+#> [10] lattice_0.23-1      tzdb_0.5.0          vctrs_0.7.4        
 #> [13] tools_4.6.2         parallel_4.6.2      tibble_3.3.1       
 #> [16] pkgconfig_2.0.3     Matrix_1.7-6        RColorBrewer_1.1-3 
-#> [19] S7_0.2.2            desc_1.4.3          lifecycle_1.0.5    
+#> [19] S7_1.0.1            desc_1.4.3          lifecycle_1.0.5    
 #> [22] stringr_1.6.0       compiler_4.6.2      farver_2.1.2       
-#> [25] Biostrings_2.80.2   textshaping_1.0.5   htmltools_0.5.9    
-#> [28] sass_0.4.10         yaml_2.3.12         pkgdown_2.2.1      
+#> [25] Biostrings_2.82.0   textshaping_1.1.0   htmltools_0.5.9    
+#> [28] sass_0.5.0          yaml_2.3.12         pkgdown_2.2.1      
 #> [31] pillar_1.11.1       crayon_1.5.3        jquerylib_0.1.4    
-#> [34] tidyr_1.3.2         DelayedArray_0.38.2 cachem_1.1.0       
+#> [34] tidyr_1.3.2         DelayedArray_0.40.0 cachem_1.1.0       
 #> [37] abind_1.4-8         tidyselect_1.2.1    digest_0.6.39      
-#> [40] stringi_1.8.9       purrr_1.2.2         labeling_0.4.3     
+#> [40] stringi_1.8.9       purrr_1.3.0         labeling_0.4.3     
 #> [43] cowplot_1.2.0       fastmap_1.2.0       grid_4.6.2         
-#> [46] colorspace_2.1-4    cli_3.6.6           SparseArray_1.12.3 
-#> [49] magrittr_2.0.5      S4Arrays_1.12.1     utf8_1.2.6         
+#> [46] colorspace_2.1-4    cli_3.6.6           SparseArray_1.14.0 
+#> [49] magrittr_2.0.5      S4Arrays_1.14.3     utf8_1.2.6         
 #> [52] readr_2.2.0         withr_3.0.3         scales_1.4.0       
-#> [55] bit64_4.8.6         rmarkdown_2.32      XVector_0.52.0     
-#> [58] bit_4.6.0           otel_0.3.0          ragg_1.5.2         
-#> [61] hms_1.1.4           evaluate_1.0.5      knitr_1.52         
+#> [55] bit64_4.8.6         rmarkdown_2.33      XVector_0.54.0     
+#> [58] bit_4.6.0           otel_0.3.0          ragg_1.6.0         
+#> [61] hms_1.1.4           evaluate_1.0.5      knitr_1.53         
 #> [64] viridisLite_0.4.3   rlang_1.3.0         Rcpp_1.1.2         
-#> [67] glue_1.8.1          vroom_1.7.1         jsonlite_2.0.0     
-#> [70] R6_2.6.1            systemfonts_1.3.2   fs_2.1.0
+#> [67] glue_1.8.1          vroom_1.7.1         jsonlite_2.1.0     
+#> [70] R6_2.6.1            systemfonts_1.3.6   fs_2.1.0
 ```
