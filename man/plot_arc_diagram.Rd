@@ -25,6 +25,11 @@ plot_arc_diagram(
 A ggplot object, or \code{NULL} if \code{graph} is \code{NULL}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release.
+Use \code{\link[=plot_chord_or]{plot_chord_or()}} or \code{\link[=plot_chord_ror]{plot_chord_ror()}} instead.
+
 Create a circular arc diagram from a tidygraph network built by
 \code{\link[=build_or_network]{build_or_network()}}. Requires the ggraph package.
 }

@@ -47,8 +47,7 @@ clover provides a complete toolkit for nanopore tRNA-seq analysis:
     with modifications, co-occurrence linkages, and custom highlights
     (shown below).
 -   **Modification co-occurrence** — Compute odds ratios for pairwise
-    modification co-occurrence and visualize as chord diagrams, arc
-    plots, or structure overlays.
+    modification co-occurrence and visualize as chord diagrams or structure overlays.
 
 clover is very opinionated about file inputs and assumes that data have
 been processed by the

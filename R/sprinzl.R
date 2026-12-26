@@ -92,6 +92,14 @@ order_sprinzl_positions <- function(labels) {
 
 #' tRNA structural regions.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use the `region` column of [read_sprinzl_coords()] instead. The
+#' boundaries here differ from those tables, and position 44 is in two
+#' regions.
+#'
 #' Return a named list mapping canonical tRNA structural region names
 #' to integer vectors of Sprinzl position numbers.
 #'
@@ -102,6 +110,11 @@ order_sprinzl_positions <- function(labels) {
 #' @examples
 #' trna_regions()
 trna_regions <- function() {
+  lifecycle::deprecate_warn(
+    "0.2.0",
+    "trna_regions()",
+    details = "Use the `region` column of `read_sprinzl_coords()` instead."
+  )
   list(
     acceptor_stem = c(1L:7L, 66L:72L),
     d_arm = 8L:25L,

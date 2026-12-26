@@ -13,6 +13,12 @@ read_mod_annotations(mods)
 A tibble.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release.
+Use \code{\link[=modomics_mods]{modomics_mods()}} for known modifications, or
+\code{\link[readr:read_delim]{readr::read_tsv()}} for your own table.
+
 Read a TSV file with 4 columns: \code{ref}, \code{pos}, \code{mod_full}, \code{mod1}.
 }
 \examples{

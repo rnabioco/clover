@@ -15,6 +15,11 @@ propagate_error_diff(se_a, se_b)
 Numeric vector of propagated standard errors.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release.
+No other clover function uses it.
+
 Compute the standard error of \code{a - b} assuming independent errors.
 }
 \examples{

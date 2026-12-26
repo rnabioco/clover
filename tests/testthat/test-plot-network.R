@@ -1,4 +1,5 @@
 test_that("build_or_network returns tbl_graph", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   skip_if_not_installed("tidygraph")
   skip_if_not_installed("igraph")
 
@@ -12,6 +13,7 @@ test_that("build_or_network returns tbl_graph", {
 })
 
 test_that("build_or_network filters by min_weight", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   skip_if_not_installed("tidygraph")
   skip_if_not_installed("igraph")
 
@@ -27,6 +29,7 @@ test_that("build_or_network filters by min_weight", {
 })
 
 test_that("build_or_network returns NULL when no edges", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   skip_if_not_installed("tidygraph")
   skip_if_not_installed("igraph")
 
@@ -40,6 +43,7 @@ test_that("build_or_network returns NULL when no edges", {
 })
 
 test_that("build_or_network classifies edge types", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   skip_if_not_installed("tidygraph")
   skip_if_not_installed("igraph")
 
@@ -55,6 +59,7 @@ test_that("build_or_network classifies edge types", {
 })
 
 test_that("plot_arc_diagram returns ggplot", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   skip_if_not_installed("tidygraph")
   skip_if_not_installed("igraph")
   skip_if_not_installed("ggraph")
@@ -70,7 +75,20 @@ test_that("plot_arc_diagram returns ggplot", {
 })
 
 test_that("plot_arc_diagram returns NULL for NULL graph", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   skip_if_not_installed("ggraph")
 
   expect_null(plot_arc_diagram(NULL))
+})
+
+test_that("network functions are deprecated", {
+  skip_if_not_installed("tidygraph")
+  skip_if_not_installed("igraph")
+  skip_if_not_installed("ggraph")
+
+  df <- tibble::tibble(pos1 = "20", pos2 = "34", ror = 1.5)
+  expect_snapshot({
+    graph <- build_or_network(df)
+    . <- plot_arc_diagram(graph)
+  })
 })
