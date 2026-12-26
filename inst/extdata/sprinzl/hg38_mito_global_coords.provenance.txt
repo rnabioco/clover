@@ -1,0 +1,32 @@
+table: hg38_mito_global_coords.tsv.gz
+status: draft; the choice of models is not final
+built: 2026-12-26
+script: data-raw/sprinzl-mito.R
+input_fasta: hg38.fa (NC_012920.1, hg38 chrM)
+input_fasta_md5: 160b4d3eaa2d961ccb636470289ba012
+cmalign: INFERNAL 1.1.5 (Sep 2023)
+trnas: 21
+excluded: mito-tRNA-Ser-GCT (no D arm)
+cca: input has no 3' CCA; CCA appended to every sequence, removed before alignment and labeled 74-76
+models: from tRNAscan-SE 2.0.12, one per tRNA (tRNA, model, md5)
+  mito-tRNA-Phe-GAA TRNAinf-mito-mammal-Phe.cm ca474530ce46339fc002e30a476f3ea5
+  mito-tRNA-Val-TAC TRNAinf-mito-mammal-Val.cm 542665abf9471fe5b47c8b3d95888a2a
+  mito-tRNA-Leu-TAA TRNAinf-mito-mammal-LeuTAA.cm ed3bc2e52b81b5a715b39260ad115933
+  mito-tRNA-Ile-GAT TRNAinf-mito-mammal-Ile.cm 80cdc5dd3fb8963ee3e63bf848f334b6
+  mito-tRNA-Met-CAT TRNAinf-mito-mammal-Met.cm 11fda6b8cecc95be8fc2fd5bfdecaa21
+  mito-tRNA-Trp-TCA TRNAinf-mito-mammal-Trp.cm e2c3bbd1c5980da9a7a502288c879b50
+  mito-tRNA-Asp-GTC TRNAinf-mito-mammal-Asp.cm f8bf6792477726023e25e307999280df
+  mito-tRNA-Lys-TTT TRNAinf-mito-mammal-Lys.cm 2672e3488f8f48380fdd4ac266f28857
+  mito-tRNA-Gly-TCC TRNAinf-mito-mammal-Gly.cm a86c7d4f84dabd5ae953baedf00c20db
+  mito-tRNA-Arg-TCG TRNAinf-mito-mammal-Arg.cm e133969fe6d103bc3687286721f43b23
+  mito-tRNA-His-GTG TRNAinf-mito-mammal-His.cm f2e32991e7f394ed41fdc26d1f1a45a1
+  mito-tRNA-Leu-TAG TRNAinf-mito-mammal-LeuTAG.cm cfb808f1b753a7961a103daae3ab400d
+  mito-tRNA-Thr-TGT TRNAinf-mito-mammal-Thr.cm d9179a32b3161cd6d9defef709a9761e
+  mito-tRNA-Pro-TGG TRNAinf-mito-mammal-Pro.cm 67cae8f0d16ea3044ea38f286c81618a
+  mito-tRNA-Glu-TTC TRNAinf-mito-mammal-Glu.cm f0428b022a0a46c10e86a222acf21d26
+  mito-tRNA-Ser-TGA TRNAinf-mito-mammal-SerTGA.cm cb391e10d88a86da70ccb4d295623b53
+  mito-tRNA-Tyr-GTA TRNAinf-mito-mammal-Tyr.cm 38af6fc902271466e532286644062dd5
+  mito-tRNA-Cys-GCA TRNAinf-mito-mammal-Cys.cm a826192849c18992311b407a70197041
+  mito-tRNA-Asn-GTT TRNAinf-mito-mammal-Asn.cm 981c5e0e286ac9b0a42477f73933999f
+  mito-tRNA-Ala-TGC TRNAinf-mito-mammal-Ala.cm 081a4c52cfc55967f61afab49653aede
+  mito-tRNA-Gln-TTG TRNAinf-mito-mammal-Gln.cm 902c881eb5922a876f088ecaf5f3b87a
