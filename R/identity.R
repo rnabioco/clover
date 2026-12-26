@@ -258,7 +258,7 @@ tertiary_contacts <- function(organism) {
 #'   "Saccharomyces cerevisiae",
 #'   amino_acid = "Ala"
 #' )
-#' map_identity_to_trna(elems, coords, "nuc-tRNA-Ala-AGC-1-1")
+#' map_identity_to_trna(elems, coords, "tRNA-Ala-AGC-1-1")
 map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
   coords <- sprinzl_coords[sprinzl_coords$trna_id == trna_id, ]
 
@@ -295,7 +295,7 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
 #' @param sprinzl_coords A tibble of Sprinzl coordinates as returned
 #'   by [read_sprinzl_coords()].
 #' @param trna_id Character string identifying the tRNA in
-#'   `sprinzl_coords` (e.g., `"nuc-tRNA-Ala-AGC-1-1"`). If `NULL`
+#'   `sprinzl_coords` (e.g., `"tRNA-Ala-AGC-1-1"`). If `NULL`
 #'   (default), auto-detected from `trna` by converting the anticodon
 #'   to RNA (T to U) and matching the first Sprinzl entry.
 #' @param amino_acid Optional 3-letter amino acid code. If `NULL`

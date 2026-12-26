@@ -12,7 +12,7 @@ read_sprinzl_coords(path)
 \value{
 A tibble with columns:
 \itemize{
-\item \code{trna_id}: tRNA identifier (e.g., \code{nuc-tRNA-Ala-AGC-1-1})
+\item \code{trna_id}: tRNA identifier (e.g., \code{tRNA-Ala-AGC-1-1})
 \item \code{pos}: 1-based position in tRNA body
 \item \code{sprinzl_label}: Sprinzl position (character: "1", "20a", "47:e1", etc.)
 \item \code{global_index}: cross-tRNA universal alignment position

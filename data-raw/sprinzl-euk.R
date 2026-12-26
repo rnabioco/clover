@@ -9,6 +9,8 @@
 # Selenocysteine tRNAs are left out: they need their own CM
 # (TRNAinf-euk-SeC.cm), whose columns follow a different layout.
 #
+# Builds human (hg38), budding yeast (sacCer3) and fly (dm6) tables.
+#
 # Each tRNA has one entry, as in the E. coli table. aa-tRNA-seq references
 # list a tRNA twice, as "<name>" (charged) and "<name>-uncharged", but the two
 # differ only in the 3' adapter, so both forms share one set of labels.
@@ -164,5 +166,11 @@ build_gtrnadb <- function(name, genome_dir, genome) {
 
 cli::cli_h1("Human nuclear tRNAs")
 hg38_coords <- build_gtrnadb("hg38", "Hsapi38", "hg38")
+
+cli::cli_h1("Budding yeast nuclear tRNAs")
+sacCer_coords <- build_gtrnadb("sacCer", "Scere3", "sacCer3")
+
+cli::cli_h1("Fly nuclear tRNAs")
+dm6_coords <- build_gtrnadb("dm6", "Dmela6", "dm6")
 
 cli::cli_h1("Done")

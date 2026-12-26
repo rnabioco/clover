@@ -37,5 +37,5 @@ elems <- identity_elements(
   "Saccharomyces cerevisiae",
   amino_acid = "Ala"
 )
-map_identity_to_trna(elems, coords, "nuc-tRNA-Ala-AGC-1-1")
+map_identity_to_trna(elems, coords, "tRNA-Ala-AGC-1-1")
 }
