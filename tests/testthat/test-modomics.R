@@ -158,6 +158,37 @@ test_that("find_aa_candidates maps Ini to Met variants", {
   expect_false(3L %in% ini_idx)
 })
 
+test_that("find_aa_candidates finds fMet for Ini and Met records", {
+  fasta_names <- c(
+    "host-tRNA-fMet-CAT-1-1",
+    "host-tRNA-Met-CAT-1-1",
+    "host-tRNA-Ala-GGC-1-1"
+  )
+  expect_setequal(find_aa_candidates("Ini", fasta_names), 1:2)
+  expect_setequal(find_aa_candidates("Met", fasta_names), 1:2)
+})
+
+test_that("E. coli initiator modifications land on fMet, not on Met", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  fa <- fa[grepl("Met-CAT", names(fa))]
+  mods <- suppressMessages(modomics_mods(fa, "Escherichia coli"))
+
+  initiator <- unique(mods[
+    mods$ref == "host-tRNA-fMet-CAT-1-1",
+    c("pos", "mod1")
+  ])
+  initiator <- initiator[order(initiator$pos), ]
+  expect_equal(initiator$pos, c(8L, 21L, 33L, 47L, 55L, 56L))
+  expect_equal(unname(initiator$mod1), c("s4U", "D", "Cm", "m7G", "m5U", "Y"))
+
+  # One MODOMICS record describes the elongator, so nothing repeats
+  elongator <- mods[mods$ref == "host-tRNA-Met-CAT-1-1", ]
+  expect_equal(nrow(elongator), 12)
+  expect_equal(anyDuplicated(elongator$pos), 0L)
+})
+
 test_that("find_aa_candidates returns empty for unknown AA", {
   fasta_names <- c("tRNA-Ala-AGC-1", "tRNA-Gly-GCC-1")
   result <- find_aa_candidates("Xyz", fasta_names)

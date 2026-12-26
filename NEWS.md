@@ -1,5 +1,7 @@
 # clover 0.1.0.9000 (development version)
 
+* `modomics_mods()` and `fetch_modomics_mods()` now assign initiator tRNA modifications to the initiator. MODOMICS calls this tRNA `Ini`, or sometimes `Met`, and the *E. coli* reference calls it `fMet`, a name clover did not look for. *E. coli* tRNA-fMet-CAT therefore had no annotations, and some initiator records were matched to the elongator, tRNA-Met-CAT. The sequence now decides between the two.
+
 * `plot_bcerror_profile()` now gives every condition its own color. The default colors only covered conditions named `ctl` and `inf`, so any other names were all drawn in the same gray with no legend, as in four figures in the vignettes. Plots of `ctl` and `inf` do not change.
 
 * `plot_chord_or()` and `plot_chord_ror()` with `sprinzl_coords` now color every nucleotide and keep each chord's own color. Uridines had no color in the nucleotide ring, because the coordinate tables write them as T and the palette as U. Chords could take the color of another pair when pairs without a Sprinzl label, such as those with the charging position 999, were dropped.

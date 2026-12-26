@@ -508,9 +508,11 @@ match_modomics_to_refs <- function(
 }
 
 find_aa_candidates <- function(subtype, fasta_names) {
+  # MODOMICS files initiator tRNAs under both "Ini" and "Met", so both look at
+  # every methionine tRNA and the alignment score picks the reference.
   patterns <- subtype
-  if (subtype == "Ini") {
-    patterns <- c("Ini", "iMet", "Met")
+  if (subtype %in% c("Ini", "Met")) {
+    patterns <- c("Ini", "iMet", "fMet", "Met")
   }
 
   candidate_idx <- integer(0)
