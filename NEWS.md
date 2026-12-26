@@ -1,5 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
+* `plot_bcerror_profile()` gives every condition its own color and a legend entry. In clover 0.2.0 and earlier, the default colors covered only conditions named `ctl` and `inf`, so any others were drawn in the same gray with no legend. Plots of `ctl` and `inf` do not change (#62).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).
