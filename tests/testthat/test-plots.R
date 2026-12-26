@@ -496,7 +496,7 @@ test_that("plot_mod_heatmap adds caption", {
 
   p <- plot_mod_heatmap(df, caption = "Test caption")
   expect_s3_class(p, "ggplot")
-  expect_identical(p$labels$caption, "Test caption")
+  expect_match(p$labels$caption, "^Test caption\nData: value")
 })
 
 test_that("compute_text_color returns correct colors", {

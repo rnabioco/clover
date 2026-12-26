@@ -96,15 +96,6 @@ left_out_caption <- function(left_out, caption = NULL, marked = FALSE) {
   paste(c(caption, line), collapse = "\n")
 }
 
-# Report what a plot leaves out, then add the line under it
-add_left_out <- function(p, left_out, show_left_out = TRUE) {
-  inform_left_out(left_out)
-  if (show_left_out && nrow(left_out) > 0) {
-    p <- p + labs(caption = left_out_caption(left_out))
-  }
-  p
-}
-
 # Rows of `data` in which `col` has no value, as things left out
 find_missing_values <- function(data, col, trna, why, kind = "value") {
   rows <- which(is.na(data[[col]]))

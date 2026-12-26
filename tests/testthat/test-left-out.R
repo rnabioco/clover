@@ -105,14 +105,19 @@ test_that("heatmaps say what they leave out", {
   expect_equal(
     p$labels$caption,
     paste0(
-      "Mine\nNot shown: 1 tRNA, 6 bases in 2 tRNAs. ",
+      "Mine\nData: delta (source not recorded)\nNot shown: 1 tRNA, 6 bases in 2 tRNAs. ",
       "* marks a tRNA with bases not shown"
     )
   )
   labels <- p$scales$get_scales("y")$labels
   expect_equal(labels(c("SeC-UCA", "Ala-GGC")), c("SeC-UCA *", "Ala-GGC"))
 
-  plain <- plot_mod_heatmap(result, "delta", show_left_out = FALSE)
+  plain <- plot_mod_heatmap(
+    result,
+    "delta",
+    show_left_out = FALSE,
+    source_note = "none"
+  )
   expect_null(plain$labels$caption)
 
   # Only what belongs to the tRNAs drawn
@@ -143,7 +148,7 @@ test_that("a clustered heatmap draws every human tRNA with positions", {
   expect_length(unique(tiles$y), 432)
 })
 
-test_that("every plot says what it leaves out", {
+test_that("every plot says what it shows and leaves out", {
   skip_if_not_installed("circlize")
   skip_if_not_installed("ggrepel")
   skip_if_not_installed("jsonlite")
@@ -292,10 +297,21 @@ test_that("every plot says what it leaves out", {
     said <- capture_conditions(shown <- under(plots[[name]]))
     expect_match(paste(said, collapse = ""), "Not shown", info = name)
     expect_match(shown, "Not shown", info = name)
+    expect_match(shown, "Data: ", info = name)
     drawn <- NULL
     hidden <- suppressWarnings(suppressMessages(
-      under(plots[[name]], show_left_out = FALSE)
+      under(plots[[name]], show_left_out = FALSE, source_note = "none")
     ))
     expect_no_match(paste(hidden, collapse = ""), "Not shown", info = name)
+    expect_no_match(paste(hidden, collapse = ""), "Data: ", info = name)
+    drawn <- NULL
+    full <- suppressWarnings(suppressMessages(
+      under(plots[[name]], source_note = "full")
+    ))
+    expect_match(
+      paste(full, collapse = ""),
+      "clover\\W.*0\\.1\\.0",
+      info = name
+    )
   }
 })

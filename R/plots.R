@@ -183,6 +183,12 @@ prep_mod_heatmap <- function(
 
     result <- dplyr::left_join(result, mod_positions, by = c("ref", "pos")) |>
       dplyr::mutate(has_mod = tidyr::replace_na(.data$has_mod, FALSE))
+    if (!is.null(get_source(mods))) {
+      result <- record_source(
+        result,
+        list(has_mod = new_entry(name_mods(mods)))
+      )
+    }
   }
 
   # Order positions from 5' to 3'
@@ -266,6 +272,13 @@ prep_mod_heatmap <- function(
 #'   out, and put `*` beside each tRNA with bases left out. Nothing is added
 #'   when nothing was left out.
 #'
+#' @section Data shown:
+#' Any value with one number per tRNA and position, usually a difference in
+#' base-calling error or in modification calls. It starts from the `bcerror`,
+#' `mod_calls` and `pileup` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
+#'
 #' @return A ggplot object.
 #'
 #' @export
@@ -299,7 +312,8 @@ plot_mod_heatmap <- function(
   fill_name = waiver(),
   fill_breaks = waiver(),
   caption = NULL,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   # --- what the data preparation left out ---
   shown <- unique(as.character(data[[ref_col]]))
@@ -313,8 +327,32 @@ plot_mod_heatmap <- function(
     shown,
     c(left_out$trna, left_out$row)[rep(left_out$kind == "base", 2)]
   )
-  if (show_left_out) {
-    caption <- left_out_caption(left_out, caption, marked = length(marked) > 0)
+  source <- source_line(
+    describe_source(data, value_col),
+    details = c(
+      if (!is.null(highlight_col)) {
+        paste0(
+          "Dots: ",
+          find_entry(data, highlight_col)$type %||% highlight_col
+        )
+      },
+      "Gray: no data",
+      if (!is.null(color_limits)) {
+        paste("Colors stop at", paste(color_limits, collapse = " and "))
+      }
+    ),
+    data = data,
+    source_note = source_note
+  )
+  caption <- plot_note(
+    source,
+    left_out,
+    caption,
+    marked = length(marked) > 0,
+    show_left_out = show_left_out
+  )
+  if (inherits(fill_name, "waiver")) {
+    fill_name <- name_quantity(data, value_col)
   }
   if (any(is_extra_column(data$sprinzl_label))) {
     caption <- paste(
@@ -507,15 +545,7 @@ plot_mod_heatmap <- function(
 
   # --- caption theme ---
   if (!is.null(caption)) {
-    p <- p +
-      theme(
-        plot.caption = element_text(
-          hjust = 0,
-          size = 10,
-          margin = margin(t = 8)
-        ),
-        plot.caption.position = "plot"
-      )
+    p <- p + theme_plot_note()
   }
 
   if (square) {
@@ -548,6 +578,14 @@ plot_mod_heatmap <- function(
 #'   `"grey60"`.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Read counts for each tRNA, charged and uncharged together, compared with
+#' DESeq2. It starts from the `charging.cpm` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -571,8 +609,18 @@ plot_volcano <- function(
   label_size = 3,
   sig_color = "#D55E00",
   nonsig_color = "grey60",
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  source <- source_line(
+    describe_source(data, label = "log2FoldChange", compares = TRUE),
+    details = c(
+      paste("Dashed line: adjusted p-value", padj_cutoff),
+      "Colored: significant tRNAs"
+    ),
+    data = data,
+    source_note = source_note
+  )
   rlang::check_installed("ggrepel", reason = "to label significant points.")
 
   left_out <- dplyr::bind_rows(
@@ -622,14 +670,14 @@ plot_volcano <- function(
       color = "grey40"
     ) +
     labs(
-      x = "log<sub>2</sub> Fold Change",
+      x = "log<sub>2</sub> fold change in abundance",
       y = "\u2212log<sub>10</sub>(p-value)"
     ) +
     cowplot::theme_cowplot() +
     theme(legend.position = "none") +
     theme_markdown_axes()
 
-  add_left_out(p, left_out, show_left_out)
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot abundance changes versus charging ratio changes.
@@ -665,6 +713,14 @@ plot_volcano <- function(
 #'   column in `deseq_res`.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -693,8 +749,29 @@ plot_abundance_charging <- function(
   shorten = TRUE,
   source_col = NULL,
   error_bars = TRUE,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  shown <- list(
+    describe_source(deseq_res, label = "log2FoldChange", compares = TRUE),
+    describe_source(charging_diffs, label = "diff", compares = TRUE)
+  )
+  shown[[2]][1] <- sub(read_counts_type, "charging", shown[[2]][1])
+  if (identical(shown[[1]][-1], shown[[2]][-1])) {
+    shown <- c(paste(shown[[1]][1], "and", shown[[2]][1]), shown[[1]][-1])
+  } else {
+    shown <- vapply(shown, paste, "", collapse = ", ")
+    shown <- paste(shown, collapse = "; ")
+  }
+  source <- source_line(
+    shown,
+    details = c(
+      paste("Colored: adjusted p-value for abundance below", padj_cutoff),
+      if (error_bars) "Bars: 1 standard error of the fold change"
+    ),
+    data = charging_diffs,
+    source_note = source_note
+  )
   rlang::check_installed("ggrepel", reason = "to label significant points.")
 
   data <- dplyr::inner_join(deseq_res, charging_diffs, by = "ref")
@@ -828,7 +905,7 @@ plot_abundance_charging <- function(
       facet_wrap(vars(.data[[source_col]]), scales = "free")
   }
 
-  add_left_out(p, left_out, show_left_out)
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot per-tRNA charging ratio differences.
@@ -850,6 +927,14 @@ plot_abundance_charging <- function(
 #'   would share a label keep more of their name, so each has its own.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -868,8 +953,18 @@ plot_charging_diffs <- function(
   source_col = NULL,
   label_col = "ref",
   shorten = TRUE,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  source <- source_line(
+    describe_source(data, label = "diff", compares = TRUE),
+    details = c(
+      "Charging ratio: charged reads / all reads",
+      "Bars: 1 standard error on each side"
+    ),
+    data = data,
+    source_note = source_note
+  )
   left_out <- find_missing_values(
     data,
     "diff",
@@ -913,7 +1008,7 @@ plot_charging_diffs <- function(
       facet_wrap(vars(.data[[source_col]]), scales = "free_y")
   }
 
-  add_left_out(p, left_out, show_left_out)
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot per-tRNA charging ratios.
@@ -937,6 +1032,14 @@ plot_charging_diffs <- function(
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -956,8 +1059,21 @@ plot_charging_ratios <- function(
   shorten = TRUE,
   point_size = 0.8,
   point_alpha = 0.4,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  source <- source_line(
+    c(
+      describe_source(data, label = "charging_ratio"),
+      describe_values(data, group_col, group_col) %||% describe_samples(data)
+    ),
+    details = c(
+      "Charging ratio: charged reads / all reads",
+      "Dots: samples"
+    ),
+    data = data,
+    source_note = source_note
+  )
   left_out <- find_missing_values(
     data,
     "charging_ratio",
@@ -991,7 +1107,7 @@ plot_charging_ratios <- function(
     facet_wrap(vars(.data$.plot_label), scales = "free_y") +
     labs(
       x = NULL,
-      y = "Charging ratio"
+      y = "Charging ratio (charged / all reads)"
     ) +
     cowplot::theme_cowplot() +
     theme(
@@ -1007,7 +1123,7 @@ plot_charging_ratios <- function(
       )
   }
 
-  add_left_out(p, left_out, show_left_out)
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot per-position base-calling error profiles.
@@ -1028,6 +1144,14 @@ plot_charging_ratios <- function(
 #'   `1`.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Base-calling error at each position, averaged over replicates. It starts from
+#' the `bcerror` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -1047,7 +1171,8 @@ plot_bcerror_profile <- function(
   mods = NULL,
   colors = c(ctl = "#0072B2", inf = "#D55E00"),
   ncol = 1,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   absent <- setdiff(refs, data$ref)
   if (length(absent) > 0 && length(absent) == length(unique(refs))) {
@@ -1114,7 +1239,16 @@ plot_bcerror_profile <- function(
     cowplot::theme_minimal_hgrid() +
     theme(legend.position = "top")
 
-  add_left_out(p, left_out, show_left_out)
+  source <- source_line(
+    c(
+      describe_source(data, "mean_error"),
+      describe_samples(data)
+    ),
+    details = if (!is.null(mods)) paste("Dashed lines:", name_mods(mods)),
+    data = data,
+    source_note = source_note
+  )
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 # Modification landscape helpers -----------------------------------------------
@@ -1246,6 +1380,15 @@ create_sprinzl_axis <- function(data, pos_col, sprinzl_col, mod_col = NULL) {
 #'   `NULL` (equal heights).
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Any values with one number per position of a tRNA, usually base-calling
+#' error. It starts from the `bcerror`, `mod_calls` and `pileup` files of the
+#' pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A patchwork object combining stacked ggplot panels.
 #'
@@ -1268,7 +1411,8 @@ plot_mod_landscape <- function(
   mod_col = NULL,
   title = NULL,
   heights = NULL,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   rlang::check_installed(
     "patchwork",
@@ -1302,7 +1446,7 @@ plot_mod_landscape <- function(
       region_layers +
       geom_line(linewidth = 0.5, na.rm = TRUE) +
       geom_point(size = 0.8, na.rm = TRUE) +
-      labs(y = metric) +
+      labs(y = name_quantity(data, metric)) +
       cowplot::theme_minimal_hgrid()
 
     if (!is_last) {
@@ -1329,10 +1473,26 @@ plot_mod_landscape <- function(
 
   combined <- patchwork::wrap_plots(panels, ncol = 1, heights = heights)
 
-  caption <- if (show_left_out) left_out_caption(left_out)
+  types <- purrr::map_chr(metrics, \(x) describe_source(data, x)[1])
+  source <- source_line(
+    c(types, describe_samples(data), describe_trnas(data)),
+    details = if (!is.null(mod_col)) {
+      paste0(
+        "Orange positions: ",
+        find_entry(data, mod_col)$type %||% mod_col
+      )
+    },
+    data = data,
+    source_note = source_note
+  )
+  caption <- plot_note(source, left_out, show_left_out = show_left_out)
   if (!is.null(title) || !is.null(caption)) {
     combined <- combined +
-      patchwork::plot_annotation(title = title, caption = caption)
+      patchwork::plot_annotation(
+        title = title,
+        caption = caption,
+        theme = theme_plot_note()
+      )
   }
 
   combined
@@ -1355,6 +1515,14 @@ plot_mod_landscape <- function(
 #' @param n_label Number of top isodecoders to label. Default `10`.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Changes between conditions in the odds ratios of modification calls. It
+#' starts from the `odds_ratios_filtered` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -1379,7 +1547,8 @@ plot_pcoa_rewiring <- function(
   rewiring_scores,
   title = "PCoA of tRNA rewiring",
   n_label = 10,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   placed <- pcoa_result$coordinates$isodecoder
   scored <- rewiring_scores$isodecoder
@@ -1445,5 +1614,18 @@ plot_pcoa_rewiring <- function(
     cowplot::theme_cowplot() +
     theme(legend.position = "right")
 
-  add_left_out(p, left_out, show_left_out)
+  source <- source_line(
+    describe_source(
+      rewiring_scores,
+      label = "change in log odds ratio",
+      compares = TRUE
+    ),
+    details = paste(
+      "Rewiring magnitude: how much the log odds ratios of a tRNA's",
+      "position pairs change, all pairs together"
+    ),
+    data = rewiring_scores,
+    source_note = source_note
+  )
+  add_plot_note(p, source, left_out, show_left_out)
 }

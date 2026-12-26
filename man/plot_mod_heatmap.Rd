@@ -26,7 +26,8 @@ plot_mod_heatmap(
   fill_name = waiver(),
   fill_breaks = waiver(),
   caption = NULL,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -93,6 +94,9 @@ scale. Default \code{waiver()} (ggplot2 default).}
 many tRNAs and bases \code{\link[=prep_mod_heatmap]{prep_mod_heatmap()}} or \code{\link[=prep_group_heatmap]{prep_group_heatmap()}} left
 out, and put \code{*} beside each tRNA with bases left out. Nothing is added
 when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -102,6 +106,15 @@ Create a diverging heatmap of modification signal changes (e.g., mutant
 minus wild-type) across tRNA families and Sprinzl positions. Rows can be
 optionally clustered using Ward's D2 hierarchical clustering.
 }
+\section{Data shown}{
+
+Any value with one number per tRNA and position, usually a difference in
+base-calling error or in modification calls. It starts from the \code{bcerror},
+\code{mod_calls} and \code{pileup} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 df <- tidyr::expand_grid(
   ref = paste0("tRNA-", c("Ala", "Gly", "Ser")),

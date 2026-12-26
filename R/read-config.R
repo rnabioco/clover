@@ -168,11 +168,13 @@ load_pipeline_results <- function(config, types, reference_table = NULL) {
         tbl$sample_id <- sid
         tbl
       })
-      dplyr::bind_rows(tbls)
+      dplyr::bind_rows(tbls) |>
+        record_source(get_source(tbls[[1]])$columns)
     }
   })
 
   results <- stats::setNames(results, types)
+  versions <- read_manifest_versions(config$output_dir)
 
   refs <- unique(unlist(purrr::map(results, "ref"), use.names = FALSE))
   if (is.null(reference_table)) {
@@ -184,9 +186,17 @@ load_pipeline_results <- function(config, types, reference_table = NULL) {
 
   list(
     results = purrr::map(results, function(data) {
-      if (!is.null(data)) join_reference_info(data, reference_table)
+      if (is.null(data)) {
+        return(NULL)
+      }
+      source <- get_source(data)
+      source$pipeline <- versions
+      data <- join_reference_info(data, reference_table)
+      attr(data, "clover_source") <- source
+      data
     }),
-    reference_table = reference_table
+    reference_table = reference_table,
+    versions = versions
   )
 }
 

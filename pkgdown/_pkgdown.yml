@@ -11,6 +11,8 @@ navbar:
     articles:
       text: Articles
       menu:
+      - text: What clover reads and makes
+        href: articles/data.html
       - text: Plotting modification heatmaps
         href: articles/heatmap.html
       - text: Modification rewiring analysis
@@ -70,6 +72,7 @@ reference:
     - plot_mod_landscape
     - plot_pcoa_rewiring
     - plot_volcano
+    - set_data_source
 
   - title: Structure
     contents:
@@ -123,6 +126,7 @@ reference:
 articles:
   - title: Articles
     contents:
+    - articles/data
     - articles/heatmap
     - articles/rewiring
     - articles/structure

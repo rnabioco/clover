@@ -121,11 +121,11 @@ function_name <- function(arg) {
 A plot must never drop data silently. When a plot function cannot place a tRNA, base, modification or pair, it must:
 
 1. List what is missing with `new_left_out()` in `R/left-out.R`, with the reason.
-2. Report it with `inform_left_out()`, or `add_left_out()` for a ggplot, which also adds the "Not shown" line below the plot.
+2. Report it with `inform_left_out()`, or `add_plot_note()` for a ggplot, which also adds the text below the plot.
 3. Take a `show_left_out = TRUE` argument that turns the line off.
 4. Stop with an error when no tRNA name matches, instead of drawing an empty plot.
 
-Look up Sprinzl positions with `place_bases()` rather than a join. Add every new `plot_*()` function to the test "every plot says what it leaves out" in `tests/testthat/test-left-out.R`, which fails until you do.
+Look up Sprinzl positions with `place_bases()` rather than a join. Every plot says what data it shows and what it leaves out, in one text under it: build the first line with `source_line()` and add both with `add_plot_note()`. Functions that read or compare data record the source with `record_source()`. Add every new `plot_*()` function to the test "every plot says what it shows and leaves out" in `tests/testthat/test-left-out.R`, which fails until you do.
 
 ## Dependencies
 

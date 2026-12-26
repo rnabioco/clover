@@ -8,7 +8,8 @@ plot_by_genome(
   data,
   condition_col = "condition",
   colors = NULL,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -22,6 +23,9 @@ palette.}
 
 \item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
 what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -36,6 +40,14 @@ has no such tRNA, or too few reads.
 The library captures tRNAs with a mature 3' end, so abundance is the share
 of that pool, not of all tRNA in the cell. It is also relative: if nuclear
 tRNAs go up, mitochondrial ones go down even when their number is unchanged.
+}
+
+\section{Data shown}{
+
+Charged and uncharged read counts for each tRNA. It starts from the
+\code{charging.cpm} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
 }
 
 \examples{

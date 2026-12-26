@@ -16,7 +16,8 @@ plot_tRNA_structure(
   text_colors = NULL,
   position_markers = TRUE,
   linkage_palette = c("#0072B2", "#D55E00"),
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -68,6 +69,9 @@ the magnitude of the value.}
 
 \item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
 what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 The path to the annotated SVG file (invisibly).
@@ -79,6 +83,15 @@ Modifications are shown as colored filled circles behind
 nucleotide letters; outlines are shown as colored circle borders;
 linkages are drawn as Bezier curve arcs between position pairs.
 }
+\section{Data shown}{
+
+A drawing that comes with clover. The marks on it are the tables you give:
+known modifications from MODOMICS, or odds ratios of modification calls. It
+starts from the \code{odds_ratios_filtered} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 plot_tRNA_structure("tRNA-Glu-TTC", "Escherichia coli")

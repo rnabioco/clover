@@ -316,8 +316,15 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
 #'   and blue for weak determinants.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
 #' @param ... Additional arguments passed to
 #'   [plot_tRNA_structure()].
+#'
+#' @section Data shown:
+#' Published identity elements, from Giegé and Eriani (2023). See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return The path to the annotated SVG file (invisibly).
 #'
@@ -340,6 +347,7 @@ plot_identity_structure <- function(
   amino_acid = NULL,
   outline_palette = NULL,
   show_left_out = TRUE,
+  source_note = NULL,
   ...
 ) {
   if (is.null(amino_acid)) {
@@ -363,12 +371,12 @@ plot_identity_structure <- function(
 
   mapped <- map_identity_to_trna(elements, sprinzl_coords, trna_id)
 
-  left_out <- get_left_out(mapped)
-
   outlines <- dplyr::tibble(
     pos = mapped$pos,
     group = mapped$strength
-  )
+  ) |>
+    record_source(list(. = new_entry(identity_type))) |>
+    set_left_out(get_left_out(mapped))
 
   if (is.null(outline_palette)) {
     outline_palette <- c(
@@ -380,16 +388,12 @@ plot_identity_structure <- function(
   output <- plot_tRNA_structure(
     trna,
     organism,
-    outlines = if (nrow(mapped) > 0) outlines,
-    outline_palette = if (nrow(mapped) > 0) outline_palette,
+    outlines = outlines,
+    outline_palette = outline_palette,
     show_left_out = show_left_out,
+    source_note = source_note,
     ...
   )
-  if (show_left_out && nrow(left_out) > 0) {
-    svg_doc <- xml2::read_xml(output)
-    svg_doc <- add_structure_caption(svg_doc, left_out)
-    xml2::write_xml(svg_doc, output)
-  }
   invisible(output)
 }
 
@@ -411,8 +415,15 @@ plot_identity_structure <- function(
 #' @param ncol Number of columns in the panel grid. If `NULL`
 #'   (default), all tRNAs are placed in a single row.
 #' @param gap Gap in SVG units between panels. Default 20.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
 #' @param ... Additional arguments passed to
 #'   [plot_identity_structure()].
+#'
+#' @section Data shown:
+#' Published identity elements, from Giegé and Eriani (2023). See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return The path to the combined SVG file (invisibly).
 #'
@@ -437,8 +448,20 @@ plot_identity_panel <- function(
   outline_palette = NULL,
   ncol = NULL,
   gap = 20,
+  source_note = NULL,
   ...
 ) {
+  source <- source_line(
+    c(
+      identity_type,
+      describe_values(data.frame(ref = trnas), "ref", "tRNA"),
+      organism
+    ),
+    details = "Outlines: bases the enzyme uses to recognize its tRNA",
+    source_note = source_note,
+    width = drawing_note_width
+  )
+
   if (is.null(outline_palette)) {
     outline_palette <- c(
       strong = "#E41A1C",
@@ -456,6 +479,7 @@ plot_identity_panel <- function(
         sprinzl_coords,
         outline_palette = outline_palette,
         position_markers = FALSE,
+        source_note = "none",
         ...
       )
     },
@@ -599,6 +623,11 @@ plot_identity_panel <- function(
     xml2::xml_set_text(txt, item$label)
     legend_x <- legend_x + 60
   }
+
+  combined <- add_structure_note(combined, source)
+  box <- strsplit(xml2::xml_attr(root, "viewBox"), " ")[[1]]
+  xml2::xml_set_attr(root, "width", box[3])
+  xml2::xml_set_attr(root, "height", box[4])
 
   if (is.null(output)) {
     output <- tempfile(fileext = ".svg")

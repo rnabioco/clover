@@ -22,6 +22,12 @@
 
 * Every `plot_*()` function except the deprecated `plot_arc_diagram()` now says what it leaves out. A message names each tRNA, base, modification or pair of positions and gives the reason, and a line below the plot counts them, such as "Not shown: 2 tRNAs". `show_left_out = FALSE` turns the line off. `plot_abundance_charging()` and `plot_bcerror_profile()` stop with an error if no tRNA name matches, instead of drawing an empty plot (#71).
 
+* Every `plot_*()` function except the deprecated `plot_arc_diagram()` now says under the plot what data it shows and which conditions, samples or tRNAs it covers, such as "Data: base-calling error, wt - tb". The new `source_note` argument, or `options(clover.source_note = )`, sets the line to `"short"` (the default), `"full"`, which adds cutoffs, what the marks mean and software versions, or `"none"`. Axis and legend titles name what was measured instead of the column, and `plot_chord_ror()` labels its colors "More together" and "Less together" with the condition, instead of "Gained" and "Lost" (#74).
+
+* `plot_chord_or()` and `plot_chord_ror()` label position 999 "charging" when drawn without `sprinzl_coords` (#74).
+
+* `set_data_source()` records what the data in a table are, for tables made outside clover or after `dplyr::summarise()` (#74).
+
 * `plot_chord_or()` and `plot_chord_ror()` now draw pairs with charging, in a sector labeled "charging", when `sprinzl_coords` is given. In clover 0.1.0, these pairs disappear without a message. Bases with no Sprinzl number get their own sector, labeled `*` (#71).
 
 * `prep_mod_heatmap()` and `prep_group_heatmap()` say which tRNAs and bases they leave out, and why. In clover 0.1.0, `prep_mod_heatmap()` drops bases with no Sprinzl number, and tRNAs whose names are not in the Sprinzl table, without a message. If no name matches, both functions now stop with an error. `plot_mod_heatmap()` adds a line such as "Not shown: 6 bases in 4 tRNAs" below the plot and a `*` beside those tRNAs; `show_left_out = FALSE` turns this off. When every tRNA is for the same amino acid, the heatmap shows every base, and a base with no number gets its own column marked `*`. The `bases` argument chooses either way (#71).

@@ -91,6 +91,15 @@ structure_trnas <- function(organism) {
 #'   the magnitude of the value.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' A drawing that comes with clover. The marks on it are the tables you give:
+#' known modifications from MODOMICS, or odds ratios of modification calls. It
+#' starts from the `odds_ratios_filtered` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return The path to the annotated SVG file (invisibly).
 #'
@@ -112,9 +121,34 @@ plot_tRNA_structure <- function(
   text_colors = NULL,
   position_markers = TRUE,
   linkage_palette = c("#0072B2", "#D55E00"),
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   rlang::check_installed("jsonlite", reason = "to read structure metadata.")
+
+  shown <- c(
+    if (NROW(modifications) > 0) name_mods(modifications),
+    if (NROW(outlines) > 0) find_entry(outlines)$type,
+    if (NROW(linkages) > 0) describe_source(linkages, label = "links")
+  )
+  source <- source_line(
+    c(shown %||% "cloverleaf structure", trna, organism),
+    details = c(
+      if (NROW(modifications) > 0) "Filled circles: modifications",
+      if (NROW(linkages) > 0) {
+        "Arcs: positions linked on the same read, wider for a stronger link"
+      }
+    ),
+    data = linkages,
+    source_note = source_note,
+    width = drawing_note_width
+  )
+
+  # What a caller, such as plot_identity_structure(), already reported
+  reported <- get_left_out(outlines)
+  if (NROW(outlines) == 0) {
+    outlines <- NULL
+  }
 
   org_dir <- structure_org_dir(organism)
 
@@ -219,9 +253,8 @@ plot_tRNA_structure <- function(
     text_colors = text_colors
   )
   inform_left_out(left_out)
-  if (show_left_out && nrow(left_out) > 0) {
-    svg_doc <- add_structure_caption(svg_doc, left_out)
-  }
+  left_out <- dplyr::bind_rows(reported, left_out)
+  svg_doc <- add_structure_note(svg_doc, source, left_out, show_left_out)
 
   xml2::write_xml(svg_doc, output)
 
@@ -350,6 +383,14 @@ structure_html <- function(svg_path) {
 #'   within their coordinate tables.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Two tRNA sequences, from tables of Sprinzl positions that come with clover.
+#' See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return The path to the annotated SVG file (invisibly).
 #'
@@ -383,9 +424,32 @@ plot_tRNA_diff <- function(
   output = NULL,
   mod_palette = NULL,
   position_markers = TRUE,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   rlang::check_installed("jsonlite", reason = "to read structure metadata.")
+
+  name_table <- function(coords) {
+    find_entry(coords, "trna_id")$type %||% "organism not recorded"
+  }
+  source <- source_line(
+    c(
+      paste0(
+        "tRNA sequences, ",
+        query_id,
+        " (",
+        name_table(query_coords),
+        ") on ",
+        reference_id,
+        " (",
+        organism,
+        ")"
+      ),
+      if (NROW(modifications) > 0) name_mods(modifications)
+    ),
+    source_note = source_note,
+    width = drawing_note_width
+  )
 
   diff <- diff_sprinzl(reference_coords, reference_id, query_coords, query_id)
   ref_mods <- map_mods_to_reference(modifications, diff, query_id)
@@ -395,7 +459,8 @@ plot_tRNA_diff <- function(
     organism,
     modifications = ref_mods,
     mod_palette = mod_palette,
-    position_markers = FALSE
+    position_markers = FALSE,
+    source_note = "none"
   )
   metadata <- jsonlite::fromJSON(
     file.path(structure_org_dir(organism), paste0(trna, ".json")),
@@ -426,10 +491,12 @@ plot_tRNA_diff <- function(
     legend_y
   )
 
-  left_out <- get_left_out(ref_mods)
-  if (show_left_out && nrow(left_out) > 0) {
-    svg_doc <- add_structure_caption(svg_doc, left_out)
-  }
+  svg_doc <- add_structure_note(
+    svg_doc,
+    source,
+    get_left_out(ref_mods),
+    show_left_out
+  )
 
   if (is.null(output)) {
     output <- tempfile(fileext = ".svg")
@@ -706,29 +773,40 @@ find_undrawn <- function(
   left_out
 }
 
-# Write what was left out under a structure, in space added for it
-add_structure_caption <- function(svg_doc, left_out) {
+# Characters in a line of text under a drawing
+drawing_note_width <- 64
+
+# Write the text under a drawing, in space added for it
+add_structure_note <- function(
+  svg_doc,
+  source,
+  left_out = new_left_out(),
+  show_left_out = TRUE
+) {
   # A structure is one tRNA, so the line doesn't need to count them
-  left_out$trna <- NA_character_
-  text <- left_out_caption(left_out)
+  left_out$trna <- rep(NA_character_, nrow(left_out))
+  text <- plot_note(source, left_out, show_left_out = show_left_out)
   root <- xml2::xml_root(svg_doc)
   box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), "\\s+")[[1]])
-  if (length(box) != 4) {
+  if (is.null(text) || length(box) != 4) {
     return(svg_doc)
   }
-  xml2::xml_add_child(
-    root,
-    "text",
-    id = "clover-left-out",
-    x = as.character(box[1] + 4),
-    y = as.character(box[2] + box[4] + 9),
-    "font-size" = "7",
-    "font-family" = "Helvetica, Arial, sans-serif",
-    text
-  )
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  note <- xml2::xml_add_child(root, "g", id = "clover-note")
+  for (i in seq_along(lines)) {
+    xml2::xml_add_child(
+      note,
+      "text",
+      x = as.character(box[1] + 4),
+      y = as.character(box[2] + box[4] + 9 * i),
+      "font-size" = "7",
+      "font-family" = "Helvetica, Arial, sans-serif",
+      lines[i]
+    )
+  }
   # Rough width of the text, so that a narrow drawing doesn't cut it off
-  box[3] <- max(box[3], 8 + 3.8 * nchar(text))
-  box[4] <- box[4] + 14
+  box[3] <- max(box[3], 8 + 3.8 * max(nchar(lines)))
+  box[4] <- box[4] + 9 * length(lines) + 5
   xml2::xml_set_attr(root, "viewBox", paste(box, collapse = " "))
   svg_doc
 }

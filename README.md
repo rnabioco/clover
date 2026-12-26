@@ -46,6 +46,10 @@ clover provides a complete toolkit for nanopore tRNA-seq analysis:
 clover is very opinionated about file inputs and assumes that data have
 been processed by the
 [aa-tRNA-seq-pipeline](https://github.com/rnabioco/aa-tRNA-seq-pipeline).
+[What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) lists the
+files, what clover calculates from them, and the columns to supply if you
+don’t use the pipeline.
 
 ## Example
 

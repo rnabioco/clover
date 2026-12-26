@@ -43,7 +43,11 @@ read_sprinzl_coords <- function(path) {
       "global_index",
       "region",
       "residue"
-    )
+    ) |>
+    # The bundled tables are named after their organism
+    record_source(list(
+      trna_id = new_entry(sub("(_global_coords)?\\.tsv(\\.gz)?$", "", basename(path)))
+    ))
 }
 
 #' Order Sprinzl position labels.

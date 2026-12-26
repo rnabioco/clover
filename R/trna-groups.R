@@ -488,6 +488,20 @@ prep_group_heatmap <- function(
     data.frame(ref = left_out$trna),
     level
   )$group
+  entry <- find_entry(data, value_col)
+  columns <- list(
+    entry,
+    new_entry("the tRNAs in the group differ at this position")
+  )
+  result <- record_source(
+    result,
+    stats::setNames(columns, c(value_col, "mixed")),
+    filters = paste(
+      "Cells: mean of the tRNAs with the same",
+      sub("_", " ", level)
+    ),
+    from = data
+  )
   set_left_out(result, left_out)
 }
 
@@ -645,6 +659,16 @@ summarize_by_genome <- function(
     dplyr::select(-"charged", -"total") |>
     dplyr::relocate("label", .after = "amino_acid")
   attr(result, "measure") <- measure
+  result <- record_source(
+    result,
+    list(. = new_entry(find_entry(charging_data)$type %||% read_counts_type)),
+    filters = paste(
+      "Kept: groups with at least",
+      min_count,
+      "reads in a sample"
+    ),
+    from = charging_data
+  )
   set_left_out(result, left_out)
 }
 
@@ -662,6 +686,14 @@ summarize_by_genome <- function(
 #'   palette.
 #' @param show_left_out Logical; if `TRUE` (default), say below the plot
 #'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -683,7 +715,8 @@ plot_by_genome <- function(
   data,
   condition_col = "condition",
   colors = NULL,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   if (!all(c("genome", "label", "value") %in% names(data))) {
     cli_abort("{.arg data} must come from {.fn summarize_by_genome}.")
@@ -691,7 +724,24 @@ plot_by_genome <- function(
   if (!is.null(condition_col) && !condition_col %in% names(data)) {
     cli_abort("Column {.val {condition_col}} not found in {.arg data}.")
   }
-  caption <- if (show_left_out) left_out_caption(get_left_out(data))
+  source <- source_line(
+    c(
+      describe_source(data, label = "value"),
+      if (is.null(condition_col)) {
+        describe_samples(data)
+      } else {
+        describe_values(data, condition_col, condition_col)
+      }
+    ),
+    details = "Small dots: samples. Large dots: their mean",
+    data = data,
+    source_note = source_note
+  )
+  caption <- plot_note(
+    source,
+    get_left_out(data),
+    show_left_out = show_left_out
+  )
   measure <- attr(data, "measure") %||% "charging"
   if (is.null(condition_col)) {
     data$.condition <- "all"
@@ -731,7 +781,8 @@ plot_by_genome <- function(
     theme(
       axis.text.y = element_text(size = rel(0.7)),
       legend.position = "bottom"
-    )
+    ) +
+    theme_plot_note()
   if (measure == "abundance") {
     p +
       ggplot2::scale_x_log10() +

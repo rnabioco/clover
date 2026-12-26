@@ -88,7 +88,7 @@ modomics_mods <- function(fasta, organism, min_identity = 0.7) {
   cli::cli_inform(
     "Found {nrow(result)} modification annotation{?s}."
   )
-  result
+  record_source(result, mods_entry())
 }
 
 #' List organisms with cached MODOMICS data
@@ -240,7 +240,7 @@ fetch_modomics_mods <- function(
   cli::cli_inform(
     "Found {nrow(result)} modification annotation{?s}."
   )
-  result
+  record_source(result, mods_entry())
 }
 
 fetch_modomics_modifications <- function(cache_dir = NULL) {

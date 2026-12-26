@@ -133,7 +133,9 @@ between positions.
 #| fig.height: 6
 ror_agg <- ror |>
   dplyr::group_by(pos1, pos2) |>
-  dplyr::summarise(log_ror = mean(ror), .groups = "drop")
+  dplyr::summarise(log_ror = mean(ror), .groups = "drop") |>
+  # summarise() drops the record of what the data are
+  set_data_source("modification calls", "inf - ctl")
 
 plot_chord_ror(ror_agg, title = "Modification rewiring: inf vs ctl")
 ```

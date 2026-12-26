@@ -92,6 +92,7 @@ create_clover <- function(
 
   # Build metadata list
   meta <- list(config = config, reference_table = reference_table)
+  meta$pipeline_versions <- loaded$versions
   if ("charging" %in% types && !is.null(results$charging)) {
     meta$charging <- results$charging
   }

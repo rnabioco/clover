@@ -13,7 +13,8 @@ plot_mod_landscape(
   mod_col = NULL,
   title = NULL,
   heights = NULL,
-  show_left_out = TRUE
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -43,6 +44,9 @@ ggtext). Default \code{NULL}.}
 
 \item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
 what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A patchwork object combining stacked ggplot panels.
@@ -53,6 +57,15 @@ sequence. Each metric gets its own panel sharing a common x-axis.
 Optionally adds structural region background shading and a secondary
 x-axis with Sprinzl position labels.
 }
+\section{Data shown}{
+
+Any values with one number per position of a tRNA, usually base-calling
+error. It starts from the \code{bcerror}, \code{mod_calls} and \code{pileup} files of the
+pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 df <- data.frame(
   pos = rep(1:20, 2),
