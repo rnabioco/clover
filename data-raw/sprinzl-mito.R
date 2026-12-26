@@ -4,8 +4,8 @@
 # mitochondrial covariance model made for it. data-raw/mito/hg38.md explains
 # the choice of models and where the positions are uncertain.
 #
-# Ser-GCT is left out: it has no D arm, and its model has 76 columns that
-# build_cm_mapping() cannot label. Two bases in the T loop of Lys-TTT have no
+# Ser-GCT is in the table without any positions: it has no D arm, and its model
+# has 76 columns that build_cm_mapping() cannot label. Two bases in the T loop of Lys-TTT have no
 # position and keep an empty label.
 #
 # The genes do not encode CCA, which is added after transcription, so CCA is
@@ -27,11 +27,10 @@ if (!dir.exists(model_dir)) {
 }
 input_fasta <- "data-raw/mito/hg38.fa"
 out_dir <- "inst/extdata/sprinzl"
-left_out <- "mito-tRNA-Ser-GCT"
+no_positions <- "mito-tRNA-Ser-GCT"
 
 fa <- Biostrings::readDNAStringSet(input_fasta)
 names(fa) <- sub(" .*", "", names(fa))
-fa <- fa[!names(fa) %in% left_out]
 
 # Leu and Ser have one model per anticodon, the others one per amino acid
 mito_model <- function(id) {
@@ -42,13 +41,25 @@ mito_model <- function(id) {
   file.path(model_dir, paste0("TRNAinf-mito-mammal-", parts[1], ".cm"))
 }
 
-models <- vapply(names(fa), mito_model, character(1))
+numbered <- setdiff(names(fa), no_positions)
+models <- vapply(numbered, mito_model, character(1))
 stopifnot(file.exists(models), vapply(models, cm_clen, integer(1)) == 90L)
 
 coords <- lapply(names(fa), function(id) {
+  seq <- paste0(as.character(fa[[id]]), "CCA")
+  if (id %in% no_positions) {
+    bases <- strsplit(seq, "")[[1]]
+    return(dplyr::tibble(
+      trna_id = id,
+      seq_index = seq_along(bases),
+      sprinzl_label = NA_character_,
+      global_index = NA_integer_,
+      region = "unknown",
+      residue = bases
+    ))
+  }
   one <- tempfile(fileext = ".fa")
   on.exit(unlink(one))
-  seq <- paste0(as.character(fa[[id]]), "CCA")
   Biostrings::writeXStringSet(
     Biostrings::DNAStringSet(stats::setNames(seq, id)),
     one
@@ -78,13 +89,13 @@ writeLines(
     paste("input_fasta_md5:", md5(input_fasta)),
     paste("cmalign:", sub("^#\\s*", "", cmalign_version)),
     paste("trnas:", length(fa)),
-    paste("excluded:", left_out, "(no D arm)"),
+    paste("without positions:", no_positions, "(no D arm)"),
     paste(
       "cca: input has no 3' CCA; CCA appended to every sequence, removed",
       "before alignment and labeled 74-76"
     ),
     "models: from tRNAscan-SE 2.0.12, one per tRNA (tRNA, model, md5)",
-    paste0("  ", names(fa), " ", basename(models), " ", md5(models))
+    paste0("  ", numbered, " ", basename(models), " ", md5(models))
   ),
   file.path(out_dir, "hg38_mito_global_coords.provenance.txt")
 )

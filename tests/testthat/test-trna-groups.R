@@ -254,6 +254,7 @@ test_that("prep_group_heatmap() keeps genomes apart and draws", {
     pos = coords$pos,
     delta = 0.1
   )
+  data <- data[data$ref != "mito-tRNA-Ser-GCT", ]
   result <- prep_group_heatmap(data, coords)
   expect_equal(anyDuplicated(result[c("group", "sprinzl_label")]), 0)
   expect_contains(result$group, c("tRNA-Ala-TGC", "mito-tRNA-Ala-TGC"))

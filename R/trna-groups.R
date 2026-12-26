@@ -431,6 +431,8 @@ prep_group_heatmap <- function(
     )
   }
 
+  warn_unnumbered(values$trna, dplyr::mutate(positions, trna_id = .data$trna))
+
   # Start from every position each tRNA has, so that a tRNA without the
   # position can be told from one without reads there
   cells <- positions |>

@@ -6,8 +6,7 @@ input_fasta_md5: 8a9921d85df7afb714418ac9ad1c2bd1
 cm: TRNAinf-euk.cm (euk-031616)
 cm_md5: ee105c2439c47be0d065717316ad4038
 cmalign: INFERNAL 1.1.5 (Sep 2023)
-trnas: 431
-excluded: selenocysteine (SeC) tRNAs, mitochondrial tRNAs
+trnas: 432
+excluded: none (mitochondrial tRNAs are in a separate table)
 cca: input has no 3' CCA; CCA appended to every sequence except those in encoded_cca, removed before alignment and labeled 74-76
 source: https://gtrnadb.ucsc.edu/genomes/eukaryota/Hsapi38/hg38-mature-tRNAs.fa
-also excluded: undetermined isotype (Und-NNN) tRNAs

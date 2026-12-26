@@ -167,7 +167,7 @@ test_that("bundled human coordinates label the D-arm, T-loop and CCA", {
   coords <- read_sprinzl_coords(
     clover_example("sprinzl/hg38_global_coords.tsv.gz")
   )
-  expect_length(unique(coords$trna_id), 431)
+  expect_length(unique(coords$trna_id), 432)
 
   ala <- coords[coords$trna_id == "tRNA-Ala-AGC-1-1", ]
   expect_equal(ala$pos, seq_len(75))
@@ -224,8 +224,8 @@ test_that("human names spell the anticodon with T and match either spelling", {
 
 test_that("bundled yeast and fly coordinates label the D-arm, T-loop and CCA", {
   cases <- list(
-    sacCer = list(n = 273, id = "tRNA-Phe-GAA-1-1"),
-    dm6 = list(n = 289, id = "tRNA-Phe-GAA-1-1")
+    sacCer = list(n = 275, id = "tRNA-Phe-GAA-1-1"),
+    dm6 = list(n = 290, id = "tRNA-Phe-GAA-1-1")
   )
   for (name in names(cases)) {
     coords <- read_sprinzl_coords(
@@ -287,7 +287,7 @@ test_that("yeast and fly names spell the anticodon with T", {
     ids <- unique(read_sprinzl_coords(clover_example(path))$trna_id)
     expect_match(
       ids,
-      "^tRNA-[A-Za-z]+-[ACGT]{3}-[0-9]+-[0-9]+$",
+      "^tRNA-[A-Za-z]+-([ACGT]{3}|NNN)-[0-9]+-[0-9]+$",
       info = name
     )
   }
@@ -318,6 +318,10 @@ test_that("draft human mitochondrial coordinates place each anticodon at 34-36",
   coords <- read_sprinzl_coords(
     clover_example("sprinzl/hg38_mito_global_coords.tsv.gz")
   )
+  # Ser-GCT has no D arm and is listed without positions
+  no_d_arm <- coords$trna_id == "mito-tRNA-Ser-GCT"
+  expect_equal(unique(coords$sprinzl_label[no_d_arm]), NA_character_)
+  coords <- coords[!no_d_arm, ]
   by_trna <- split(coords, coords$trna_id)
   expect_length(by_trna, 21)
 
@@ -350,4 +354,49 @@ test_that("sprinzl_levels() follows every bundled tRNA from 5' to 3'", {
     unsorted <- vapply(split(rank, coords$trna_id), is.unsorted, logical(1))
     expect_equal(names(which(unsorted)), character(), info = file)
   }
+})
+
+test_that("eukaryotic tables hold every tRNA, including unusual ones", {
+  read <- \(x) {
+    read_sprinzl_coords(
+      clover_example(paste0("sprinzl/", x, "_global_coords.tsv.gz"))
+    )
+  }
+  # Numbers of sequences in the GtRNAdb files and mitochondrial genomes
+  n_trnas <- c(
+    hg38 = 432,
+    sacCer = 275,
+    dm6 = 290,
+    hg38_mito = 22,
+    sacCer_mito_draft = 24,
+    dm6_mito_draft = 22
+  )
+  tables <- lapply(names(n_trnas), read)
+  expect_equal(
+    vapply(tables, \(x) length(unique(x$trna_id)), integer(1)),
+    unname(n_trnas),
+    ignore_attr = TRUE
+  )
+
+  # Each unusual nuclear tRNA has its anticodon at 34-36
+  anticodon <- \(x, id) {
+    x <- x[x$trna_id == id & x$sprinzl_label %in% 34:36, ]
+    paste(x$residue, collapse = "")
+  }
+  expect_equal(anticodon(tables[[1]], "tRNA-SeC-TCA-1-1"), "TCA")
+  expect_equal(anticodon(tables[[3]], "tRNA-SeC-TCA-1-1"), "TCA")
+  expect_equal(anticodon(tables[[2]], "tRNA-Und-NNN-1-1"), "GCT")
+})
+
+test_that("heatmaps say when a tRNA has no Sprinzl positions", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_mito_global_coords.tsv.gz")
+  )
+  data <- tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0)
+  expect_snapshot({
+    one <- prep_mod_heatmap(data, sprinzl_coords = coords)
+    grouped <- prep_group_heatmap(data, coords)
+  })
+  expect_equal(length(unique(one$ref)), 21)
+  expect_equal(length(unique(grouped$group)), 21)
 })

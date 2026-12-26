@@ -5,8 +5,8 @@ script: data-raw/sprinzl-mito.R
 input_fasta: hg38.fa (NC_012920.1, hg38 chrM)
 input_fasta_md5: 160b4d3eaa2d961ccb636470289ba012
 cmalign: INFERNAL 1.1.5 (Sep 2023)
-trnas: 21
-excluded: mito-tRNA-Ser-GCT (no D arm)
+trnas: 22
+without positions: mito-tRNA-Ser-GCT (no D arm)
 cca: input has no 3' CCA; CCA appended to every sequence, removed before alignment and labeled 74-76
 models: from tRNAscan-SE 2.0.12, one per tRNA (tRNA, model, md5)
   mito-tRNA-Phe-GAA TRNAinf-mito-mammal-Phe.cm ca474530ce46339fc002e30a476f3ea5

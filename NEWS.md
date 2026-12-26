@@ -1,8 +1,8 @@
 # clover 0.1.0.9000 (development version)
 
-* clover now bundles Sprinzl coordinates for 431 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is not included. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
+* clover now bundles Sprinzl coordinates for all 432 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
 
-* clover now bundles Sprinzl coordinates for 289 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is not included (#40).
+* clover now bundles Sprinzl coordinates for all 290 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; four of its bases have no position (#40).
 
 * Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).
 
@@ -12,7 +12,7 @@
 
 * `plot_identity_structure()` and `plot_identity_panel()` now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no gene-copy suffix. Previously they stopped with "No Sprinzl coordinate entry found" for every bundled *E. coli* tRNA. IDs with `nuc-` still work, and anticodons can be spelled with T or U (#31).
 
-* clover now bundles draft Sprinzl coordinates for human, yeast and fly mitochondrial tRNAs, in `sprinzl/hg38_mito_global_coords.tsv.gz`, `sprinzl/sacCer_mito_draft_global_coords.tsv.gz` and `sprinzl/dm6_mito_draft_global_coords.tsv.gz`. They may change, because the choice of covariance models is not final. The existing yeast mitochondrial table is unchanged (#40).
+* clover now bundles draft Sprinzl coordinates for human, yeast and fly mitochondrial tRNAs, in `sprinzl/hg38_mito_global_coords.tsv.gz`, `sprinzl/sacCer_mito_draft_global_coords.tsv.gz` and `sprinzl/dm6_mito_draft_global_coords.tsv.gz`. They may change, because the choice of covariance models is not final. The existing yeast mitochondrial table is unchanged. Human and fly Ser-GCT, which have no D arm, are listed without positions, and heatmaps say when they leave them out (#40).
 
 * `add_trna_groups()` and `sum_trna_groups()` group similar tRNAs by anticodon, isodecoder or amino acid. Nuclear, mitochondrial, host and phage tRNAs are never put in one group. `find_split_groups()` finds groups whose tRNAs change in opposite directions, and `find_similar_trnas()` lists tRNAs within two bases of one with a different anticodon (#39).
 
@@ -56,7 +56,7 @@
 
 * `prep_mod_heatmap()` prepares bcerror delta data for `plot_mod_heatmap()` by joining Sprinzl coordinates, annotating known modifications, and shortening tRNA labels.
 
-* `identity_elements()` and `tertiary_contacts()` documentation now notes that selenocysteine tRNA (SeC) is not currently supported because no SeC determinants, antideterminants, or Sprinzl coordinates are bundled (#30).
+* `identity_elements()` and `tertiary_contacts()` documentation now notes that selenocysteine tRNA (SeC) is not currently supported because no SeC determinants or antideterminants are bundled (#30).
 
 * `identity_elements()` returns experimentally validated tRNA aminoacylation identity elements (determinants and antideterminants) for a given organism, based on Giege & Eriani (2023). Use `identity_organisms()` to list supported organisms.
 

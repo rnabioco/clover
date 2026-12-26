@@ -6,8 +6,10 @@
 # bacteria. The eukaryotic CM has no CCA columns, so a 3' CCA is removed
 # before aligning and labeled 74, 75, 76 afterwards.
 #
-# Selenocysteine tRNAs are left out: they need their own CM
-# (TRNAinf-euk-SeC.cm), whose columns follow a different layout.
+# Every tRNA in the GtRNAdb file is kept. Selenocysteine tRNAs (SeC) are
+# aligned to the same CM as the others, as the bundled E. coli table does. They
+# have a longer acceptor stem than the CM, so a few of their bases get no
+# position. Two yeast genes that GtRNAdb names Und-NNN are kept under that name.
 #
 # Builds human (hg38), budding yeast (sacCer3) and fly (dm6) tables.
 #
@@ -59,7 +61,7 @@ write_provenance <- function(
     paste("cm_md5:", md5(cm_path)),
     paste("cmalign:", sub("^#\\s*", "", cmalign_version)),
     paste("trnas:", n_trnas),
-    "excluded: selenocysteine (SeC) tRNAs, mitochondrial tRNAs",
+    "excluded: none (mitochondrial tRNAs are in a separate table)",
     paste("cca:", cca),
     extra
   )
@@ -73,8 +75,7 @@ write_provenance <- function(
 # CCA is added after transcription and is not in the genome. They are in RNA
 # and name each tRNA "<Genus_species>_tRNA-...". prepare_gtrnadb_fasta()
 # removes the species, as in the E. coli table names, converts U to T for
-# readDNAStringSet(), drops SeC and undetermined (Und-NNN) tRNAs, and
-# appends CCA to every sequence. CCA goes on every sequence, not only those
+# readDNAStringSet(), and appends CCA to every sequence. CCA goes on every sequence, not only those
 # that lack it, because some acceptor stems end in CCA by chance; with
 # strip_cca = TRUE generate_sprinzl_coords() then removes exactly the tail
 # added here.
@@ -87,15 +88,14 @@ prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
   fa <- Biostrings::readRNAStringSet(fasta_path)
   ids <- sub(" .*", "", names(fa))
   ids <- sub("^.*?_(tRNA-)", "\\1", ids, perl = TRUE)
-  keep <- !grepl("-(SeC|Und)-", ids)
   seqs <- paste0(
-    chartr("U", "T", as.character(fa[keep])),
-    ifelse(ids[keep] %in% encoded_cca, "", "CCA")
+    chartr("U", "T", as.character(fa)),
+    ifelse(ids %in% encoded_cca, "", "CCA")
   )
-  dna <- Biostrings::DNAStringSet(stats::setNames(seqs, ids[keep]))
+  dna <- Biostrings::DNAStringSet(stats::setNames(seqs, ids))
   Biostrings::writeXStringSet(dna, output_path)
   cli::cli_inform(
-    "Wrote {length(dna)} nuclear tRNA{?s} to {output_path}; left out {sum(!keep)} SeC or Und tRNA{?s}."
+    "Wrote {length(dna)} nuclear tRNA{?s} to {output_path}."
   )
   output_path
 }
@@ -142,6 +142,8 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     rna_anticodon = FALSE
   ) |>
     check_3p_end()
+  n_input <- length(Biostrings::fasta.seqlengths(src_fasta))
+  stopifnot(length(unique(coords$trna_id)) == n_input)
   fname <- paste0(name, "_global_coords.tsv.gz")
   readr::write_tsv(coords, file.path(out_dir, fname))
   cli::cli_inform(
@@ -157,10 +159,7 @@ build_gtrnadb <- function(name, genome_dir, genome) {
       "input has no 3' CCA; CCA appended to every sequence except those in",
       "encoded_cca, removed before alignment and labeled 74-76"
     ),
-    extra = c(
-      paste("source:", src_url),
-      "also excluded: undetermined isotype (Und-NNN) tRNAs"
-    )
+    extra = paste("source:", src_url)
   )
   coords
 }

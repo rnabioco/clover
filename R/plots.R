@@ -89,6 +89,22 @@ cluster_refs_by_group <- function(
   list(ref_order = ref_order, group_sizes = group_sizes)
 }
 
+# Some tRNAs, such as mitochondrial Ser-GCT without a D arm, are in a Sprinzl
+# table without any positions. Say so when a heatmap has to leave them out.
+warn_unnumbered <- function(trnas, sprinzl_coords) {
+  numbered <- sprinzl_coords$trna_id[!is.na(sprinzl_coords$sprinzl_label)]
+  unnumbered <- setdiff(sprinzl_coords$trna_id, numbered)
+  shown <- unnumbered[
+    dna_to_rna_anticodon(unnumbered) %in% dna_to_rna_anticodon(trnas)
+  ]
+  if (length(shown) > 0) {
+    cli_warn(
+      "{length(shown)} tRNA{?s} left out because {?it has/they have} no
+       Sprinzl positions: {.val {shown}}."
+    )
+  }
+}
+
 #' Prepare data for [plot_mod_heatmap()].
 #'
 #' Join Sprinzl coordinates to a bcerror delta tibble, optionally
@@ -161,8 +177,9 @@ prep_mod_heatmap <- function(
       ) |>
       dplyr::mutate(trna_id = dna_to_rna_anticodon(.data$trna_id)),
     by = c("trna_id", "pos")
-  ) |>
-    dplyr::filter(!is.na(.data$sprinzl_label))
+  )
+  warn_unnumbered(result$trna_id, sprinzl_coords)
+  result <- dplyr::filter(result, !is.na(.data$sprinzl_label))
 
   # Annotate modifications
   if (!is.null(mods)) {
