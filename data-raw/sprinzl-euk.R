@@ -9,6 +9,10 @@
 # Selenocysteine tRNAs are left out: they need their own CM
 # (TRNAinf-euk-SeC.cm), whose columns follow a different layout.
 #
+# Each tRNA has one entry, as in the E. coli table. aa-tRNA-seq references
+# list a tRNA twice, as "<name>" (charged) and "<name>-uncharged", but the two
+# differ only in the 3' adapter, so both forms share one set of labels.
+#
 # Run from the package root:
 #   Rscript data-raw/sprinzl-euk.R
 #
@@ -72,18 +76,42 @@ write_provenance <- function(
 # that lack it, because some acceptor stems end in CCA by chance; with
 # strip_cca = TRUE generate_sprinzl_coords() then removes exactly the tail
 # added here.
+#
+# encoded_cca lists the exceptions: genes whose sequence already includes the
+# 74-76 tail. A trailing CCA alone does not show that, so check_3p_end() stops
+# the build when a tRNA has more bases after 65 than 66-76 can hold.
+encoded_cca <- "nuc-tRNA-Lys-CTT-11-1" # human
 prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
   fa <- Biostrings::readRNAStringSet(fasta_path)
   ids <- sub(" .*", "", names(fa))
   ids <- sub("^.*?_(tRNA-)", "nuc-\\1", ids, perl = TRUE)
   keep <- !grepl("-(SeC|Und)-", ids)
-  seqs <- paste0(chartr("U", "T", as.character(fa[keep])), "CCA")
+  seqs <- paste0(
+    chartr("U", "T", as.character(fa[keep])),
+    ifelse(ids[keep] %in% encoded_cca, "", "CCA")
+  )
   dna <- Biostrings::DNAStringSet(stats::setNames(seqs, ids[keep]))
   Biostrings::writeXStringSet(dna, output_path)
   cli::cli_inform(
     "Wrote {length(dna)} nuclear tRNA{?s} to {output_path}; left out {sum(!keep)} SeC or Und tRNA{?s}."
   )
   output_path
+}
+
+# Positions 66-76 hold 11 bases. More than that after 65 means a second CCA.
+check_3p_end <- function(coords) {
+  n_after <- coords |>
+    dplyr::summarise(
+      n = max(seq_index) - seq_index[match("65", sprinzl_label)],
+      .by = trna_id
+    )
+  bad <- n_after$trna_id[which(n_after$n > 11)]
+  if (length(bad) > 0) {
+    cli::cli_abort(
+      "More than 11 bases after position 65, so CCA may be doubled: {.val {bad}}."
+    )
+  }
+  coords
 }
 
 gtrnadb_url <- "https://gtrnadb.ucsc.edu/genomes/eukaryota"
@@ -109,7 +137,8 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     cm_file,
     strip_cca = TRUE,
     id_prefix = "^$"
-  )
+  ) |>
+    check_3p_end()
   fname <- paste0(name, "_global_coords.tsv.gz")
   readr::write_tsv(coords, file.path(out_dir, fname))
   cli::cli_inform(
@@ -122,8 +151,8 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     cm_path = cm_file,
     n_trnas = length(unique(coords$trna_id)),
     cca = paste(
-      "input has no 3' CCA; CCA appended to every sequence, removed before",
-      "alignment and labeled 74-76"
+      "input has no 3' CCA; CCA appended to every sequence except those in",
+      "encoded_cca, removed before alignment and labeled 74-76"
     ),
     extra = c(
       paste("source:", src_url),

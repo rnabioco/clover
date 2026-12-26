@@ -175,3 +175,28 @@ test_that("bundled human coordinates label the D-arm, T-loop and CCA", {
   expect_equal(conserved$residue, c("A", "G", "G", "T", "C"))
   expect_equal(utils::tail(ala$sprinzl_label, 4), c("73", "74", "75", "76"))
 })
+
+test_that("coordinate tables hold one entry per tRNA, not one per charging state", {
+  ids <- function(file) {
+    unique(read_sprinzl_coords(clover_example(file))$trna_id)
+  }
+  ecoli <- ids("sprinzl/ecoliK12_global_coords.tsv.gz")
+  human <- ids("sprinzl/hg38_global_coords.tsv.gz")
+  expect_equal(grep("-uncharged$", c(ecoli, human), value = TRUE), character())
+})
+
+test_that("no bundled human tRNA has a doubled CCA tail", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  n_after_65 <- vapply(
+    split(coords, coords$trna_id),
+    \(x) max(x$pos) - x$pos[match("65", x$sprinzl_label)],
+    numeric(1)
+  )
+  expect_equal(names(n_after_65)[n_after_65 > 11], character())
+
+  lys <- coords[coords$trna_id == "nuc-tRNA-Lys-CUU-11-1", ]
+  expect_equal(utils::tail(lys$sprinzl_label, 11), as.character(66:76))
+  expect_equal(utils::tail(lys$residue, 5), c("T", "G", "C", "C", "A"))
+})
