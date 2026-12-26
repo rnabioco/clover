@@ -45,8 +45,9 @@
 #' @return A tibble with one row per FASTA entry, in FASTA order:
 #'   - `ref`: the entry's name, exactly as the aligner reports it
 #'   - `name`: the tRNA the entry represents. Charged and uncharged entries for
-#'     one tRNA share a name. `host-`, `nuc-` and `-uncharged` are removed, the
-#'     anticodon is written with T, and `mito-` and `phage-` are kept
+#'     one tRNA share a name. `host-`, `nuc-`, a genome build such as `hg38-`,
+#'     `-adapted` and `-uncharged` are removed, the anticodon is written with
+#'     T, and `mito-` and `phage-` are kept
 #'   - `organism`
 #'   - `genome`: `"nuclear"`, `"mitochondrial"`, `"host"` or `"phage"`
 #'   - `amino_acid`, `anticodon`
@@ -171,10 +172,12 @@ parse_reference_names <- function(ref) {
     ref,
     paste0(
       "^(?:(host|phage|nuc|mito|mt)-)?",
-      "((?:pre)?tRNA-)?",
+      # Some references put the genome build here, as in nuc-hg38-Ala-AGC-1-1
+      "(?:[a-z][A-Za-z]*[0-9]+-)?",
+      "((?:pre)?(?i:tRNA)-)?",
       "([A-Za-z]+[0-9]?)-([ACGTUN]{3})",
       "((?:-[0-9]+)*)",
-      "(-uncharged)?$"
+      "(?:-adapted)?(-uncharged)?$"
     )
   )
   known <- !is.na(parts[, 1])
@@ -198,7 +201,7 @@ parse_reference_names <- function(ref) {
       known,
       paste0(
         prefix,
-        dplyr::coalesce(parts[, 3], "tRNA-"),
+        dplyr::if_else(grepl("^pre", parts[, 3]), "pretRNA-", "tRNA-"),
         parts[, 4],
         "-",
         anticodon,

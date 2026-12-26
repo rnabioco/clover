@@ -95,6 +95,26 @@ test_that("names follow one spelling and keep nuclear and mito apart", {
   expect_equal(parsed$anticodon[1:2], c("TTC", "TTC"))
 })
 
+test_that("names with a genome build or -adapted are understood", {
+  parsed <- parse_reference_names(c(
+    "nuc-hg38-Ala-AGC-1-1-adapted",
+    "mito-hg38-Phe-GAA",
+    "trna-Gln-TTG",
+    "tRNA-Ala-AGC-1"
+  ))
+
+  expect_equal(
+    parsed$name,
+    c(
+      "tRNA-Ala-AGC-1-1",
+      "mito-tRNA-Phe-GAA",
+      "tRNA-Gln-TTG",
+      "tRNA-Ala-AGC-1"
+    )
+  )
+  expect_equal(parsed$genome, c("nuclear", "mitochondrial", NA, NA))
+})
+
 test_that("adapters of different lengths can be mixed in one reference", {
   fasta <- c(
     "tRNA-Ala-TGC-1-1" = paste0(adapter_5p, "G", trna_a, adapter_3p),

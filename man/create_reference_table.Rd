@@ -38,8 +38,9 @@ A tibble with one row per FASTA entry, in FASTA order:
 \itemize{
 \item \code{ref}: the entry's name, exactly as the aligner reports it
 \item \code{name}: the tRNA the entry represents. Charged and uncharged entries for
-one tRNA share a name. \verb{host-}, \verb{nuc-} and \code{-uncharged} are removed, the
-anticodon is written with T, and \verb{mito-} and \verb{phage-} are kept
+one tRNA share a name. \verb{host-}, \verb{nuc-}, a genome build such as \verb{hg38-},
+\code{-adapted} and \code{-uncharged} are removed, the anticodon is written with
+T, and \verb{mito-} and \verb{phage-} are kept
 \item \code{organism}
 \item \code{genome}: \code{"nuclear"}, \code{"mitochondrial"}, \code{"host"} or \code{"phage"}
 \item \code{amino_acid}, \code{anticodon}
