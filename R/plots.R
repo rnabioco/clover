@@ -414,9 +414,22 @@ plot_mod_heatmap <- function(
       is_extra_column(as.character(plot_data$sprinzl_label)) &
         !is.na(plot_data[[value_col]]),
     ]
+    # At the size of the numbers, an asterisk is too small to see
+    star <- "*"
+    if (rlang::is_installed("ggtext")) {
+      star <- "<span style='font-size:13pt'>\\*</span>"
+      p <- p +
+        theme(
+          axis.text.x = ggtext::element_markdown(
+            angle = 45,
+            hjust = 1,
+            size = 5
+          )
+        )
+    }
     p <- p +
       scale_x_discrete(
-        labels = function(x) ifelse(is_extra_column(x), "*", x)
+        labels = function(x) ifelse(is_extra_column(x), star, x)
       ) +
       geom_tile(data = extra, color = "black", linewidth = 0.4)
     if ("residue" %in% names(extra) && is.null(label_col)) {
