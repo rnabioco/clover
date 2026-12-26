@@ -25,8 +25,8 @@ prep_mod_heatmap(
 \code{"ref"}.}
 
 \item{sprinzl_coords}{A tibble of Sprinzl coordinates from
-\code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}, with at least \code{trna_id}, \code{pos},
-\code{sprinzl_label}, and \code{global_index} columns.}
+\code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}, with at least \code{trna_id}, \code{pos}, and
+\code{sprinzl_label} columns.}
 
 \item{mods}{Optional tibble of modification annotations (e.g., from
 \code{\link[=modomics_mods]{modomics_mods()}}) with at least \code{ref} and \code{pos} columns. When
@@ -46,9 +46,8 @@ A tibble ready for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}, with
 }
 \description{
 Join Sprinzl coordinates to a bcerror delta tibble, optionally
-annotate known modifications, order positions by the smallest
-\code{global_index} of each Sprinzl label, and shorten tRNA names for
-display.
+annotate known modifications, order positions from 5' to 3' with
+\code{\link[=order_sprinzl_positions]{order_sprinzl_positions()}}, and shorten tRNA names for display.
 }
 \examples{
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
