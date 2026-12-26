@@ -136,6 +136,7 @@ test_that("compute_ror_isodecoder computes correct ROR", {
   result <- compute_ror_isodecoder(num, den)
   expect_equal(nrow(result), 1)
   expect_equal(result$ror, 0.6, tolerance = 1e-10)
+  expect_equal(result$log_ror, result$ror)
   expect_equal(result$ror_se, sqrt(0.2^2 + 0.15^2), tolerance = 1e-10)
   expect_true("z_score" %in% names(result))
   expect_true("p_adj" %in% names(result))

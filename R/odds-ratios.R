@@ -158,8 +158,10 @@ aggregate_or_isodecoder <- function(data, pattern = "-\\d+-\\d+$") {
 #'
 #' @return A tibble with columns: `isodecoder`, `pos1`, `pos2`,
 #'   `mean_log_or_num`, `mean_log_or_den`, `se_num`, `se_den`, `ror`,
-#'   `ror_se`, `z_score`, `p_value`, `p_adj`, `ci_lower`, `ci_upper`,
-#'   and `significant`.
+#'   `log_ror`, `ror_se`, `z_score`, `p_value`, `p_adj`, `ci_lower`,
+#'   `ci_upper`, and `significant`. `ror` is already a difference of log
+#'   odds ratios; `log_ror` holds the same value under the name that
+#'   [plot_chord_ror()] uses.
 #'
 #' @export
 #'
@@ -214,6 +216,7 @@ compute_ror_isodecoder <- function(
         .data$ror < -ror_cap ~ -ror_cap,
         .default = .data$ror
       ),
+      log_ror = .data$ror,
       ror_se = sqrt(.data$se_num^2 + .data$se_den^2),
       z_score = .data$ror / .data$ror_se,
       p_value = 2 * stats::pnorm(-abs(.data$z_score)),
