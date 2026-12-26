@@ -57,6 +57,25 @@ test_that("order_sprinzl_positions handles variable loop labels", {
   expect_equal(levels(result), c("47", "47:e1", "47:e2", "48"))
 })
 
+test_that("order_sprinzl_positions follows every bundled tRNA from 5' to 3'", {
+  labels <- c("46", "e21", "e22", "e1", "e11", "45", "20b", "21", "20", "20a")
+  expect_equal(
+    levels(order_sprinzl_positions(labels)),
+    c("20", "20a", "20b", "21", "45", "e11", "e1", "e22", "e21", "46")
+  )
+
+  files <- list.files(clover_example("sprinzl"), "coords.tsv.gz$")
+  # Two tRNAs in this older table repeat a label
+  files <- setdiff(files, "sacCer_mito_global_coords.tsv.gz")
+  for (file in files) {
+    coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
+    coords <- coords[!is.na(coords$sprinzl_label), ]
+    rank <- as.integer(order_sprinzl_positions(coords$sprinzl_label))
+    unsorted <- vapply(split(rank, coords$trna_id), is.unsorted, logical(1))
+    expect_equal(names(which(unsorted)), character(), info = file)
+  }
+})
+
 test_that("trna_regions returns named list of integers", {
   withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()

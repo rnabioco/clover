@@ -48,46 +48,45 @@ read_sprinzl_coords <- function(path) {
 
 #' Order Sprinzl position labels.
 #'
-#' Create an ordered factor from Sprinzl position labels. Handles numeric
-#' positions and lettered insertions (e.g., "20a", "20A") and variable arm
-#' positions (e.g., "e11").
+#' Create an ordered factor from Sprinzl position labels, in the order the
+#' positions occur along a tRNA from 5' to 3'. Lettered insertions follow
+#' their number (e.g., "20", "20a", "20b", "21"). Variable arm positions sit
+#' between 45 and 46 as "e11" to "e17", "e1" to "e5", then "e27" to "e21":
+#' the 3' strand of the arm counts down so that paired positions share a last
+#' digit.
 #'
 #' @param labels Character vector of Sprinzl labels.
 #'
-#' @return A factor with levels ordered by position number then suffix.
+#' @return A factor with levels ordered from 5' to 3'.
 #'
 #' @export
 #'
 #' @examples
 #' order_sprinzl_positions(c("20a", "20", "1", "21"))
+#' order_sprinzl_positions(c("46", "e21", "e22", "e1", "e11", "45"))
 order_sprinzl_positions <- function(labels) {
-  ordering <- tibble::tibble(label = unique(labels)) |>
-    dplyr::filter(!is.na(.data$label), .data$label != "") |>
-    dplyr::mutate(
-      # Variable arm extra positions (e.g., e11, e1, e21) go between 45-46
-      .is_var_extra = stringr::str_detect(.data$label, "^e\\d+$"),
-      base_num = dplyr::case_when(
-        .data$.is_var_extra ~ 45,
-        .default = as.numeric(stringr::str_extract(.data$label, "^\\d+"))
-      ),
-      suffix = stringr::str_extract(.data$label, "[a-zA-Z]$|:e\\d+$"),
-      suffix_order = dplyr::case_when(
-        .data$.is_var_extra ~
-          500 + as.numeric(stringr::str_extract(.data$label, "\\d+$")),
-        is.na(.data$suffix) ~ 0,
-        stringr::str_detect(.data$suffix, "^[a-z]$") ~
-          match(.data$suffix, letters),
-        stringr::str_detect(.data$suffix, "^[A-Z]$") ~
-          match(.data$suffix, LETTERS),
-        stringr::str_detect(.data$suffix, "^:e") ~
-          100 + as.numeric(stringr::str_extract(.data$suffix, "\\d+$")),
-        .default = 0
-      ),
-      sort_key = .data$base_num + .data$suffix_order / 1000
-    ) |>
-    dplyr::arrange(.data$sort_key)
+  positions <- unique(labels[!is.na(labels) & labels != ""])
 
-  factor(labels, levels = ordering$label)
+  arm <- c(paste0("e", 11:17), paste0("e", 1:5), paste0("e", 27:21))
+  in_arm <- match(positions, arm)
+
+  number <- as.numeric(stringr::str_extract(positions, "^-?\\d+"))
+  number[!is.na(in_arm)] <- 45
+
+  letter <- match(
+    tolower(stringr::str_extract(positions, "(?<=\\d)[A-Za-z]$")),
+    letters
+  )
+  # Older files can write variable arm positions as "47:e1"
+  colon <- as.numeric(stringr::str_extract(positions, "(?<=:e)\\d+$"))
+
+  position_order <- order(
+    number,
+    dplyr::coalesce(in_arm, 0L),
+    dplyr::coalesce(letter, 0L),
+    dplyr::coalesce(colon, 0)
+  )
+  factor(labels, levels = positions[position_order])
 }
 
 #' tRNA structural regions.

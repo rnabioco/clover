@@ -92,9 +92,8 @@ cluster_refs_by_group <- function(
 #' Prepare data for [plot_mod_heatmap()].
 #'
 #' Join Sprinzl coordinates to a bcerror delta tibble, optionally
-#' annotate known modifications, order positions by the smallest
-#' `global_index` of each Sprinzl label, and shorten tRNA names for
-#' display.
+#' annotate known modifications, order positions from 5' to 3' with
+#' [order_sprinzl_positions()], and shorten tRNA names for display.
 #'
 #' @param data A tibble with at least `ref`, `pos`, and a value column
 #'   (e.g., `delta` from [compute_bcerror_delta()]).
@@ -103,8 +102,8 @@ cluster_refs_by_group <- function(
 #' @param ref_col Column name (string) for the tRNA reference. Default
 #'   `"ref"`.
 #' @param sprinzl_coords A tibble of Sprinzl coordinates from
-#'   [read_sprinzl_coords()], with at least `trna_id`, `pos`,
-#'   `sprinzl_label`, and `global_index` columns.
+#'   [read_sprinzl_coords()], with at least `trna_id`, `pos`, and
+#'   `sprinzl_label` columns.
 #' @param mods Optional tibble of modification annotations (e.g., from
 #'   [modomics_mods()]) with at least `ref` and `pos` columns. When
 #'   provided, a logical `has_mod` column is added.
@@ -149,7 +148,8 @@ prep_mod_heatmap <- function(
     result,
     dplyr::select(
       sprinzl_coords,
-      dplyr::all_of(c("trna_id", "pos", "sprinzl_label", "global_index"))
+      dplyr::all_of(c("trna_id", "pos", "sprinzl_label")),
+      dplyr::any_of("global_index")
     ),
     by = c("trna_id", "pos")
   ) |>
@@ -165,19 +165,10 @@ prep_mod_heatmap <- function(
       dplyr::mutate(has_mod = tidyr::replace_na(.data$has_mod, FALSE))
   }
 
-  # Order sprinzl_label by global_index. Use min to resolve ties when
-  # a label maps to different global indices across tRNAs.
-  label_order <- result |>
-    dplyr::summarize(
-      global_index = min(.data$global_index),
-      .by = "sprinzl_label"
-    ) |>
-    dplyr::arrange(.data$global_index) |>
-    dplyr::pull(.data$sprinzl_label)
-
+  # Order positions from 5' to 3'
   result <- dplyr::mutate(
     result,
-    sprinzl_label = factor(.data$sprinzl_label, levels = label_order)
+    sprinzl_label = order_sprinzl_positions(.data$sprinzl_label)
   )
 
   # Strip prefix from ref for display
