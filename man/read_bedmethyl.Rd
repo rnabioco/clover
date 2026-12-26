@@ -12,13 +12,19 @@ read_bedmethyl(path, min_cov = 1)
 \item{min_cov}{Minimum valid coverage to retain a position. Default \code{1}.}
 }
 \value{
-A tibble with columns: \code{ref}, \code{pos}, \code{strand}, \code{mod_code},
-\code{n_valid}, \code{percent_mod}, \code{n_mod}, \code{n_canonical}.
+A tibble with columns: \code{ref}, \code{pos} (1-based), \code{strand},
+\code{mod_code}, \code{n_valid}, \code{percent_mod}, \code{n_mod}, \code{n_canonical}.
 }
 \description{
 Read per-position modification percentages from a bedMethyl file
 produced by \verb{modkit pileup}. The 18-column bedMethyl format includes
 per-position counts and percentages for each modification type.
+}
+\details{
+bedMethyl counts positions from 0. \code{pos} is converted to count from 1, like
+\code{\link[=read_bcerror]{read_bcerror()}}, \code{\link[=modomics_mods]{modomics_mods()}} and the Sprinzl coordinates, so it can be
+joined to them directly. Earlier versions returned the 0-based start, so
+remove any step that adds 1 to \code{pos}. A message says so once per session.
 }
 \examples{
 # read_bedmethyl("sample.bedmethyl.gz")

@@ -12,6 +12,8 @@
 
 * `plot_tRNA_structure()` gains a new bundled organism, "GCE suppressor tRNAs", with cloverleaf structures for the *Methanosarcina* pyrrolysyl-tRNA and *Methanocaldococcus jannaschii* tyrosyl-tRNA amber suppressors used in genetic code expansion. Use `structure_trnas("GCE suppressor tRNAs")` to list them.
 
+* `read_bedmethyl()` now returns `pos` counted from 1, like the rest of clover. It used to return the 0-based bedMethyl start, so heatmaps made with the documented workflow drew every value one base too far toward the 5' end (pseudouridine 55 at 54). This moves positions in existing figures, including *E. coli* and phage heatmaps. To check a figure, look in its script between `read_bedmethyl()` and the plot: if nothing adds 1 to `pos`, the figure is one base off and should be remade. If the script does add 1, the figure is right, but remove that step before rerunning it. A message gives this reminder once per session (#65).
+
 # clover 0.1.0
 
 * `read_bedmethyl()` reads per-position modification percentages from bedMethyl files produced by `modkit pileup`, enabling integration of nanopore modification data with the heatmap workflow.
