@@ -25,7 +25,8 @@ plot_mod_heatmap(
   divider_linewidth = 0.8,
   fill_name = waiver(),
   fill_breaks = waiver(),
-  caption = NULL
+  caption = NULL,
+  show_left_out = TRUE
 )
 }
 \arguments{
@@ -87,6 +88,11 @@ scale. Default \code{waiver()} (ggplot2 default).}
 
 \item{caption}{Explanatory text displayed below the plot. Default
 \code{NULL}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot how
+many tRNAs and bases \code{\link[=prep_mod_heatmap]{prep_mod_heatmap()}} or \code{\link[=prep_group_heatmap]{prep_group_heatmap()}} left
+out, and put \code{*} beside each tRNA with bases left out. Nothing is added
+when nothing was left out.}
 }
 \value{
 A ggplot object.

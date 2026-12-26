@@ -318,6 +318,12 @@ find_similar_trnas <- function(
 #' @param weight_col Column with a weight for each row, such as the number of
 #'   reads at that position over all samples. The default, `NULL`, counts each
 #'   tRNA equally. See below.
+#' @param bases Which bases to show. Some tRNAs have bases that Sprinzl
+#'   numbering has no number for. `"standard"` leaves them out and names them
+#'   in a message. `"all"` gives each its own column beside the base it
+#'   follows, named like `"20b+1"`. Two tRNAs in the same such column both have
+#'   an extra base there, but the two bases may not match. `"auto"` (default)
+#'   shows all bases when every tRNA is for the same amino acid.
 #'
 #' @return A tibble with one row per group and position:
 #'   - `group`, and `sprinzl_label` as a factor ordered from 5' to 3'
@@ -381,9 +387,11 @@ prep_group_heatmap <- function(
   sprinzl_coords,
   value_col = "delta",
   level = c("anticodon", "isodecoder", "amino_acid", "gene"),
-  weight_col = NULL
+  weight_col = NULL,
+  bases = c("auto", "standard", "all")
 ) {
   level <- match.arg(level)
+  bases <- match.arg(bases)
   missing <- setdiff(c("ref", "pos", value_col, weight_col), names(data))
   if (length(missing) > 0) {
     cli_abort("{.arg data} has no {.field {missing}} column{?s}.")
@@ -415,23 +423,25 @@ prep_group_heatmap <- function(
   }
 
   positions <- tibble::tibble(
-    trna = add_trna_groups(
+    trna_id = add_trna_groups(
       data.frame(ref = sprinzl_coords$trna_id),
       "gene"
     )$group,
     pos = sprinzl_coords$pos,
     sprinzl_label = sprinzl_coords$sprinzl_label,
-    base = chartr("T", "U", toupper(sprinzl_coords$residue))
+    residue = sprinzl_coords$residue
   )
-  unplaced <- setdiff(values$trna, positions$trna)
-  if (length(unplaced) > 0) {
-    cli_warn(
-      "{length(unplaced)} tRNA{?s} left out because {.arg sprinzl_coords} does
-       not have {?it/them}: {.val {unplaced}}."
+  placed <- place_bases(values$trna, values$pos, positions, bases)
+  positions <- add_base_columns(positions) |>
+    dplyr::mutate(
+      trna = .data$trna_id,
+      sprinzl_label = if (placed$every_base) {
+        .data$column
+      } else {
+        ifelse(.data$numbered, .data$sprinzl_label, NA)
+      },
+      base = chartr("T", "U", toupper(.data$residue))
     )
-  }
-
-  warn_unnumbered(values$trna, dplyr::mutate(positions, trna_id = .data$trna))
 
   # Start from every position each tRNA has, so that a tRNA without the
   # position can be told from one without reads there
@@ -472,7 +482,13 @@ prep_group_heatmap <- function(
     dplyr::relocate("mean", .after = "sprinzl_label") |>
     dplyr::arrange(.data$group, .data$sprinzl_label)
   names(result)[names(result) == "mean"] <- value_col
-  result
+
+  left_out <- placed$left_out
+  left_out$row <- add_trna_groups(
+    data.frame(ref = left_out$trna),
+    level
+  )$group
+  set_left_out(result, left_out)
 }
 
 # "A:7 G:3", most common first

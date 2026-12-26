@@ -11,7 +11,8 @@ prep_mod_heatmap(
   sprinzl_coords,
   mods = NULL,
   strip_prefix = "^host-",
-  shorten_labels = TRUE
+  shorten_labels = TRUE,
+  bases = c("auto", "standard", "all")
 )
 }
 \arguments{
@@ -39,6 +40,13 @@ matching Sprinzl coordinates. Default \code{"^host-"}.}
 \code{trna_label} column with shortened names (e.g.,
 \code{"tRNA-Glu-TTC-1-1"} becomes \code{"Glu-TTC"}). tRNAs in \code{data} that would
 share a label keep more of their name, so each has its own.}
+
+\item{bases}{Which bases to show. Some tRNAs have bases that Sprinzl
+numbering has no number for. \code{"standard"} leaves them out and names them
+in a message. \code{"all"} gives each its own column beside the base it
+follows, named like \code{"20b+1"}. Two tRNAs in the same such column both have
+an extra base there, but the two bases may not match. \code{"auto"} (default)
+shows all bases when every tRNA is for the same amino acid.}
 }
 \value{
 A tibble ready for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}, with

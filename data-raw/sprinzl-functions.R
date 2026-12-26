@@ -244,8 +244,8 @@ assign_sprinzl <- function(aln_seq, rf_chars, cm_map) {
         sp_label <- "17a"
         sp_region <- "D-loop"
       } else if (prev_cm == 20) {
-        # Insert between CM 20 and CM 21 → 20a, 20b
-        # Check if previous insert in this gap was already 20a
+        # Insert between CM 20 and CM 21 → 20a, 20b. The numbering has no
+        # name for a third, as in human tRNA-Leu-CAA-6-1, so it gets none.
         n_prev_inserts <- sum(
           vapply(
             rows,
@@ -255,11 +255,7 @@ assign_sprinzl <- function(aln_seq, rf_chars, cm_map) {
             logical(1)
           )
         )
-        if (n_prev_inserts == 0) {
-          sp_label <- "20a"
-        } else {
-          sp_label <- "20b"
-        }
+        sp_label <- c("20a", "20b", NA)[min(n_prev_inserts, 2) + 1]
         sp_region <- "D-loop"
       } else if (prev_cm == 64) {
         # Insert between CM 64 and CM 65 → position 47

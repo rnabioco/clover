@@ -61,7 +61,9 @@ test_that("prep_mod_heatmap matches old yeast names that start with nuc-", {
 
   # A mitochondrial name never matches a nuclear tRNA
   mito <- dplyr::mutate(data, ref = paste0("mito-", ref))
-  both <- prep_mod_heatmap(rbind(mito, old), sprinzl_coords = coords)
+  both <- suppressWarnings(
+    prep_mod_heatmap(rbind(mito, old), sprinzl_coords = coords)
+  )
   expect_equal(both$ref, old_names$ref)
 })
 

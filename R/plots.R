@@ -96,22 +96,6 @@ sprinzl_match_name <- function(x) {
   dna_to_rna_anticodon(sub("^nuc-", "", x))
 }
 
-# Some tRNAs, such as mitochondrial Ser-GCT without a D arm, are in a Sprinzl
-# table without any positions. Say so when a heatmap has to leave them out.
-warn_unnumbered <- function(trnas, sprinzl_coords) {
-  numbered <- sprinzl_coords$trna_id[!is.na(sprinzl_coords$sprinzl_label)]
-  unnumbered <- setdiff(sprinzl_coords$trna_id, numbered)
-  shown <- unnumbered[
-    sprinzl_match_name(unnumbered) %in% sprinzl_match_name(trnas)
-  ]
-  if (length(shown) > 0) {
-    cli_warn(
-      "{length(shown)} tRNA{?s} left out because {?it has/they have} no
-       Sprinzl positions: {.val {shown}}."
-    )
-  }
-}
-
 #' Prepare data for [plot_mod_heatmap()].
 #'
 #' Join Sprinzl coordinates to a bcerror delta tibble, optionally
@@ -136,6 +120,12 @@ warn_unnumbered <- function(trnas, sprinzl_coords) {
 #'   `trna_label` column with shortened names (e.g.,
 #'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`). tRNAs in `data` that would
 #'   share a label keep more of their name, so each has its own.
+#' @param bases Which bases to show. Some tRNAs have bases that Sprinzl
+#'   numbering has no number for. `"standard"` leaves them out and names them
+#'   in a message. `"all"` gives each its own column beside the base it
+#'   follows, named like `"20b+1"`. Two tRNAs in the same such column both have
+#'   an extra base there, but the two bases may not match. `"auto"` (default)
+#'   shows all bases when every tRNA is for the same amino acid.
 #'
 #' @return A tibble ready for [plot_mod_heatmap()], with
 #'   `sprinzl_label` as an ordered factor and optionally `has_mod` and
@@ -159,8 +149,10 @@ prep_mod_heatmap <- function(
   sprinzl_coords,
   mods = NULL,
   strip_prefix = "^host-",
-  shorten_labels = TRUE
+  shorten_labels = TRUE,
+  bases = c("auto", "standard", "all")
 ) {
+  bases <- match.arg(bases)
   # Strip prefix and spell names the same way on both sides for Sprinzl matching
   result <- dplyr::mutate(
     data,
@@ -168,17 +160,19 @@ prep_mod_heatmap <- function(
   )
 
   # Join Sprinzl coordinates
-  result <- dplyr::left_join(
-    result,
-    sprinzl_coords |>
-      dplyr::select(
-        dplyr::all_of(c("trna_id", "pos", "sprinzl_label")),
-        dplyr::any_of("global_index")
-      ) |>
-      dplyr::mutate(trna_id = sprinzl_match_name(.data$trna_id)),
-    by = c("trna_id", "pos")
+  placed <- place_bases(
+    trna = sub(strip_prefix, "", data[[ref_col]]),
+    pos = data$pos,
+    sprinzl_coords = sprinzl_coords,
+    bases = bases
   )
-  warn_unnumbered(result$trna_id, sprinzl_coords)
+  result$sprinzl_label <- placed$bases$column
+  if ("global_index" %in% names(sprinzl_coords)) {
+    result$global_index <- placed$bases$global_index
+  }
+  if (any(is_extra_column(result$sprinzl_label))) {
+    result$residue <- placed$bases$residue
+  }
   result <- dplyr::filter(result, !is.na(.data$sprinzl_label))
 
   # Annotate modifications
@@ -211,8 +205,16 @@ prep_mod_heatmap <- function(
     )
   }
 
+  # Rows of the heatmap can be named by either column
+  left_out <- placed$left_out
+  left_out$row <- left_out$trna
+  if (shorten_labels) {
+    left_out$row <- result$trna_label[match(left_out$trna, result[[ref_col]])]
+  }
+
   # Sort alphabetically so cluster = FALSE gives a sensible default order
-  dplyr::arrange(result, .data[[ref_col]])
+  dplyr::arrange(result, .data[[ref_col]]) |>
+    set_left_out(left_out)
 }
 
 #' Plot a delta-signal modification heatmap.
@@ -259,6 +261,10 @@ prep_mod_heatmap <- function(
 #'   scale. Default `waiver()` (ggplot2 default).
 #' @param caption Explanatory text displayed below the plot. Default
 #'   `NULL`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot how
+#'   many tRNAs and bases [prep_mod_heatmap()] or [prep_group_heatmap()] left
+#'   out, and put `*` beside each tRNA with bases left out. Nothing is added
+#'   when nothing was left out.
 #'
 #' @return A ggplot object.
 #'
@@ -292,8 +298,31 @@ plot_mod_heatmap <- function(
   divider_linewidth = 0.8,
   fill_name = waiver(),
   fill_breaks = waiver(),
-  caption = NULL
+  caption = NULL,
+  show_left_out = TRUE
 ) {
+  # --- what the data preparation left out ---
+  shown <- unique(as.character(data[[ref_col]]))
+  left_out <- get_left_out(data)
+  left_out <- left_out[
+    left_out$kind == "tRNA" |
+      left_out$trna %in% shown |
+      left_out$row %in% shown,
+  ]
+  marked <- intersect(
+    shown,
+    c(left_out$trna, left_out$row)[rep(left_out$kind == "base", 2)]
+  )
+  if (show_left_out) {
+    caption <- left_out_caption(left_out, caption, marked = length(marked) > 0)
+  }
+  if (any(is_extra_column(data$sprinzl_label))) {
+    caption <- paste(
+      c(caption, "* on the axis: a base with no Sprinzl number"),
+      collapse = "\n"
+    )
+  }
+
   # --- order x-axis by Sprinzl position ---
   if (!is.factor(data$sprinzl_label)) {
     data$sprinzl_label <- order_sprinzl_positions(data$sprinzl_label)
@@ -372,6 +401,33 @@ plot_mod_heatmap <- function(
       legend.text = element_text(size = 7),
       legend.title = element_text(size = 8)
     )
+
+  # --- mark tRNAs with bases not shown, and bases with no number ---
+  if (show_left_out && length(marked) > 0) {
+    p <- p +
+      scale_y_discrete(
+        labels = function(x) ifelse(x %in% marked, paste(x, "*"), x)
+      )
+  }
+  if (any(is_extra_column(all_positions))) {
+    extra <- plot_data[
+      is_extra_column(as.character(plot_data$sprinzl_label)) &
+        !is.na(plot_data[[value_col]]),
+    ]
+    p <- p +
+      scale_x_discrete(
+        labels = function(x) ifelse(is_extra_column(x), "*", x)
+      ) +
+      geom_tile(data = extra, color = "black", linewidth = 0.4)
+    if ("residue" %in% names(extra) && is.null(label_col)) {
+      p <- p +
+        geom_text(
+          data = extra,
+          aes(label = .data$residue),
+          size = label_size
+        )
+    }
+  }
 
   # --- text labels ---
   if (!is.null(label_col)) {

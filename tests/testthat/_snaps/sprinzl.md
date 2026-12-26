@@ -12,12 +12,16 @@
       one <- prep_mod_heatmap(data, sprinzl_coords = coords)
     Condition
       Warning:
-      1 tRNA left out because it has no Sprinzl positions: "mito-tRNA-Ser-GCT".
+      ! Not shown: 1 tRNA, 2 bases in 1 tRNA
+      * No Sprinzl numbers in the table: mito-tRNA-Ser-GCT
+      * Base with no Sprinzl number: mito-tRNA-Lys-TTT C55, A56
     Code
       grouped <- prep_group_heatmap(data, coords)
     Condition
       Warning:
-      1 tRNA left out because it has no Sprinzl positions: "mito-tRNA-Ser-GCT".
+      ! Not shown: 1 tRNA, 2 bases in 1 tRNA
+      * No Sprinzl numbers in the table: mito-tRNA-Ser-GCT
+      * Base with no Sprinzl number: mito-tRNA-Lys-TTT C55, A56
 
 # trna_regions is deprecated
 

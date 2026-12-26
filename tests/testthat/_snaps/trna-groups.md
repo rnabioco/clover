@@ -60,7 +60,8 @@
       result <- prep_group_heatmap(extra, x$coords)
     Condition
       Warning:
-      1 tRNA left out because `sprinzl_coords` does not have it: "tRNA-SeC-TCA-1-1".
+      ! Not shown: 1 tRNA
+      * Name not in the Sprinzl table, which has names like tRNA-Ala-AGC-1-1: tRNA-SeC-TCA-1-1
 
 ---
 

@@ -53,7 +53,8 @@ read_sprinzl_coords <- function(path) {
 #' their number (e.g., "20", "20a", "20b", "21"). Variable arm positions sit
 #' between 45 and 46 as "e11" to "e17", "e1" to "e5", then "e27" to "e21":
 #' the 3' strand of the arm counts down so that paired positions share a last
-#' digit.
+#' digit. A base without a number, named after the base before it by
+#' [prep_mod_heatmap()] (e.g., "20b+1"), follows that base.
 #'
 #' @param labels Character vector of Sprinzl labels.
 #'
@@ -67,11 +68,16 @@ read_sprinzl_coords <- function(path) {
 order_sprinzl_positions <- function(labels) {
   positions <- unique(labels[!is.na(labels) & labels != ""])
 
+  extra <- as.numeric(stringr::str_extract(positions, "(?<=\\+)\\d+$"))
+  full <- positions
+  positions <- sub("\\+\\d+$", "", positions)
+
   arm <- c(paste0("e", 11:17), paste0("e", 1:5), paste0("e", 27:21))
   in_arm <- match(positions, arm)
 
   number <- as.numeric(stringr::str_extract(positions, "^-?\\d+"))
   number[!is.na(in_arm)] <- 45
+  number[positions == ""] <- -Inf
 
   letter <- match(
     tolower(stringr::str_extract(positions, "(?<=\\d)[A-Za-z]$")),
@@ -84,9 +90,10 @@ order_sprinzl_positions <- function(labels) {
     number,
     dplyr::coalesce(in_arm, 0L),
     dplyr::coalesce(letter, 0L),
-    dplyr::coalesce(colon, 0)
+    dplyr::coalesce(colon, 0),
+    dplyr::coalesce(extra, 0)
   )
-  factor(labels, levels = positions[position_order])
+  factor(labels, levels = full[position_order])
 }
 
 #' tRNA structural regions.
