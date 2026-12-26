@@ -12,6 +12,8 @@
 
 * `plot_tRNA_structure()` gains a new bundled organism, "GCE suppressor tRNAs", with cloverleaf structures for the *Methanosarcina* pyrrolysyl-tRNA and *Methanocaldococcus jannaschii* tyrosyl-tRNA amber suppressors used in genetic code expansion. Use `structure_trnas("GCE suppressor tRNAs")` to list them.
 
+* `read_pipeline_results()` and `create_clover()`, which load the pipeline's output files, warn when a file is missing for some samples and name each sample and file. In clover 0.1.0, they left those samples out with no warning (#67).
+
 # clover 0.1.0
 
 * `read_bedmethyl()` reads per-position modification percentages from bedMethyl files produced by `modkit pileup`, enabling integration of nanopore modification data with the heatmap workflow.
