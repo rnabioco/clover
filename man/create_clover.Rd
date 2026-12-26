@@ -8,7 +8,8 @@ create_clover(
   config_path,
   types = c("charging", "bcerror", "odds_ratios"),
   sample_info = NULL,
-  min_count = 10
+  min_count = 10,
+  reference_table = NULL
 )
 }
 \arguments{
@@ -23,14 +24,22 @@ If \code{NULL}, a minimal colData is created from sample names.}
 
 \item{min_count}{Minimum total count across all samples for a tRNA
 to be retained in count matrices. Default \code{10}.}
+
+\item{reference_table}{What each entry in the alignment reference is: a
+table from \code{\link[=create_reference_table]{create_reference_table()}} or \code{\link[=read_reference_table]{read_reference_table()}}, or a
+path to a saved one. If \code{NULL}, clover works out what it can from the
+names and the config's FASTA. \code{organism} is then always \code{NA}.}
 }
 \value{
 A \link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::SummarizedExperiment} with:
 \itemize{
 \item \strong{assay "counts"}: abundance count matrix (charged + uncharged)
 \item \strong{colData}: sample metadata
-\item \strong{metadata}: list with \verb{$config}, \verb{$charging}, \verb{$bcerror},
-\verb{$odds_ratios}, \verb{$fasta} as available
+\item \strong{rowData}: what each tRNA is, from the reference table (see
+\code{\link[=create_reference_table]{create_reference_table()}} for the columns), and \code{seq_length}, the
+length of its entry in the FASTA, including any adapters
+\item \strong{metadata}: list with \verb{$config}, \verb{$reference_table}, \verb{$charging},
+\verb{$bcerror}, \verb{$odds_ratios}, \verb{$fasta} as available
 }
 }
 \description{
@@ -43,4 +52,5 @@ sample metadata as colData.
 se <- create_clover(clover_example("ecoli/config.yaml"))
 SummarizedExperiment::assay(se, "counts")[1:3, ]
 SummarizedExperiment::colData(se)
+SummarizedExperiment::rowData(se)
 }

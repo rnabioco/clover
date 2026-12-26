@@ -60,7 +60,8 @@ with, including one without adapters.
 }
 \details{
 Anything that cannot be worked out is left as \code{NA} and reported in a
-warning. Correct the table by hand where needed and keep it with the FASTA.
+warning. Correct the table where needed, save it with \code{\link[readr:write_delim]{readr::write_tsv()}},
+and keep it with the FASTA. Load it again with \code{\link[=read_reference_table]{read_reference_table()}}.
 }
 \section{Where the tRNA starts and ends}{
 No adapter sequence or length is assumed. For each entry, the first of these

@@ -64,3 +64,29 @@
       Error in `fill_reference_values()`:
       ! `organism` has names not in the reference: "other".
 
+# a saved table can be corrected and read again
+
+    Code
+      add_reference_info(data.frame(x = 1), tbl)
+    Condition
+      Error in `add_reference_info()`:
+      ! `data` must have a ref column.
+    Code
+      add_reference_info(data.frame(ref = "a"), data.frame(x = 1))
+    Condition
+      Error:
+      ! The reference table must be a data frame with a ref column, or a path to one.
+    Code
+      add_reference_info(data.frame(ref = "a"), rbind(tbl, tbl))
+    Condition
+      Error:
+      ! Each ref in the reference table must be present and appear once.
+
+# add_reference_info() keeps rows and can be repeated
+
+    Code
+      result <- add_reference_info(data, tbl)
+    Condition
+      Warning:
+      1 name in the data is not in the reference table: "c".
+

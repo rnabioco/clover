@@ -225,3 +225,40 @@ test_that("create_reference_table() checks its input", {
     create_reference_table(fasta, organism = c(other = "Test"))
   })
 })
+
+test_that("a saved table can be corrected and read again", {
+  tbl <- create_reference_table(
+    c("tRNA-Ala-TGC-1-1" = trna_a),
+    sequences = trna_a,
+    organism = "Test",
+    genome = "nuclear"
+  )
+  path <- withr::local_tempfile(fileext = ".tsv")
+  readr::write_tsv(tbl, path)
+  expect_equal(read_reference_table(path), tbl)
+
+  writeLines(c("ref\tsource", "tRNA-Ala-TGC-1-1\tmine"), path)
+  short <- read_reference_table(path)
+  expect_named(short, c(names(tbl), "source"))
+  expect_equal(short$bases_before, NA_integer_)
+
+  expect_snapshot(error = TRUE, {
+    add_reference_info(data.frame(x = 1), tbl)
+    add_reference_info(data.frame(ref = "a"), data.frame(x = 1))
+    add_reference_info(data.frame(ref = "a"), rbind(tbl, tbl))
+  })
+})
+
+test_that("add_reference_info() keeps rows and can be repeated", {
+  data <- tibble::tibble(ref = c("b", "a", "b", "c"), value = 1:4)
+  tbl <- tibble::tibble(ref = c("a", "b"), organism = c("one", "two"))
+
+  expect_snapshot(result <- add_reference_info(data, tbl))
+  expect_equal(result[c("ref", "value")], data)
+  expect_equal(result$organism, c("two", "one", "two", NA))
+
+  tbl$organism[2] <- "corrected"
+  again <- suppressWarnings(add_reference_info(result, tbl))
+  expect_named(again, names(result))
+  expect_equal(again$organism, c("corrected", "one", "corrected", NA))
+})

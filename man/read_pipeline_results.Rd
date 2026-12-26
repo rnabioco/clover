@@ -6,7 +6,8 @@
 \usage{
 read_pipeline_results(
   config_path,
-  types = c("charging", "bcerror", "odds_ratios")
+  types = c("charging", "bcerror", "odds_ratios"),
+  reference_table = NULL
 )
 }
 \arguments{
@@ -14,10 +15,17 @@ read_pipeline_results(
 
 \item{types}{Character vector of result types to load. Valid values:
 \code{"charging"}, \code{"bcerror"}, \code{"odds_ratios"}.}
+
+\item{reference_table}{What each entry in the alignment reference is: a
+table from \code{\link[=create_reference_table]{create_reference_table()}} or \code{\link[=read_reference_table]{read_reference_table()}}, or a
+path to a saved one. If \code{NULL}, clover works out what it can from the
+names and the config's FASTA. \code{organism} is then always \code{NA}.}
 }
 \value{
 A named list of tibbles, one per requested type. Each tibble
-includes a \code{sample_id} column identifying the source sample.
+includes a \code{sample_id} column identifying the source sample, and the
+columns \code{name}, \code{organism}, \code{genome}, \code{amino_acid}, \code{anticodon} and
+\code{reference} from the reference table (see \code{\link[=add_reference_info]{add_reference_info()}}).
 }
 \description{
 Convenience function that reads a pipeline config, discovers output files,
