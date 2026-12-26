@@ -162,3 +162,16 @@ test_that("bundled E. coli Thr-CGU-1-2 is labeled to the 3' end", {
     c("14", "20a", "21", "76")
   )
 })
+
+test_that("bundled human coordinates label the D-arm, T-loop and CCA", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  expect_length(unique(coords$trna_id), 431)
+
+  ala <- coords[coords$trna_id == "nuc-tRNA-Ala-AGC-1-1", ]
+  expect_equal(ala$pos, seq_len(75))
+  conserved <- ala[ala$sprinzl_label %in% c("14", "18", "19", "55", "56"), ]
+  expect_equal(conserved$residue, c("A", "G", "G", "T", "C"))
+  expect_equal(utils::tail(ala$sprinzl_label, 4), c("73", "74", "75", "76"))
+})
