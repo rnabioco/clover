@@ -274,3 +274,26 @@ test_that("no bundled yeast or fly tRNA has a doubled CCA tail", {
     )
   }
 })
+
+test_that("nuclear and mitochondrial tRNAs never share a name", {
+  ids <- function(name) {
+    unique(
+      read_sprinzl_coords(
+        clover_example(paste0("sprinzl/", name, "_global_coords.tsv.gz"))
+      )$trna_id
+    )
+  }
+  mito <- ids("sacCer_mito")
+  expect_equal(grep("^mito-", mito, value = TRUE, invert = TRUE), character())
+
+  for (name in c("sacCer", "hg38", "dm6")) {
+    nuclear <- ids(name)
+    expect_equal(grep("mito", nuclear, value = TRUE), character(), info = name)
+    expect_equal(intersect(nuclear, mito), character(), info = name)
+    expect_equal(
+      intersect(shorten_trna_names(nuclear), shorten_trna_names(mito)),
+      character(),
+      info = name
+    )
+  }
+})

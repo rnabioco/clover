@@ -241,3 +241,18 @@ test_that("map_identity_to_trna errors for missing tRNA", {
     error = TRUE
   )
 })
+
+test_that("find_sprinzl_id keeps nuclear and mitochondrial tRNAs apart", {
+  nuclear <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_global_coords.tsv.gz")
+  )["trna_id"]
+  mito <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_mito_global_coords.tsv.gz")
+  )["trna_id"]
+  both <- rbind(mito, nuclear)
+
+  expect_equal(find_sprinzl_id("tRNA-Phe-GAA", both), "tRNA-Phe-GAA-1-1")
+  expect_equal(find_sprinzl_id("mito-tRNA-Phe-GAA", both), "mito-tRNA-Phe-GAA")
+  expect_null(find_sprinzl_id("tRNA-Phe-GAA", mito))
+  expect_null(find_sprinzl_id("mito-tRNA-Phe-GAA", nuclear))
+})
