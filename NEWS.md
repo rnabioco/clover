@@ -1,5 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
+* `plot_chord_or()` and `plot_chord_ror()` draw each chord in the color of its own pair, and color U in the nucleotide ring, when you supply `sprinzl_coords`. In clover 0.2.0 and earlier, pairs without a Sprinzl label (such as those with the charging position 999) were dropped but their colors were not, so later chords could take another pair's color and show "co-occurring" as "exclusive" or "gained" as "lost". Remake any chord diagram whose nucleotide ring has blank U positions (#62).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).

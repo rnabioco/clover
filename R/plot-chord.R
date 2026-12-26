@@ -214,8 +214,10 @@ render_chord <- function(
 ) {
   # Map to Sprinzl labels if coords provided
   if (!is.null(sprinzl_coords)) {
+    # Carry each color with its pair, because mapping drops unlabeled pairs
+    chord_df$color <- chord_colors
     chord_df <- map_to_sprinzl(chord_df, sprinzl_coords)
-    chord_colors <- chord_colors[seq_len(nrow(chord_df))]
+    chord_colors <- chord_df$color
   }
 
   # Set up sectors and grid colors
@@ -344,8 +346,9 @@ setup_chord_sectors <- function(chord_df, sprinzl_coords = NULL) {
       dplyr::select("sprinzl_label", "residue") |>
       dplyr::distinct(.data$sprinzl_label, .keep_all = TRUE)
 
+    # The coordinate tables spell uridine as T; the palette and legend use U
     residues <- stats::setNames(
-      residue_map$residue,
+      chartr("T", "U", residue_map$residue),
       residue_map$sprinzl_label
     )
 
