@@ -2,6 +2,8 @@
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
 
+* `create_clover_from_tables()` makes a clover object from your own tables: one of read counts and one of samples. You can use it for tRNA data generated without the aa-tRNA-seq pipeline, including data with no charging measurements (charging is the fraction of a tRNA that carries an amino acid). Tables of charging, base-calling error and odds ratios are optional (#75).
+
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.

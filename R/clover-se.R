@@ -20,6 +20,9 @@
 #'   - **metadata**: list with `$config`, `$charging`, `$bcerror`,
 #'     `$odds_ratios`, `$fasta` as available
 #'
+#' @seealso [create_clover_from_tables()] for data generated without the
+#'   pipeline.
+#'
 #' @export
 #'
 #' @examples
@@ -48,7 +51,11 @@ create_clover <- function(
   }
 
   if (length(assay_list) == 0) {
-    cli_abort("No assay data could be loaded. Check that charging data exists.")
+    cli_abort(c(
+      "No assay data could be loaded. Check that charging data exists.",
+      "i" = "If you have read counts but no charging data, use
+             {.fn create_clover_from_tables}."
+    ))
   }
 
   # Build colData

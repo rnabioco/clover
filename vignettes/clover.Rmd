@@ -44,6 +44,10 @@ The simplest way to load results from the
 is with `create_clover()`, which reads a pipeline configuration file and
 assembles a `SummarizedExperiment`.
 
+If your data come from another method or lab, use
+`create_clover_from_tables()` instead. Its help page lists the columns to
+supply.
+
 ```{r}
 #| label: create-se
 config_path <- clover_example("ecoli/config.yaml")
