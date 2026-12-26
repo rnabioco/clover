@@ -25,7 +25,6 @@ Imports:
     dplyr,
     forcats,
     ggplot2,
-    methods,
     purrr,
     readr,
     rlang,
