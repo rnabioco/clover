@@ -79,7 +79,7 @@ fasta_path <- clover_example("ecoli/trna_only.fa.gz")
 mods <- modomics_mods(fasta_path, "Escherichia coli")
 #> Processing 182 MODOMICS sequences.
 #> Matching MODOMICS sequences to reference FASTA.
-#> Found 701 modification annotations.
+#> Found 717 modification annotations.
 
 mods_glu <- mods |>
   filter(ref == "host-tRNA-Glu-TTC-1-1")
