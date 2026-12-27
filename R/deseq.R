@@ -52,6 +52,11 @@ abundance_count_matrix <- function(charging_data, min_count = 10) {
 #' suitable for a DESeq2 interaction design that tests for differences in
 #' charging ratios between conditions.
 #'
+#' With DESeq2's default scaling, that design reports how each tRNA's charging
+#' changed compared with the other tRNAs. A change that all tRNAs share is
+#' scaled away. Use [test_charging_diffs()] to test charging changes that
+#' include it.
+#'
 #' @param charging_data A tibble of combined charging data with columns
 #'   `ref`, `counts_charged`, `counts_uncharged`, and `sample_id`
 #'   (as returned by [read_charging_multi()]).
@@ -184,8 +189,10 @@ build_coldata <- function(count_matrix, sample_info = NULL) {
 #' @param count_matrix An integer count matrix (from [abundance_count_matrix()]
 #'   or [charging_count_matrix()]).
 #' @param coldata A data frame of sample metadata (from [build_coldata()]).
-#' @param design A formula specifying the design (e.g., `~ condition` or
-#'   `~ condition + charge_status + condition:charge_status`).
+#' @param design A formula specifying the design (e.g., `~ condition`). To test
+#'   charging, use [test_charging_diffs()]: with DESeq2's default scaling, the
+#'   design `~ condition + charge_status + condition:charge_status` misses a
+#'   change in charging that all tRNAs share.
 #' @param ... Additional arguments passed to [DESeq2::DESeq()].
 #'
 #' @return A `DESeqDataSet` object.
