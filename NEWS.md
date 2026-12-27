@@ -31,6 +31,7 @@
 
 * `test_charging_diffs()` tests whether charging changed between two conditions, for each tRNA and across all tRNAs together. It reports a change that every tRNA shares, which the DESeq2 charging design scales away, and also how much each tRNA changed beyond the typical tRNA. Samples are treated as pairs only when `pair_col` names a column that pairs them. The reference must list each tRNA once. It needs the limma package (#73).
 * `identity_elements()` corrects several bacterial (E. coli) tRNA identity elements: tRNA-Asn now carries its G34 anticodon determinant and G73 discriminator; the tRNA-Gly acceptor-stem C2-G71 pair orientation is fixed and the G3-C70 pair added; the non-determinant position-73 entries for tRNA-Glu and tRNA-Thr are removed (both are stated exceptions where N73 is not an identity element); and the unsupported A73-tRNA-Met-against-IleRS and U73-tRNA-Thr-against-ValRS antideterminants are removed (#35).
+* `tidy_deseq_results()` gains a `name` argument for extracting a single model coefficient, which is the only way to reach an interaction term. A design such as `~ genotype + charge_status + genotype:charge_status` carries differential charging in its interaction coefficient, and no `contrast` specification refers to it. Exactly one of `contrast` or `name` must be supplied.
 
 # clover 0.1.0
 
