@@ -1,5 +1,23 @@
 # clover 0.2.0.9000 (development version)
 
+* The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.
+
+* `plot_tRNA_structure()` and the functions that use it now show the whole amino acid label. The top of its box was cut off in every drawing.
+
+* `build_or_network()` and `plot_arc_diagram()` are deprecated and will be removed in a future release. Use `plot_chord_or()` or `plot_chord_ror()` instead.
+
+* `calc_fold_change()`, `cohens_d()`, `propagate_error_diff()` and `propagate_error_ratio()` are deprecated and will be removed in a future release. No other clover function uses them.
+
+* `compute_ror()` is deprecated and will be removed in a future release. Use `compute_ror_isodecoder()` instead, which keeps tRNAs apart rather than averaging a position pair across them.
+
+* `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
+
+* `prep_mod_heatmap()` and `order_sprinzl_positions()` now put positions in the order they occur from 5' to 3'. Heatmaps of tRNAs with different lengths could show insertions such as `20a` after `22`, and both functions scrambled the variable arm (`e` positions). Heatmap columns and chord diagram sectors move for *E. coli*, T4 and T5; values do not change (#40).
+
+* `read_counts()` and `read_mod_annotations()` are deprecated and will be removed in a future release. Use `read_charging()` for per-tRNA counts, `modomics_mods()` for known modifications, or `readr::read_tsv()` for your own tables.
+
+* `trna_regions()` is deprecated and will be removed in a future release. Use the `region` column of `read_sprinzl_coords()` instead.
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).
@@ -7,7 +25,6 @@
 * Two new articles, "What clover is for" and "Design principles for clover", describe who clover is for, what it does today, its goals, and the principles that guide changes to it.
 
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
-* `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
 
 * The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a 4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8 of 87 *E. coli* tRNAs and 1 of 8 T4 tRNAs), as GtRNAdb does. The fix is in `assign_sprinzl()` in `data-raw/sprinzl.R`. The bundled T5 and yeast tables, and tRNAs with a variable arm, are not yet regenerated (#43).
 
@@ -61,7 +78,7 @@
 
 * `prep_mod_heatmap()` prepares bcerror delta data for `plot_mod_heatmap()` by joining Sprinzl coordinates, annotating known modifications, and shortening tRNA labels.
 
-* `identity_elements()` and `tertiary_contacts()` documentation now notes that selenocysteine tRNA (SeC) is not currently supported because no SeC determinants or antideterminants are bundled (#30).
+* `identity_elements()` and `tertiary_contacts()` documentation now notes that selenocysteine tRNA (SeC) is not currently supported because no SeC determinants, antideterminants, or Sprinzl coordinates are bundled (#30).
 
 * `identity_elements()` returns experimentally validated tRNA aminoacylation identity elements (determinants and antideterminants) for a given organism, based on Giege & Eriani (2023). Use `identity_organisms()` to list supported organisms.
 
@@ -75,7 +92,7 @@
 
 * `tertiary_contacts()` returns the canonical tRNA cloverleaf tertiary contacts (four base triples and five tertiary base pairs) for a given organism, using Sprinzl numbering and matching the schema of `identity_elements()` for downstream comparison against in-vitro transcripts.
 
-* `filter_linkages()` filters odds ratio data by adjusted p-value, observation count, and log odds ratio magnitude, returning a tibble ready for the `linkages` parameter of `plot_tRNA_structure()`.
+* `filter_linkages()` filters odds ratio data by p-value, observation count, and log odds ratio magnitude, returning a tibble ready for the `linkages` parameter of `plot_tRNA_structure()`.
 
 * `plot_tRNA_structure()` now accepts odds ratio tibbles directly as `linkages` input: if a `log_odds_ratio` column is present and `value` is not, it is automatically used as the arc value.
 
@@ -145,4 +162,4 @@
 
 * `tabulate_deseq()` creates a formatted gt table of the top significant tRNAs from `tidy_deseq_results()` output, sorted by p-value. The table now includes zebra striping, search, column sorting, and pagination.
 
-* Initial release.
+* Initial CRAN submission.

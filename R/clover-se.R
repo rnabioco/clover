@@ -158,7 +158,7 @@ read_fasta <- function(fa) {
 #' read_mod_annotations(path)
 read_mod_annotations <- function(mods) {
   lifecycle::deprecate_warn(
-    "0.2.0",
+    "0.3.0",
     "read_mod_annotations()",
     "modomics_mods()"
   )

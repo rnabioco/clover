@@ -86,5 +86,4 @@ importFrom(rlang,
   .data,
   check_installed
 )
-importFrom(yaml,read_yaml)
 useDynLib(clover, .registration = TRUE)

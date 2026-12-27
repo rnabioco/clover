@@ -18,7 +18,7 @@
 #' @examples
 #' read_counts(clover_example("ecoli/counts.tsv"))
 read_counts <- function(path) {
-  lifecycle::deprecate_warn("0.2.0", "read_counts()", "readr::read_tsv()")
+  lifecycle::deprecate_warn("0.3.0", "read_counts()", "readr::read_tsv()")
   readr::read_tsv(path, show_col_types = FALSE)
 }
 

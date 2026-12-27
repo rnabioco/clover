@@ -110,7 +110,7 @@ order_sprinzl_positions <- function(labels) {
 #' trna_regions()
 trna_regions <- function() {
   lifecycle::deprecate_warn(
-    "0.2.0",
+    "0.3.0",
     "trna_regions()",
     details = "Use the `region` column of `read_sprinzl_coords()` instead."
   )

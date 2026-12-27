@@ -1474,6 +1474,15 @@ add_end_labels <- function(svg_doc, nucs, metadata) {
     "stroke-width" = "0.8"
   )
 
+  # The label sits above the bundled drawing, so make room for it
+  box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), "\\s+")[[1]])
+  top <- label_y - rect_h / 2 - 1
+  if (length(box) == 4 && top < box[2]) {
+    box[4] <- box[4] + box[2] - top
+    box[2] <- top
+    xml2::xml_set_attr(root, "viewBox", paste(box, collapse = " "))
+  }
+
   # Amino acid text label
   xml2::xml_add_child(
     label_group,

@@ -69,6 +69,25 @@ Output is written to `inst/extdata/structures/{organism}/`.
 - `generate_svgs.py` -- Main pipeline script (alignment, R2R, orchestration)
 - `parse_r2r_svg.py` -- SVG parsing and metadata extraction
 
+## The 3' CCA
+
+Eukaryotic tRNA genes don't encode the 3' CCA, so the script adds it to every
+human and yeast sequence, even one that already ends in CCA. Human tRNA-Ala-AGC,
+for example, ends in CCA before the tail is added: those are its bases 71-73.
+`ENCODED_CCA` lists the exception, human tRNA-Lys-CTT-11-1, whose gene includes
+the tail. The *Escherichia coli*, T4 and suppressor sequences get a CCA only if
+they don't end in one.
+
+## Versions
+
+The human and yeast drawings were last rebuilt on 2026-12-26 with R2R 1.0.6,
+Infernal 1.1.5 and `TRNAinf-euk.cm` (MD5 `ee105c2439c47be0d065717316ad4038`).
+
+| FASTA file | MD5 |
+|---|---|
+| `hg38-mature-tRNAs.fa` | `8a9921d85df7afb714418ac9ad1c2bd1` |
+| `sacCer3-mature-tRNAs.fa` | `9b24661dde781e815dd436f1acfb2947` |
+
 ## Output format
 
 For each tRNA isotype-anticodon pair, two files are generated:
