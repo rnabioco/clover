@@ -52,6 +52,11 @@ abundance_count_matrix <- function(charging_data, min_count = 10) {
 #' suitable for a DESeq2 interaction design that tests for differences in
 #' charging ratios between conditions.
 #'
+#' With DESeq2's default scaling, that design reports how each tRNA's charging
+#' changed compared with the other tRNAs. A change that all tRNAs share is
+#' scaled away. Use [test_charging_diffs()] to test charging changes that
+#' include it.
+#'
 #' @param charging_data A tibble of combined charging data with columns
 #'   `ref`, `counts_charged`, `counts_uncharged`, and `sample_id`
 #'   (as returned by [read_charging_multi()]).
@@ -110,7 +115,9 @@ charging_count_matrix <- function(charging_data, min_count = 10) {
 #'   [charging_count_matrix()].
 #' @param sample_info An optional data frame with a `sample_id` column and
 #'   additional experimental factor columns (e.g., `condition`, `replicate`).
-#'   If `NULL`, a minimal data frame is created from column names.
+#'   If `NULL`, a minimal data frame is created from column names. Every
+#'   sample in `count_matrix` must have a row, or the function stops with an
+#'   error. Rows can be in any order, and rows for other samples are ignored.
 #'
 #' @return A data frame with row names matching `colnames(count_matrix)`.
 #'
@@ -151,6 +158,16 @@ build_coldata <- function(count_matrix, sample_info = NULL) {
   # Merge user-supplied sample info
   if (!is.null(sample_info)) {
     sample_info <- as.data.frame(sample_info)
+
+    # merge() moves unmatched samples to the end, which would misalign rows
+    missing_ids <- setdiff(coldata$sample_id, sample_info[["sample_id"]])
+    if (length(missing_ids) > 0) {
+      cli_abort(c(
+        "{.arg sample_info} must have a row for every sample in the counts.",
+        "x" = "Missing from the {.field sample_id} column: {.val {missing_ids}}."
+      ))
+    }
+
     coldata <- merge(
       coldata,
       sample_info,
@@ -172,8 +189,10 @@ build_coldata <- function(count_matrix, sample_info = NULL) {
 #' @param count_matrix An integer count matrix (from [abundance_count_matrix()]
 #'   or [charging_count_matrix()]).
 #' @param coldata A data frame of sample metadata (from [build_coldata()]).
-#' @param design A formula specifying the design (e.g., `~ condition` or
-#'   `~ condition + charge_status + condition:charge_status`).
+#' @param design A formula specifying the design (e.g., `~ condition`). To test
+#'   charging, use [test_charging_diffs()]: with DESeq2's default scaling, the
+#'   design `~ condition + charge_status + condition:charge_status` misses a
+#'   change in charging that all tRNAs share.
 #' @param ... Additional arguments passed to [DESeq2::DESeq()].
 #'
 #' @return A `DESeqDataSet` object.
@@ -207,15 +226,27 @@ run_deseq <- function(count_matrix, coldata, design, ...) {
 #' Extract results from a DESeq2 analysis and return a tidy tibble with
 #' tRNA identifiers and significance flags.
 #'
+#' Give either `contrast` or `name`, not both. A contrast compares two levels
+#' of one factor. A name addresses a single model coefficient, which is the
+#' only way to reach an interaction term: in a design such as
+#' `~ genotype + charge_status + genotype:charge_status`, the interaction
+#' coefficient is what carries differential charging, and no `contrast`
+#' specification refers to it. Use [DESeq2::resultsNames()] to list the
+#' available coefficients.
+#'
 #' @param dds A `DESeqDataSet` object (from [run_deseq()]).
 #' @param contrast A contrast specification: either a character vector of
 #'   length 3 (e.g., `c("condition", "mutant", "wildtype")`) or a list
 #'   for coefficient-based contrasts.
+#' @param name Name of a single model coefficient to extract, as returned by
+#'   [DESeq2::resultsNames()]. Use this for interaction terms.
 #' @param padj_cutoff Adjusted p-value threshold for significance.
 #'   Default `0.05`.
 #'
 #' @return A tibble with columns: `ref`, `log2FoldChange`, `lfcSE`,
 #'   `pvalue`, `padj`, and `significant` (logical).
+#'
+#' @seealso [run_deseq()], [charging_count_matrix()]
 #'
 #' @export
 #'
@@ -229,11 +260,38 @@ run_deseq <- function(count_matrix, coldata, design, ...) {
 #' )
 #' dds <- run_deseq(counts, coldata, design = ~condition)
 #' tidy_deseq_results(dds, contrast = c("condition", "inf", "ctl"))
+#'
+#' # An interaction coefficient, by name
+#' DESeq2::resultsNames(dds)
+#' tidy_deseq_results(dds, name = "condition_inf_vs_ctl")
 #' }
-tidy_deseq_results <- function(dds, contrast, padj_cutoff = 0.05) {
+tidy_deseq_results <- function(
+  dds,
+  contrast = NULL,
+  name = NULL,
+  padj_cutoff = 0.05
+) {
   rlang::check_installed("DESeq2", reason = "to extract results.")
 
-  res <- DESeq2::results(dds, contrast = contrast)
+  if (is.null(contrast) == is.null(name)) {
+    cli_abort(
+      "Supply exactly one of {.arg contrast} or {.arg name}."
+    )
+  }
+
+  if (!is.null(name)) {
+    available <- DESeq2::resultsNames(dds)
+    if (!name %in% available) {
+      cli_abort(c(
+        "{.val {name}} is not a coefficient of this model.",
+        i = "Available: {.val {available}}."
+      ))
+    }
+    res <- DESeq2::results(dds, name = name)
+  } else {
+    res <- DESeq2::results(dds, contrast = contrast)
+  }
+
   res_df <- as.data.frame(res)
 
   tibble::tibble(

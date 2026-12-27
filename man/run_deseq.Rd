@@ -12,8 +12,10 @@ or \code{\link[=charging_count_matrix]{charging_count_matrix()}}).}
 
 \item{coldata}{A data frame of sample metadata (from \code{\link[=build_coldata]{build_coldata()}}).}
 
-\item{design}{A formula specifying the design (e.g., \code{~ condition} or
-\code{~ condition + charge_status + condition:charge_status}).}
+\item{design}{A formula specifying the design (e.g., \code{~ condition}). To test
+charging, use \code{\link[=test_charging_diffs]{test_charging_diffs()}}: with DESeq2's default scaling, the
+design \code{~ condition + charge_status + condition:charge_status} misses a
+change in charging that all tRNAs share.}
 
 \item{...}{Additional arguments passed to \code{\link[DESeq2:DESeq]{DESeq2::DESeq()}}.}
 }

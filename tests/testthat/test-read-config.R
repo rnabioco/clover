@@ -187,3 +187,66 @@ test_that("read_pipeline_results returns NULL for missing types", {
   expect_type(results, "list")
   expect_null(results$charging)
 })
+
+local_ecoli_copy <- function(remove, env = parent.frame()) {
+  tmp <- withr::local_tempdir(.local_envir = env)
+  file.copy(clover_example("ecoli"), tmp, recursive = TRUE)
+  tables <- file.path(tmp, "ecoli", "summary", "tables")
+  file.remove(file.path(tables, dirname(remove), basename(remove)))
+  file.path(tmp, "ecoli", "config.yaml")
+}
+
+hide_tmp <- function(x) {
+  gsub("'[^']*/summary/tables/", "'<output_dir>/summary/tables/", x)
+}
+
+test_that("read_pipeline_results names each missing file and its sample", {
+  config_path <- local_ecoli_copy(c(
+    "wt-15-ctl-01/wt-15-ctl-01.charging.cpm.tsv.gz",
+    "wt-15-inf-02/wt-15-inf-02.charging.cpm.tsv.gz",
+    "wt-15-inf-02/wt-15-inf-02.bcerror.tsv.gz"
+  ))
+
+  expect_snapshot(
+    results <- read_pipeline_results(config_path),
+    transform = hide_tmp
+  )
+
+  full <- read_pipeline_results(clover_example("ecoli/config.yaml"))
+  gone <- list(
+    charging = c("wt-15-ctl-01", "wt-15-inf-02"),
+    bcerror = "wt-15-inf-02",
+    odds_ratios = character()
+  )
+  for (type in names(gone)) {
+    expected <- full[[type]][!full[[type]]$sample_id %in% gone[[type]], ]
+    expect_equal(results[[type]], expected, ignore_attr = TRUE)
+  }
+})
+
+test_that("read_pipeline_results is quiet when every file is present", {
+  expect_no_warning(read_pipeline_results(clover_example("ecoli/config.yaml")))
+})
+
+test_that("read_pipeline_results is quiet when no sample has a result type", {
+  samples <- read_pipeline_config(clover_example("ecoli/config.yaml"))$samples
+  ids <- samples$sample_id
+  config_path <- local_ecoli_copy(
+    file.path(ids, paste0(ids, ".odds_ratios_filtered.tsv.gz"))
+  )
+
+  expect_no_warning(results <- read_pipeline_results(config_path))
+  expect_null(results$odds_ratios)
+  expect_setequal(results$charging$sample_id, ids)
+})
+
+test_that("read_pipeline_results prints braces in a missing path literally", {
+  files <- tibble::tibble(
+    sample_id = c("s{1}", "s2"),
+    type = "charging",
+    path = c("/out/{run}/s1.tsv.gz", "/out/{run}/s2.tsv.gz"),
+    exists = c(FALSE, TRUE)
+  )
+
+  expect_snapshot(warn_missing_files(files, call = NULL))
+})

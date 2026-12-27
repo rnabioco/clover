@@ -393,6 +393,51 @@ test_that("modomics_mods annotates non-canonical SeC tRNA (#30)", {
   expect_equal(sort(mods$pos), c(10L, 20L, 38L, 72L, 73L))
 })
 
+test_that("fetch_modomics_modifications stores Gm under an ASCII # (#60)", {
+  skip_if_not_installed("jsonlite")
+
+  local_mocked_bindings(
+    load_or_fetch = function(...) {
+      paste0(
+        '{"1": {"new_abbrev": "\uff03", "short_name": "Gm", ',
+        '"name": "2\'-O-methylguanosine", "reference_moiety": ["G"]}}'
+      )
+    }
+  )
+
+  mod_dict <- fetch_modomics_modifications()
+
+  expect_equal(unname(mod_dict$new_abbrev), "#")
+  expect_equal(
+    unname(extract_mod_positions("AU#C", mod_dict)$mod1),
+    "Gm"
+  )
+  expect_equal(strip_modifications("AU#C", mod_dict), "AUGC")
+})
+
+test_that("bundled dictionary covers every symbol in bundled sequences (#60)", {
+  mod_dict <- load_cached_modifications()
+  seqs <- purrr::map(modomics_organisms(), \(x) load_cached_sequences(x)$seq)
+  symbols <- unique(unlist(strsplit(unlist(seqs), "")))
+
+  expect_equal(
+    setdiff(symbols, c("A", "U", "G", "C", mod_dict$new_abbrev)),
+    character()
+  )
+})
+
+test_that("modomics_mods returns Gm18 for 14 E. coli tRNAs (#60)", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  mods <- suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  gm <- dplyr::distinct(mods[mods$mod1 == "Gm", ])
+
+  expect_equal(nrow(gm), 14)
+  expect_equal(gm$pos[gm$ref == "host-tRNA-Gln-CTG-1-1"], 17L)
+  expect_equal(gm$pos[gm$ref == "host-tRNA-Leu-CAA-1-1"], 18L)
+})
+
 test_that("modomics_mods falls back for unsupported organism", {
   skip_if_not_installed("pwalign")
 
