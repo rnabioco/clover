@@ -142,10 +142,15 @@ read_pipeline_results <- function(
 # Internal helpers -----------------------------------------------------------
 
 # Read the results, and return them with the reference table added to them
-load_pipeline_results <- function(config, types, reference_table = NULL) {
+load_pipeline_results <- function(
+  config,
+  types,
+  reference_table = NULL,
+  call = rlang::caller_env()
+) {
   files <- list_pipeline_files(config, types = types)
   files$exists <- file.exists(files$path)
-  warn_missing_files(files)
+  warn_missing_files(files, call = call)
 
   reader_map <- list(
     charging = read_charging,

@@ -519,8 +519,7 @@ mut_bed <- read_bedmethyl("mut_sample.bed.gz", min_cov = 10)
 bed_summary <- bind_rows(
   mutate(wt_bed, condition = "wt"),
   mutate(mut_bed, condition = "mut")
-) |>
-  mutate(pos = pos + 1)
+)
 
 # Compute delta using percent_mod (0-100 scale)
 bed_delta <- compute_bcerror_delta(
