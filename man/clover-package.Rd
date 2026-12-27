@@ -22,13 +22,14 @@ Useful links:
 
 Authors:
 \itemize{
+  \item Jay Hesselberth \email{jay.hesselberth@cuanschutz.edu} (\href{https://orcid.org/0000-0002-6299-179X}{ORCID})
   \item Jill Bilodeaux \email{jill.bilodeuax@cuanschutz.edu} (\href{https://orcid.org/0000-0002-1326-7092}{ORCID})
   \item Laura White \email{laura.k.white@cuanschutz.edu} (\href{https://orcid.org/0000-0003-2909-6627}{ORCID})
 }
 
 Other contributors:
 \itemize{
-  \item RNA Bioscience Initiative (\href{https://ror.org/03wmf1y16}{ROR}) [funder, copyright holder]
+  \item RNA Bioscience Initiative (ROR: 03wmf1y16, \verb{https://ror.org/03wmf1y16}) [funder, copyright holder]
 }
 
 }

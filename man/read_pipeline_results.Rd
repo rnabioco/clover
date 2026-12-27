@@ -24,6 +24,12 @@ Convenience function that reads a pipeline config, discovers output files,
 and loads data for the requested result types. Each result type is returned
 as a combined tibble with a \code{sample_id} column.
 }
+\details{
+If some samples have a file for a result type and others don't, the
+function warns, names each missing file and its sample, and returns that
+result type for the remaining samples. If no sample has a file for a result
+type, that element of the list is \code{NULL}.
+}
 \examples{
 results <- read_pipeline_results(clover_example("ecoli/config.yaml"))
 results$charging
