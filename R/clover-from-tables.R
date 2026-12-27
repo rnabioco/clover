@@ -20,6 +20,10 @@
 #' Count positions from 1 at the first base of the tRNA, leaving out adapters.
 #' [filter_linkages()] also needs a `p_adjusted` column in `odds_ratios`.
 #'
+#' @section If each sample has its own column:
+#' Many count tables have one row per tRNA and one column per sample. Reshape
+#' such a table with [tidyr::pivot_longer()] first, as in the second example.
+#'
 #' @section Checks:
 #' The function stops and names the problem if a column is missing, if
 #' `counts` and `sample_info` have different samples, if a tRNA has two counts
@@ -67,6 +71,24 @@
 #' se <- create_clover_from_tables(counts, sample_info = samples)
 #' SummarizedExperiment::assay(se, "counts")
 #' SummarizedExperiment::colData(se)
+#'
+#' # A table with one column per sample
+#' wide <- data.frame(
+#'   tRNA = c("tRNA-Ala-GGC-1-1", "tRNA-Glu-TTC-1-1"),
+#'   "ctl-1" = c(120, 300),
+#'   "ctl-2" = c(135, 280),
+#'   "inf-1" = c(60, 310),
+#'   "inf-2" = c(72, 295),
+#'   check.names = FALSE
+#' )
+#' counts <- wide |>
+#'   dplyr::rename(ref = tRNA) |>
+#'   tidyr::pivot_longer(
+#'     cols = dplyr::all_of(samples$sample_id),
+#'     names_to = "sample_id",
+#'     values_to = "count"
+#'   )
+#' create_clover_from_tables(counts, sample_info = samples)
 create_clover_from_tables <- function(
   counts,
   sample_info,
@@ -143,7 +165,12 @@ check_table <- function(data, columns, arg, call = rlang::caller_env()) {
     cli_abort(
       c(
         "{.arg {arg}} is missing {cli::qty(missing)}column{?s} {.field {missing}}.",
-        "i" = "It has {.field {names(data)}}."
+        "i" = "It has {.field {names(data)}}.",
+        "i" = if (all(c("sample_id", "count") %in% missing)) {
+          "If each sample has its own column, reshape the table with
+           {.fn tidyr::pivot_longer}. {.code ?create_clover_from_tables} has an
+           example."
+        }
       ),
       call = call
     )

@@ -130,6 +130,18 @@ test_that("missing columns are named", {
   })
 })
 
+test_that("a table with one column per sample gets advice on reshaping", {
+  wide <- tidyr::pivot_wider(
+    small_counts(),
+    names_from = "sample_id",
+    values_from = "count"
+  )
+  expect_snapshot(
+    create_clover_from_tables(wide, small_samples()),
+    error = TRUE
+  )
+})
+
 test_that("samples that do not match are named", {
   counts <- small_counts()
   samples <- small_samples()

@@ -60,6 +60,12 @@ Count positions from 1 at the first base of the tRNA, leaving out adapters.
 \code{\link[=filter_linkages]{filter_linkages()}} also needs a \code{p_adjusted} column in \code{odds_ratios}.
 }
 
+\section{If each sample has its own column}{
+
+Many count tables have one row per tRNA and one column per sample. Reshape
+such a table with \code{\link[tidyr:pivot_longer]{tidyr::pivot_longer()}} first, as in the second example.
+}
+
 \section{Checks}{
 
 The function stops and names the problem if a column is missing, if
@@ -88,6 +94,24 @@ samples <- data.frame(
 se <- create_clover_from_tables(counts, sample_info = samples)
 SummarizedExperiment::assay(se, "counts")
 SummarizedExperiment::colData(se)
+
+# A table with one column per sample
+wide <- data.frame(
+  tRNA = c("tRNA-Ala-GGC-1-1", "tRNA-Glu-TTC-1-1"),
+  "ctl-1" = c(120, 300),
+  "ctl-2" = c(135, 280),
+  "inf-1" = c(60, 310),
+  "inf-2" = c(72, 295),
+  check.names = FALSE
+)
+counts <- wide |>
+  dplyr::rename(ref = tRNA) |>
+  tidyr::pivot_longer(
+    cols = dplyr::all_of(samples$sample_id),
+    names_to = "sample_id",
+    values_to = "count"
+  )
+create_clover_from_tables(counts, sample_info = samples)
 }
 \seealso{
 \code{\link[=create_clover]{create_clover()}} for output of the aa-tRNA-seq pipeline.

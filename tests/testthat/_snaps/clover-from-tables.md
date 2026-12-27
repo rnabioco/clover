@@ -44,6 +44,16 @@
       ! `odds_ratios` is missing columns pos1, pos2, odds_ratio, log_odds_ratio, p_value, and total_obs.
       i It has ref, sample_id, and count.
 
+# a table with one column per sample gets advice on reshaping
+
+    Code
+      create_clover_from_tables(wide, small_samples())
+    Condition
+      Error in `create_clover_from_tables()`:
+      ! `counts` is missing columns sample_id and count.
+      i It has ref, s1, and s2.
+      i If each sample has its own column, reshape the table with `tidyr::pivot_longer()`. `?create_clover_from_tables` has an example.
+
 # samples that do not match are named
 
     Code
