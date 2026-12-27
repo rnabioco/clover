@@ -126,6 +126,42 @@ test_that("compute_charging_diffs returns expected columns", {
   expect_s3_class(result$ref, "factor")
 })
 
+# Control is 66% and 74% charged (mean 70%), infected is 27% and 33% (mean 30%).
+# With two samples, the standard error is half the gap between them.
+charging_by_hand <- function() {
+  tibble::tibble(
+    sample_id = c("ctl-1", "ctl-2", "inf-1", "inf-2"),
+    condition = c("ctl", "ctl", "inf", "inf"),
+    ref = "tRNA-Ala-AGC-1",
+    counts_charged = c(66, 74, 27, 33),
+    counts_uncharged = c(34, 26, 73, 67)
+  )
+}
+
+test_that("compute_charging_diffs subtracts denominator from numerator", {
+  result <- compute_charging_diffs(
+    charging_by_hand(),
+    numerator = "inf",
+    denominator = "ctl"
+  )
+
+  expect_equal(result$ratio_numerator, 0.30)
+  expect_equal(result$ratio_denominator, 0.70)
+  expect_equal(result$diff, -0.40)
+})
+
+test_that("compute_charging_diffs returns standard errors", {
+  result <- compute_charging_diffs(
+    charging_by_hand(),
+    numerator = "inf",
+    denominator = "ctl"
+  )
+
+  expect_equal(result$se_numerator, 0.03)
+  expect_equal(result$se_denominator, 0.04)
+  expect_equal(result$se_diff, 0.05)
+})
+
 test_that("compute_charging_diffs n_top limits rows", {
   config_path <- clover_example("ecoli/config.yaml")
   config <- read_pipeline_config(config_path)
