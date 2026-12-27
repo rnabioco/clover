@@ -1,5 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
+* `modomics_mods()` and `fetch_modomics_mods()` now give one warning for the MODOMICS sequences that match no tRNA of the same amino acid in the FASTA, instead of one warning each. The warning says how many were left out and names up to 10. The bundled *E. coli* tRNAs gave 104 warnings (#82).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).
