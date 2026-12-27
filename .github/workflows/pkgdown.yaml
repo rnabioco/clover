@@ -26,7 +26,7 @@ jobs:
       contents: write
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -45,15 +45,16 @@ jobs:
 
       - name: Deploy to GitHub pages 🚀
         if: github.event_name != 'pull_request'
-        uses: JamesIves/github-pages-deploy-action@v4.5.0
+        uses: JamesIves/github-pages-deploy-action@v4
         with:
           clean: false
           branch: gh-pages
           folder: docs
 
       - name: Deploy PR preview to Netlify
-        if: github.event_name == 'pull_request'
-        uses: nwtgck/actions-netlify@v3
+        # Pull requests from forks get no secrets
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        uses: nwtgck/actions-netlify@v4.0
         with:
           publish-dir: docs
           production-deploy: false

@@ -27,7 +27,7 @@ error. Rows can be in any order, and rows for other samples are ignored.}
 to be retained in count matrices. Default \code{10}.}
 }
 \value{
-A \link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::SummarizedExperiment} with:
+A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} with:
 \itemize{
 \item \strong{assay "counts"}: abundance count matrix (charged + uncharged)
 \item \strong{colData}: sample metadata
@@ -37,7 +37,7 @@ A \link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::S
 }
 \description{
 Read a pipeline configuration file and load all result types into a
-\link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::SummarizedExperiment} object. The returned object
+\link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} object. The returned object
 contains count matrices as assays, tRNA metadata as rowData, and
 sample metadata as colData.
 }

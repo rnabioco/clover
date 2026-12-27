@@ -27,7 +27,7 @@ kept in the count matrix. Default \code{10}. A message names the tRNAs left
 out.}
 }
 \value{
-A \link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::SummarizedExperiment} with:
+A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} with:
 \itemize{
 \item \strong{assay "counts"}: count matrix, one row per tRNA and one column per
 sample

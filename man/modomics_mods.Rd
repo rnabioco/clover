@@ -8,7 +8,7 @@ modomics_mods(fasta, organism, min_identity = 0.7)
 }
 \arguments{
 \item{fasta}{Path to a FASTA file or a
-\link[Biostrings:XStringSet-class]{Biostrings::DNAStringSet} object containing reference tRNA
+\link[Biostrings:DNAStringSet]{Biostrings::DNAStringSet} object containing reference tRNA
 sequences.}
 
 \item{organism}{Character string specifying the organism name
