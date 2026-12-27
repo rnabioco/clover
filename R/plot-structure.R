@@ -62,7 +62,7 @@ structure_trnas <- function(organism) {
 #' @param modifications A tibble with columns `pos` (1-based
 #'   position in the tRNA sequence) and `mod1` (short modification
 #'   name, e.g., `"m1A"`). Output of [modomics_mods()] works
-#'   directly after filtering to the tRNA of interest.
+#'   directly. If it has a `ref` column with tRNA names, see "Gene copies".
 #' @param outlines A tibble with columns `pos` (1-based position)
 #'   and `group` (category name for palette lookup). Draws circle
 #'   outlines (stroke only, no fill) around each nucleotide.
@@ -93,6 +93,20 @@ structure_trnas <- function(organism) {
 #'   what was left out. Nothing is added when nothing was left out.
 #' @param source_note How much the line under the plot says about the data:
 #'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Gene copies:
+#' A drawing shows one gene copy, such as human tRNA-Ala-AGC-1-1, and another
+#' copy can have more or fewer bases. When `modifications` has a `ref` column,
+#' clover moves each modification of another copy to the base with the same
+#' Sprinzl position on the drawing, and says so in a message. It skips the
+#' modifications of other tRNAs, such as tRNA-Phe-GAA. It also leaves out, and
+#' names, a modification when:
+#'
+#' - clover has no Sprinzl positions for that gene copy.
+#' - the drawing has no base at that Sprinzl position, or a different base.
+#'
+#' Rows whose `ref` is `NA`, and names that don't look like tRNA-Ala-AGC, are
+#' drawn at `pos` as given.
 #'
 #' @section Data shown:
 #' A drawing that comes with clover. The marks on it are the tables you give:
@@ -171,6 +185,16 @@ plot_tRNA_structure <- function(
   svg_doc <- xml2::read_xml(svg_path)
   metadata <- jsonlite::fromJSON(json_path, simplifyVector = TRUE)
   nucs <- metadata$nucleotides
+
+  if (!is.null(modifications)) {
+    # A caller, such as plot_tRNA_diff(), reports what it left out itself
+    modifications <- set_left_out(modifications, NULL)
+  }
+  modifications <- place_mods_on_copy(modifications, nucs, trna, organism)
+  mods_left_out <- get_left_out(modifications)
+  if (NROW(modifications) == 0) {
+    modifications <- NULL
+  }
 
   # Make SVG responsive: add viewBox from width/height, then remove fixed dims
   root <- xml2::xml_root(svg_doc)
@@ -252,6 +276,7 @@ plot_tRNA_structure <- function(
     linkages = linkages,
     text_colors = text_colors
   )
+  left_out <- dplyr::bind_rows(mods_left_out, left_out)
   inform_left_out(left_out)
   left_out <- dplyr::bind_rows(reported, left_out)
   svg_doc <- add_structure_note(svg_doc, source, left_out, show_left_out)
@@ -560,6 +585,8 @@ map_mods_to_reference <- function(modifications, diff, query_id) {
     inform_left_out(left_out)
   }
   modifications$pos <- ref_pos
+  # `pos` now counts along the reference, so the query's name no longer applies
+  modifications$ref <- NULL
   set_left_out(modifications[!lost, ], left_out)
 }
 
@@ -772,6 +799,131 @@ add_diff_legend <- function(
   }
 
   svg_doc
+}
+
+# Sprinzl tables that hold the gene copies of each organism's drawings
+structure_coords_files <- c(
+  "Escherichia_coli" = "ecoliK12_global_coords.tsv.gz",
+  "Homo_sapiens" = "hg38_global_coords.tsv.gz",
+  "Saccharomyces_cerevisiae" = "sacCer_global_coords.tsv.gz",
+  "T4_phage" = "phageT4_global_coords.tsv.gz"
+)
+
+# A drawing is one gene copy. Move the modifications of other copies to the base
+# with the same Sprinzl label, and leave out those that can't be placed.
+place_mods_on_copy <- function(modifications, nucs, trna, organism) {
+  organism <- gsub(" ", "_", organism)
+  if (
+    NROW(modifications) == 0 ||
+      !"ref" %in% names(modifications) ||
+      !organism %in% names(structure_coords_files)
+  ) {
+    return(modifications)
+  }
+
+  # "host-tRNA-Ala-TGC-1-1" becomes "tRNA-Ala-UGC-1-1". Mitochondrial tRNAs,
+  # and phage tRNAs on a host drawing, keep their prefix.
+  keep <- if (organism == "T4_phage") "mito" else "mito|phage"
+  ref <- as.character(modifications$ref)
+  id <- anticodon_to_rna(sub(
+    paste0("^(?!(", keep, ")-).*?(?=tRNA-)"),
+    "",
+    ref,
+    perl = TRUE
+  ))
+  family <- sub("-[0-9]+(-[0-9]+)?$", "", id)
+  named <- grepl("tRNA-[A-Za-z0-9]+-[ACGUN]{3}$", family)
+
+  other <- named & family != anticodon_to_rna(trna)
+  if (any(other)) {
+    n_trnas <- dplyr::n_distinct(ref[other])
+    cli::cli_inform(c(
+      "i" = "Skipped {sum(other)} modification{?s} of {n_trnas} other
+        tRNA{?s}: the drawing is {.val {trna}}."
+    ))
+    modifications <- modifications[!other, ]
+    ref <- ref[!other]
+    id <- id[!other]
+    family <- family[!other]
+    named <- named[!other]
+  }
+
+  coords <- read_sprinzl_coords(
+    clover_example(file.path("sprinzl", structure_coords_files[[organism]]))
+  )
+  coords$trna_id <- anticodon_to_rna(coords$trna_id)
+  coords$base <- chartr("T", "U", toupper(coords$residue))
+  coords <- coords[order(coords$pos), ]
+  copies <- split(coords, coords$trna_id)
+  copies <- copies[
+    sub("-[0-9]+(-[0-9]+)?$", "", names(copies)) == anticodon_to_rna(trna)
+  ]
+  drawn_bases <- chartr("T", "U", toupper(nucs$base[order(nucs$pos)]))
+  same_bases <- vapply(
+    copies,
+    \(x) {
+      n <- min(nrow(x), length(drawn_bases))
+      identical(x$base[seq_len(n)], drawn_bases[seq_len(n)])
+    },
+    logical(1)
+  )
+  drawn <- if (any(same_bases)) copies[[which(same_bases)[1]]]
+
+  pos <- modifications$pos
+  why <- rep(NA_character_, length(pos))
+  for (i in which(named)) {
+    # A name with no copy number, or the copy that is drawn
+    if (id[i] == family[i] || isTRUE(same_bases[id[i]][[1]])) {
+      next
+    }
+    copy <- copies[[id[i]]]
+    if (is.null(copy) || is.null(drawn)) {
+      why[i] <- "Modification of a gene copy that clover has no positions for"
+      next
+    }
+    from <- match(pos[i], copy$pos)
+    to <- match_label(copy$sprinzl_label[from], copy, drawn)
+    if (is.na(to)) {
+      why[i] <- "Modification at a position that the drawn gene copy lacks"
+    } else if (drawn$base[to] != copy$base[from]) {
+      why[i] <- "Modification of a base that differs in the drawn gene copy"
+    } else {
+      pos[i] <- drawn$pos[to]
+    }
+  }
+
+  moved <- is.na(why) & !is.na(pos) & pos != modifications$pos
+  if (any(moved)) {
+    cli::cli_inform(c(
+      "i" = "Moved {sum(moved)} modification{?s} of {.val {unique(ref[moved])}}
+        to the same Sprinzl position{?s} of {.val {drawn$trna_id[1]}}, the gene
+        copy on the drawing."
+    ))
+  }
+
+  lost <- !is.na(why)
+  left_out <- new_left_out(
+    kind = rep("modification", sum(lost)),
+    trna = ref[lost],
+    item = paste(modifications$mod1, modifications$pos)[lost],
+    why = why[lost]
+  )
+  modifications$pos <- pos
+  set_left_out(modifications[!lost, ], left_out)
+}
+
+# Row of `drawn` with `label`, or NA when either copy has the label not at all
+# or more than once
+match_label <- function(label, copy, drawn) {
+  if (
+    is.na(label) ||
+      label == "" ||
+      sum(copy$sprinzl_label %in% label) != 1 ||
+      sum(drawn$sprinzl_label %in% label) != 1
+  ) {
+    return(NA_integer_)
+  }
+  match(label, drawn$sprinzl_label)
 }
 
 # Annotations at positions that the drawing doesn't have

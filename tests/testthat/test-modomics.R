@@ -214,6 +214,70 @@ test_that("match_modomics_to_refs rejects short local fragments", {
   expect_equal(nrow(result), 0)
 })
 
+# Human reference sequences, spelled out in the bundled Sprinzl tables
+human_trnas <- function(files, pattern) {
+  coords <- purrr::map(
+    files,
+    \(x) read_sprinzl_coords(clover_example(file.path("sprinzl", x)))
+  ) |>
+    dplyr::bind_rows() |>
+    dplyr::filter(grepl(pattern, .data$trna_id)) |>
+    dplyr::arrange(.data$trna_id, .data$pos)
+  seqs <- split(chartr("Uu", "Tt", coords$residue), coords$trna_id)
+  Biostrings::DNAStringSet(vapply(seqs, paste, "", collapse = ""))
+}
+
+test_that("mitochondrial modifications stay off nuclear tRNAs", {
+  skip_if_not_installed("pwalign")
+
+  pattern <- "tRNA-(Ala|Ile)-"
+  nuclear <- human_trnas("hg38_global_coords.tsv.gz", pattern)
+  both <- human_trnas(
+    c("hg38_global_coords.tsv.gz", "hg38_mito_global_coords.tsv.gz"),
+    pattern
+  )
+
+  expect_warning(
+    nuclear_mods <- suppressMessages(modomics_mods(nuclear, "Homo sapiens")),
+    "Left out 2 MODOMICS sequences with 12 modifications"
+  )
+  both_mods <- suppressMessages(modomics_mods(both, "Homo sapiens"))
+  is_mito <- startsWith(both_mods$ref, "mito-")
+
+  expect_setequal(
+    both_mods$ref[is_mito],
+    c("mito-tRNA-Ala-TGC", "mito-tRNA-Ile-GAT")
+  )
+  expect_equal(
+    dplyr::as_tibble(nuclear_mods),
+    dplyr::as_tibble(both_mods[!is_mito, ]),
+    ignore_attr = TRUE
+  )
+})
+
+test_that("one warning names every MODOMICS sequence left out", {
+  skip_if_not_installed("pwalign")
+
+  entry <- function(anticodon) {
+    list(
+      subtype = "Ala",
+      anticodon = anticodon,
+      mods = dplyr::tibble(pos = 4L, mod_full = "dihydrouridine", mod1 = "D"),
+      plain_seq = "GGGGGGGGGGGGGGGGGGGGAUAUAUAUAUAUAUAUAUAU"
+    )
+  }
+  ref_seq <- Biostrings::DNAStringSet("GGGGGGGGGGCCCCCCCCCC")
+  names(ref_seq) <- "tRNA-Ala-AGC-1"
+
+  expect_snapshot(
+    result <- match_modomics_to_refs(
+      list(entry("AGC"), entry("UGC")),
+      ref_seq,
+      min_identity = 0.7
+    )
+  )
+})
+
 test_that("match_modomics_to_refs reports duplicate entries once", {
   skip_if_not_installed("pwalign")
 
@@ -430,7 +494,9 @@ test_that("modomics_mods returns Gm18 for 14 E. coli tRNAs (#60)", {
   skip_if_not_installed("pwalign")
 
   fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
-  mods <- suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  mods <- suppressWarnings(
+    suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  )
   gm <- dplyr::distinct(mods[mods$mod1 == "Gm", ])
 
   expect_equal(nrow(gm), 14)
