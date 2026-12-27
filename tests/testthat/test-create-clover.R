@@ -80,6 +80,35 @@ test_that("create_clover with sample_info merges metadata", {
   expect_equal(sort(unique(cd$condition)), c("ctl", "inf"))
 })
 
+test_that("create_clover errors when sample_info is missing a sample", {
+  sample_info <- data.frame(
+    sample_id = c(
+      "wt-15-ctl-02",
+      "wt-15-ctl-03",
+      "wt-15-inf-01",
+      "wt-15-inf-02",
+      "wt-15-inf-03"
+    ),
+    condition = c("ctl", "ctl", "inf", "inf", "inf")
+  )
+
+  expect_snapshot(
+    create_clover(
+      clover_example("ecoli/config.yaml"),
+      types = "charging",
+      sample_info = sample_info
+    ),
+    error = TRUE
+  )
+})
+
+test_that("create_clover without charging data points to the table function", {
+  expect_snapshot(
+    create_clover(clover_example("ecoli/config.yaml"), types = "bcerror"),
+    error = TRUE
+  )
+})
+
 test_that("create_clover loads FASTA into metadata", {
   config_path <- clover_example("ecoli/config.yaml")
 
@@ -88,4 +117,25 @@ test_that("create_clover loads FASTA into metadata", {
   meta <- S4Vectors::metadata(se)
   expect_true("fasta" %in% names(meta))
   expect_s4_class(meta$fasta, "DNAStringSet")
+})
+
+test_that("create_clover keeps conditions right when a counts file is missing", {
+  tmp <- withr::local_tempdir()
+  file.copy(clover_example("ecoli"), tmp, recursive = TRUE)
+  config_path <- file.path(tmp, "ecoli", "config.yaml")
+  sample_info <- read_pipeline_config(config_path)$samples["sample_id"]
+  sample_info$condition <- substr(sample_info$sample_id, 7, 9)
+  file.remove(list_pipeline_files(
+    read_pipeline_config(config_path),
+    types = "charging"
+  )$path[[1]])
+
+  expect_warning(
+    se <- create_clover(config_path, sample_info = sample_info),
+    sample_info$sample_id[[1]],
+    fixed = TRUE
+  )
+
+  expect_equal(colnames(se), sort(sample_info$sample_id[-1]))
+  expect_equal(se$condition, substr(colnames(se), 7, 9))
 })

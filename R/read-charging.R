@@ -252,3 +252,315 @@ compute_charging_diffs <- function(
     dplyr::filter(!is.na(.data$diff)) |>
     dplyr::mutate(ref = forcats::fct_reorder(.data$ref, .data$diff))
 }
+
+# Charging test ------------------------------------------------------------------
+
+#' Test charging changes between two conditions.
+#'
+#' Test whether charging changed between two conditions, for each tRNA and
+#' across all tRNAs together. A change that every tRNA shares, such as the drop
+#' in charging that starvation can cause, is kept and reported.
+#'
+#' For each tRNA in each sample, the test takes the log odds of charging: the
+#' log of charged reads over uncharged reads. Each sample counts once, however
+#' many reads it has. Per-tRNA tests use [limma::lmFit()] and
+#' [limma::eBayes()], and p-values are adjusted within each set of tests by the
+#' Benjamini-Hochberg method. The overall test compares one number per sample,
+#' the median log odds across tRNAs, between the conditions with a t-test.
+#'
+#' Results are converted from log odds back to charging ratios (charged / total
+#' reads, from 0 to 1). The ratios can differ slightly from those of
+#' [compute_charging_diffs()], which averages the ratios themselves. Each
+#' interval is a 95% confidence interval for the change, taking the ratio in the
+#' `denominator` condition as given.
+#'
+#' The reference must list each tRNA once. If it lists a tRNA twice, as `X` and
+#' `X-uncharged`, the function stops, because the reads of that tRNA are split
+#' between two entries.
+#'
+#' @param charging_data A tibble from [read_charging_multi()] with an added
+#'   condition column. Must contain `ref`, `counts_charged`,
+#'   `counts_uncharged`, `sample_id`, and the column named by `condition_col`.
+#' @param condition_col Column name (string) for condition labels. Default
+#'   `"condition"`.
+#' @param numerator Value of `condition_col` for the numerator condition.
+#' @param denominator Value of `condition_col` for the denominator condition.
+#' @param pair_col Column name (string) that says which samples were collected
+#'   as a pair, for example two halves of one culture. Each pair needs one
+#'   sample per condition. Default `NULL` treats all samples as independent.
+#' @param min_count Minimum reads (charged + uncharged) that a tRNA needs in
+#'   every sample to be tested. A message names the tRNAs left out. Default
+#'   `50`.
+#'
+#' @return A list of two tibbles. A positive change means more charging in the
+#'   `numerator` condition.
+#'
+#'   `overall` has one row, for the typical (median) tRNA:
+#' \describe{
+#'   \item{n_trna}{Number of tRNAs tested.}
+#'   \item{ratio_numerator, ratio_denominator}{Charging ratio in each
+#'     condition.}
+#'   \item{diff, diff_low, diff_high}{Change in charging ratio and its
+#'     interval.}
+#'   \item{pvalue}{P-value of the overall change.}
+#' }
+#'
+#'   `per_trna` has one row per tRNA:
+#' \describe{
+#'   \item{ref}{tRNA identifier.}
+#'   \item{ratio_numerator, ratio_denominator}{Charging ratio in each
+#'     condition.}
+#'   \item{diff, diff_low, diff_high}{Total change in charging ratio and its
+#'     interval, including any change that all tRNAs share.}
+#'   \item{pvalue, padj}{P-value and adjusted p-value of the total change.}
+#'   \item{relative_diff, relative_low, relative_high}{Change beyond that of the
+#'     typical tRNA, and its interval: the `numerator` ratio minus the ratio
+#'     this tRNA would have if its log odds had moved with the median.}
+#'   \item{relative_pvalue, relative_padj}{P-value and adjusted p-value of the
+#'     relative change.}
+#' }
+#'
+#' @export
+#'
+#' @examplesIf requireNamespace("limma", quietly = TRUE)
+#' results <- read_pipeline_results(
+#'   clover_example("ecoli/config.yaml"),
+#'   types = "charging"
+#' )
+#' # The example data lists each tRNA twice, so add its reads up first
+#' charging <- results$charging |>
+#'   dplyr::mutate(
+#'     ref = sub("-uncharged$", "", ref),
+#'     condition = ifelse(grepl("ctl", sample_id), "ctl", "inf")
+#'   ) |>
+#'   dplyr::summarise(
+#'     counts_charged = sum(counts_charged),
+#'     counts_uncharged = sum(counts_uncharged),
+#'     .by = c(ref, sample_id, condition)
+#'   )
+#' res <- test_charging_diffs(
+#'   charging,
+#'   numerator = "inf",
+#'   denominator = "ctl"
+#' )
+#' res$overall
+#' res$per_trna
+test_charging_diffs <- function(
+  charging_data,
+  condition_col = "condition",
+  numerator,
+  denominator,
+  pair_col = NULL,
+  min_count = 50
+) {
+  check_installed("limma", reason = "to test charging changes.")
+
+  needed <- c(
+    "ref",
+    "sample_id",
+    "counts_charged",
+    "counts_uncharged",
+    condition_col,
+    pair_col
+  )
+  missing_cols <- setdiff(needed, names(charging_data))
+  if (length(missing_cols) > 0) {
+    cli_abort(
+      "Column{?s} {.val {missing_cols}} not found in {.arg charging_data}."
+    )
+  }
+
+  doubled <- unique(grep("-uncharged$", charging_data$ref, value = TRUE))
+  if (length(doubled) > 0) {
+    cli_abort(c(
+      "{.arg charging_data} must have one entry per tRNA.",
+      "x" = "{length(doubled)} name{?s} end{?s/} in {.val -uncharged},
+        such as {.val {doubled[1]}}."
+    ))
+  }
+
+  charging_data <- charging_data |>
+    dplyr::filter(.data[[condition_col]] %in% c(numerator, denominator))
+  samples <- charging_test_samples(
+    charging_data,
+    condition_col,
+    numerator,
+    denominator,
+    pair_col
+  )
+  log_odds <- charging_log_odds(charging_data, samples$sample_id, min_count)
+
+  is_numerator <- as.numeric(samples$condition == numerator)
+  design <- if (is.null(pair_col)) {
+    cbind(1, is_numerator)
+  } else {
+    cbind(stats::model.matrix(~ factor(samples$pair)), is_numerator)
+  }
+  colnames(design) <- c(
+    paste0("baseline", seq_len(ncol(design) - 1)),
+    "change"
+  )
+
+  # Overall: one number per sample
+  typical <- apply(log_odds, 2, stats::median)
+  fit <- stats::lm(typical ~ design - 1)
+  overall_coef <- summary(fit)$coefficients["designchange", ]
+  overall_change <- overall_coef[["Estimate"]]
+  margin <- stats::qt(0.975, fit$df.residual) * overall_coef[["Std. Error"]]
+  base <- mean(typical[is_numerator == 0])
+  overall <- tibble::tibble(
+    n_trna = nrow(log_odds),
+    ratio_numerator = stats::plogis(base + overall_change),
+    ratio_denominator = stats::plogis(base),
+    diff = .data$ratio_numerator - .data$ratio_denominator,
+    diff_low = stats::plogis(base + overall_change - margin) -
+      .data$ratio_denominator,
+    diff_high = stats::plogis(base + overall_change + margin) -
+      .data$ratio_denominator,
+    pvalue = overall_coef[["Pr(>|t|)"]]
+  )
+
+  # Per tRNA: total change, then change relative to the sample median
+  total <- fit_charging_change(log_odds, design)
+  relative <- fit_charging_change(sweep(log_odds, 2, typical), design)
+  base <- unname(rowMeans(log_odds[, is_numerator == 0, drop = FALSE]))
+  expected <- base + overall_change
+  per_trna <- tibble::tibble(
+    ref = rownames(log_odds),
+    ratio_numerator = stats::plogis(base + total$change),
+    ratio_denominator = stats::plogis(base),
+    diff = .data$ratio_numerator - .data$ratio_denominator,
+    diff_low = stats::plogis(base + total$low) - .data$ratio_denominator,
+    diff_high = stats::plogis(base + total$high) - .data$ratio_denominator,
+    pvalue = total$pvalue,
+    padj = total$padj,
+    relative_diff = .data$ratio_numerator - stats::plogis(expected),
+    relative_low = stats::plogis(expected + relative$low) -
+      stats::plogis(expected),
+    relative_high = stats::plogis(expected + relative$high) -
+      stats::plogis(expected),
+    relative_pvalue = relative$pvalue,
+    relative_padj = relative$padj
+  ) |>
+    dplyr::arrange(.data$pvalue)
+
+  list(overall = overall, per_trna = per_trna)
+}
+
+# One row per sample, checked against what the test needs
+charging_test_samples <- function(
+  charging_data,
+  condition_col,
+  numerator,
+  denominator,
+  pair_col,
+  call = rlang::caller_env()
+) {
+  samples <- charging_data |>
+    dplyr::distinct(
+      sample_id = as.character(.data$sample_id),
+      condition = as.character(.data[[condition_col]]),
+      pair = if (is.null(pair_col)) NA else .data[[pair_col]]
+    )
+
+  repeated <- unique(samples$sample_id[duplicated(samples$sample_id)])
+  if (length(repeated) > 0) {
+    cli_abort(
+      "Sample{?s} {.val {repeated}} must have a single condition and pair.",
+      call = call
+    )
+  }
+
+  for (condition in c(numerator, denominator)) {
+    n <- sum(samples$condition == condition)
+    if (n < 2) {
+      cli_abort(
+        c(
+          "Each condition needs at least 2 samples.",
+          "x" = "Condition {.val {condition}} has {n}."
+        ),
+        call = call
+      )
+    }
+  }
+
+  if (!is.null(pair_col)) {
+    per_pair <- table(
+      factor(samples$pair, exclude = NULL),
+      samples$condition
+    )
+    if (anyNA(samples$pair) || any(per_pair != 1)) {
+      cli_abort(
+        c(
+          "Each pair in {.arg pair_col} needs one sample per condition.",
+          "i" = "Leave {.arg pair_col} out if the samples weren't paired."
+        ),
+        call = call
+      )
+    }
+  }
+
+  samples
+}
+
+# tRNA by sample matrix of log(charged / uncharged)
+charging_log_odds <- function(
+  charging_data,
+  sample_ids,
+  min_count,
+  call = rlang::caller_env()
+) {
+  as_matrix <- function(col) {
+    wide <- charging_data |>
+      dplyr::select("ref", "sample_id", dplyr::all_of(col)) |>
+      tidyr::pivot_wider(
+        names_from = "sample_id",
+        values_from = dplyr::all_of(col),
+        values_fill = 0
+      )
+    mat <- as.matrix(wide[, sample_ids])
+    rownames(mat) <- wide$ref
+    mat
+  }
+  charged <- as_matrix("counts_charged")
+  uncharged <- as_matrix("counts_uncharged")
+
+  enough <- rowSums(charged + uncharged < min_count) == 0
+  left_out <- rownames(charged)[!enough]
+  if (length(left_out) > 0) {
+    cli_inform(c(
+      "!" = "Left out {length(left_out)} of {length(enough)} tRNA{?s} with
+        fewer than {min_count} reads in at least one sample: {left_out}."
+    ))
+  }
+  if (sum(enough) < 3) {
+    cli_abort(
+      c(
+        "At least 3 tRNAs need {min_count} reads in every sample.",
+        "x" = "{sum(enough)} tRNA{?s} {?has/have} enough reads."
+      ),
+      call = call
+    )
+  }
+
+  # Adding 0.5 keeps the log finite when a tRNA has no charged or uncharged reads
+  log(
+    (charged[enough, , drop = FALSE] + 0.5) /
+      (uncharged[enough, , drop = FALSE] + 0.5)
+  )
+}
+
+fit_charging_change <- function(log_odds, design) {
+  fit <- limma::eBayes(limma::lmFit(log_odds, design))
+  change <- unname(fit$coefficients[, "change"])
+  se <- unname(sqrt(fit$s2.post) * fit$stdev.unscaled[, "change"])
+  margin <- stats::qt(0.975, fit$df.total) * se
+  pvalue <- unname(fit$p.value[, "change"])
+  list(
+    change = change,
+    low = change - margin,
+    high = change + margin,
+    pvalue = pvalue,
+    padj = stats::p.adjust(pvalue, method = "BH")
+  )
+}

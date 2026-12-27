@@ -21,6 +21,8 @@ navbar:
         href: articles/rewiring.html
       - text: Plotting tRNA structures
         href: articles/structure.html
+      - text: How clover numbers tRNA positions
+        href: articles/position-numbering.html
 
 reference:
   - title: Read
@@ -50,6 +52,7 @@ reference:
     - prepare_rewiring_matrix
     - run_deseq
     - tabulate_deseq
+    - test_charging_diffs
     - tidy_deseq_results
 
   - title: Plot
@@ -123,3 +126,4 @@ articles:
     - articles/heatmap
     - articles/rewiring
     - articles/structure
+    - articles/position-numbering
