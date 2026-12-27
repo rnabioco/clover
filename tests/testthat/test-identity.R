@@ -152,6 +152,50 @@ test_that("find_sprinzl_id matches structure name to Sprinzl ID", {
   expect_null(find_sprinzl_id("tRNA-Xxx-ZZZ", mock_coords))
 })
 
+test_that("find_sprinzl_id works without the nuc- prefix", {
+  mock_coords <- dplyr::tibble(
+    trna_id = c(
+      "mito-tRNA-Ala-AGC",
+      "tRNA-Ala-AGC-2-1",
+      "tRNA-Ala-AGC-1-1",
+      "tRNA-Arg-UCU"
+    )
+  )
+
+  expect_equal(find_sprinzl_id("tRNA-Ala-AGC", mock_coords), "tRNA-Ala-AGC-1-1")
+  # No gene-copy suffix, as in the phage tables
+  expect_equal(find_sprinzl_id("tRNA-Arg-TCT", mock_coords), "tRNA-Arg-UCU")
+  # Mitochondrial tRNAs are not a match for a nuclear structure
+  expect_null(find_sprinzl_id("tRNA-Ala-AGC", mock_coords[1, ]))
+})
+
+test_that("every bundled structure resolves in its Sprinzl table", {
+  unresolved <- function(organism, file, strip = "^$") {
+    coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
+    coords$trna_id <- sub(strip, "", coords$trna_id)
+    trnas <- structure_trnas(organism)
+    expect_gt(length(trnas), 0)
+    trnas[vapply(trnas, \(x) is.null(find_sprinzl_id(x, coords)), logical(1))]
+  }
+
+  ecoli <- "ecoliK12_global_coords.tsv.gz"
+  t4 <- "phageT4_global_coords.tsv.gz"
+  yeast <- "sacCer_global_coords.tsv.gz"
+  expect_length(unresolved("Escherichia coli", ecoli), 0)
+  expect_length(unresolved("T4 phage", t4), 0)
+  expect_length(unresolved("Saccharomyces cerevisiae", yeast), 0)
+  expect_length(unresolved("Saccharomyces cerevisiae", yeast, "^nuc-"), 0)
+})
+
+test_that("plot_identity_structure finds E. coli tRNAs", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  svg <- plot_identity_structure("tRNA-Glu-TTC", "Escherichia coli", coords)
+  expect_match(svg, "\\.svg$")
+  expect_gt(file.size(svg), 0)
+})
+
 test_that("plot_identity_structure produces SVG file", {
   coords <- read_sprinzl_coords(
     clover_example("sprinzl/sacCer_global_coords.tsv.gz")
