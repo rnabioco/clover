@@ -14,7 +14,7 @@ length 3 (e.g., \code{c("condition", "mutant", "wildtype")}) or a list
 for coefficient-based contrasts.}
 
 \item{name}{Name of a single model coefficient to extract, as returned by
-\code{\link[DESeq2:results]{DESeq2::resultsNames()}}. Use this for interaction terms.}
+\code{\link[DESeq2:resultsNames]{DESeq2::resultsNames()}}. Use this for interaction terms.}
 
 \item{padj_cutoff}{Adjusted p-value threshold for significance.
 Default \code{0.05}.}
@@ -33,7 +33,7 @@ of one factor. A name addresses a single model coefficient, which is the
 only way to reach an interaction term: in a design such as
 \code{~ genotype + charge_status + genotype:charge_status}, the interaction
 coefficient is what carries differential charging, and no \code{contrast}
-specification refers to it. Use \code{\link[DESeq2:results]{DESeq2::resultsNames()}} to list the
+specification refers to it. Use \code{\link[DESeq2:resultsNames]{DESeq2::resultsNames()}} to list the
 available coefficients.
 }
 \examples{
