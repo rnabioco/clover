@@ -30,6 +30,7 @@
 * `read_pipeline_results()` and `create_clover()`, which load the pipeline's output files, warn when a file is missing for some samples and name each sample and file. In clover 0.1.0, they left those samples out with no warning (#67).
 
 * `test_charging_diffs()` tests whether charging changed between two conditions, for each tRNA and across all tRNAs together. It reports a change that every tRNA shares, which the DESeq2 charging design scales away, and also how much each tRNA changed beyond the typical tRNA. Samples are treated as pairs only when `pair_col` names a column that pairs them. The reference must list each tRNA once. It needs the limma package (#73).
+* `identity_elements()` corrects several bacterial (E. coli) tRNA identity elements: tRNA-Asn now carries its G34 anticodon determinant and G73 discriminator; the tRNA-Gly acceptor-stem C2-G71 pair orientation is fixed and the G3-C70 pair added; the non-determinant position-73 entries for tRNA-Glu and tRNA-Thr are removed (both are stated exceptions where N73 is not an identity element); and the unsupported A73-tRNA-Met-against-IleRS and U73-tRNA-Thr-against-ValRS antideterminants are removed (#35).
 
 # clover 0.1.0
 
