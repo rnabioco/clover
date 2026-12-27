@@ -12,7 +12,9 @@ build_coldata(count_matrix, sample_info = NULL)
 
 \item{sample_info}{An optional data frame with a \code{sample_id} column and
 additional experimental factor columns (e.g., \code{condition}, \code{replicate}).
-If \code{NULL}, a minimal data frame is created from column names.}
+If \code{NULL}, a minimal data frame is created from column names. Every
+sample in \code{count_matrix} must have a row, or the function stops with an
+error. Rows can be in any order, and rows for other samples are ignored.}
 }
 \value{
 A data frame with row names matching \code{colnames(count_matrix)}.
