@@ -22,7 +22,10 @@ tRNAs (charged + uncharged). They are used by `create_clover()` to
 demonstrate the data-loading workflow.
 
 - `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates
-- `{sample}.charging.cpm.tsv.gz` -- charging counts per million
+- `{sample}.charging.cpm.tsv.gz` -- charged and uncharged read counts, and
+  counts per million, with one entry per tRNA. `data-raw/ecoli-charging.R`
+  added up the two entries (`X` and `X-uncharged`) that each tRNA had in the
+  pipeline output.
 - `{sample}.odds_ratios_filtered.tsv.gz` -- pairwise modification co-occurrence (BH-filtered)
 - `{sample}.align_stats.tsv.gz` -- alignment statistics
 
@@ -74,3 +77,10 @@ The pipeline TSV subsets were created by filtering the full output to 5
 tRNAs. The `bcerror_summary.rds` was created by reading the full bcerror
 TSVs for 10 tRNAs, filtering to charged species, and summarizing mean
 error rates per position per condition across the 3 replicates.
+
+The charging files were converted to one entry per tRNA on 2026-12-27 by
+`data-raw/ecoli-charging.R`, from the files in commit 184caa1. All 6,025,147
+reads are kept. Both entries of each tRNA have the same sequence in
+`validated.fa.gz` (MD5 26918a989b490ca6c870d4cbeef809cc) apart from the 3'
+adapter. Reads were not realigned. `validated.fa.gz`, the reference used for
+the alignment, and the bcerror files still have both entries.

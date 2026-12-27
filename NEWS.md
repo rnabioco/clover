@@ -1,5 +1,9 @@
 # clover 0.2.0.9000 (development version)
 
+* The bundled *E. coli* charging tables (`*.charging.cpm.tsv.gz`) have one entry per tRNA (95, down from 190), holding the reads of both entries that each tRNA had before. Charging, abundance and DESeq2 results calculated from this example change (#42).
+
+* `compute_charging_diffs()` stops when the charging table lists a tRNA twice, as `X` and `X-uncharged`, as `test_charging_diffs()` does. In clover 0.2.0 and earlier, it left out the reads on the `X-uncharged` entries without saying so. If your alignment reference lists each tRNA twice, add the counts of the two entries together first, and rerun earlier results (#42).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).

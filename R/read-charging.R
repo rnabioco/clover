@@ -140,6 +140,10 @@ read_multi <- function(paths, reader) {
 #' conditions, summarizing replicates with mean and standard error and
 #' computing the between-condition difference with propagated SE.
 #'
+#' The reference must list each tRNA once. If it lists a tRNA twice, as `X` and
+#' `X-uncharged`, the function stops, because the reads of that tRNA are split
+#' between two entries.
+#'
 #' @param charging_data A tibble from [read_charging_multi()] with an
 #'   added condition column. Must contain `ref`, `counts_charged`,
 #'   `counts_uncharged`, `sample_id`, and the column named by
@@ -197,9 +201,10 @@ compute_charging_diffs <- function(
     )
   }
 
-  # Filter uncharged variants and compute per-sample charging ratio
+  check_one_entry(charging_data)
+
+  # Compute per-sample charging ratio
   ratios <- charging_data |>
-    dplyr::filter(!grepl("-uncharged$", .data$ref)) |>
     dplyr::mutate(
       total = .data$counts_charged + .data$counts_uncharged,
       charging_ratio = .data$counts_charged / .data$total
@@ -251,6 +256,24 @@ compute_charging_diffs <- function(
     ) |>
     dplyr::filter(!is.na(.data$diff)) |>
     dplyr::mutate(ref = forcats::fct_reorder(.data$ref, .data$diff))
+}
+
+# Stop when a reference lists a tRNA twice, as `X` and `X-uncharged`, because
+# the reads of that tRNA are then split between two entries
+check_one_entry <- function(charging_data, call = rlang::caller_env()) {
+  doubled <- unique(grep("-uncharged$", charging_data$ref, value = TRUE))
+  if (length(doubled) > 0) {
+    cli_abort(
+      c(
+        "{.arg charging_data} must have one entry per tRNA.",
+        "x" = "{length(doubled)} name{?s} end{?s/} in {.val -uncharged},
+          such as {.val {doubled[1]}}.",
+        "i" = "The reads of each tRNA are split between two entries. Add the
+          counts of the two entries together first."
+      ),
+      call = call
+    )
+  }
 }
 
 # Charging test ------------------------------------------------------------------
@@ -327,17 +350,10 @@ compute_charging_diffs <- function(
 #'   clover_example("ecoli/config.yaml"),
 #'   types = "charging"
 #' )
-#' # The example data lists each tRNA twice, so add its reads up first
-#' charging <- results$charging |>
-#'   dplyr::mutate(
-#'     ref = sub("-uncharged$", "", ref),
-#'     condition = ifelse(grepl("ctl", sample_id), "ctl", "inf")
-#'   ) |>
-#'   dplyr::summarise(
-#'     counts_charged = sum(counts_charged),
-#'     counts_uncharged = sum(counts_uncharged),
-#'     .by = c(ref, sample_id, condition)
-#'   )
+#' charging <- results$charging
+#' charging$condition <- ifelse(
+#'   grepl("ctl", charging$sample_id), "ctl", "inf"
+#' )
 #' res <- test_charging_diffs(
 #'   charging,
 #'   numerator = "inf",
@@ -370,14 +386,7 @@ test_charging_diffs <- function(
     )
   }
 
-  doubled <- unique(grep("-uncharged$", charging_data$ref, value = TRUE))
-  if (length(doubled) > 0) {
-    cli_abort(c(
-      "{.arg charging_data} must have one entry per tRNA.",
-      "x" = "{length(doubled)} name{?s} end{?s/} in {.val -uncharged},
-        such as {.val {doubled[1]}}."
-    ))
-  }
+  check_one_entry(charging_data)
 
   charging_data <- charging_data |>
     dplyr::filter(.data[[condition_col]] %in% c(numerator, denominator))
