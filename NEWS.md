@@ -4,6 +4,8 @@
 
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
+* `modomics_mods()` and `fetch_modomics_mods()` now return Gm (2'-O-methylguanosine), which they had skipped for every organism. MODOMICS lists Gm under a full-width number sign but writes an ASCII `#` in its sequences, so the two never matched. With the bundled *E. coli* reference, 14 tRNAs gain a Gm in the D-loop and no other annotation changes (#60).
+
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
 
 * `plot_tRNA_diff()` draws a query tRNA on a reference cloverleaf layout and highlights the differences: reference positions missing from the query are empty grey circles, different bases are outlined, and extra query bases are marked on the backbone and listed in the legend.
