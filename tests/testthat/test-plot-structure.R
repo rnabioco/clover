@@ -415,3 +415,95 @@ test_that("plot_tRNA_diff errors when the reference does not match", {
     error = TRUE
   )
 })
+
+read_drawn_bases <- function(trna, organism) {
+  path <- file.path(structure_org_dir(organism), paste0(trna, ".json"))
+  nucs <- jsonlite::fromJSON(path)$nucleotides
+  nucs$base <- chartr("T", "U", nucs$base)
+  nucs
+}
+
+read_drawn_copy <- function(trna, coords) {
+  rows <- coords[coords$trna_id == find_sprinzl_id(trna, coords), ]
+  rows$base <- chartr("T", "U", toupper(rows$residue))
+  rows[order(rows$pos), ]
+}
+
+eukaryote_tables <- c(
+  "Homo sapiens" = "sprinzl/hg38_global_coords.tsv.gz",
+  "Saccharomyces cerevisiae" = "sprinzl/sacCer_global_coords.tsv.gz"
+)
+
+test_that("human and yeast drawings have the sequences of their tables", {
+  skip_if_not_installed("jsonlite")
+
+  for (organism in names(eukaryote_tables)) {
+    coords <- read_sprinzl_coords(clover_example(eukaryote_tables[[organism]]))
+    trnas <- structure_trnas(organism)
+    drawn <- vapply(
+      trnas,
+      \(x) paste(read_drawn_bases(x, organism)$base, collapse = ""),
+      character(1)
+    )
+    expected <- vapply(
+      trnas,
+      \(x) paste(read_drawn_copy(x, coords)$base, collapse = ""),
+      character(1)
+    )
+    expect_equal(drawn, expected)
+  }
+})
+
+test_that("marks on human and yeast drawings land on the anticodon", {
+  skip_if_not_installed("jsonlite")
+
+  for (organism in names(eukaryote_tables)) {
+    coords <- read_sprinzl_coords(clover_example(eukaryote_tables[[organism]]))
+    trnas <- structure_trnas(organism)
+    marked <- vapply(
+      trnas,
+      function(trna) {
+        copy <- read_drawn_copy(trna, coords)
+        pos <- copy$pos[match(c("34", "35", "36"), copy$sprinzl_label)]
+        svg <- plot_tRNA_structure(
+          trna,
+          organism,
+          modifications = tibble::tibble(pos = pos, mod1 = "Y"),
+          outlines = tibble::tibble(pos = pos, group = "anticodon")
+        )
+        doc <- xml2::xml_ns_strip(xml2::read_xml(svg))
+        letters <- xml2::xml_find_all(doc, "//tspan")
+        x <- as.numeric(xml2::xml_attr(letters, "x")) + nuc_x_offset
+        y <- as.numeric(xml2::xml_attr(letters, "y")) + nuc_y_offset
+        circles <- xml2::xml_find_all(
+          doc,
+          "//g[@id='clover-modifications' or @id='clover-outlines']/circle"
+        )
+        bases <- vapply(
+          circles,
+          function(circle) {
+            dx <- x - as.numeric(xml2::xml_attr(circle, "cx"))
+            dy <- y - as.numeric(xml2::xml_attr(circle, "cy"))
+            on_letter <- which(abs(dx) < 0.02 & abs(dy) < 0.02)
+            trimws(xml2::xml_text(letters[on_letter]))
+          },
+          character(1)
+        )
+        chartr("U", "T", paste(bases, collapse = ""))
+      },
+      character(1)
+    )
+    anticodon <- sub(".*-", "", trnas)
+    expect_equal(unname(marked), paste0(anticodon, anticodon))
+  }
+})
+
+test_that("the amino acid label fits in the picture", {
+  skip_if_not_installed("jsonlite")
+
+  svg <- plot_tRNA_structure("tRNA-Ala-AGC", "Homo sapiens")
+  root <- xml2::xml_root(xml2::xml_ns_strip(xml2::read_xml(svg)))
+  box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), " ")[[1]])
+  label <- xml2::xml_find_first(root, ".//g[@id='clover-end-labels']/rect")
+  expect_gt(as.numeric(xml2::xml_attr(label, "y")), box[2])
+})
