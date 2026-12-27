@@ -196,6 +196,44 @@ test_that("match_modomics_to_refs warns when no alignment passes min_identity", 
   expect_equal(nrow(result), 0)
 })
 
+test_that("match_modomics_to_refs rejects short local fragments", {
+  skip_if_not_installed("pwalign")
+
+  entry <- list(
+    subtype = "Ala",
+    anticodon = "AGC",
+    mods = dplyr::tibble(pos = 4L, mod_full = "dihydrouridine", mod1 = "D"),
+    plain_seq = "GGGGGGGGGGGGGGGGGGGGAUAUAUAUAUAUAUAUAUAU"
+  )
+  ref_seq <- Biostrings::DNAStringSet("GGGGGGGGGGCCCCCCCCCC")
+  names(ref_seq) <- "tRNA-Ala-AGC-1"
+
+  expect_snapshot(
+    result <- match_modomics_to_refs(list(entry), ref_seq, min_identity = 0.7)
+  )
+  expect_equal(nrow(result), 0)
+})
+
+test_that("match_modomics_to_refs reports duplicate entries once", {
+  skip_if_not_installed("pwalign")
+
+  entry <- list(
+    subtype = "Ala",
+    anticodon = "AGC",
+    mods = dplyr::tibble(pos = 4L, mod_full = "dihydrouridine", mod1 = "D"),
+    plain_seq = "GGGAAATTTCCCGGGAAATTT"
+  )
+  ref_seq <- Biostrings::DNAStringSet("GGGAAATTTCCCGGGAAATTT")
+  names(ref_seq) <- "tRNA-Ala-AGC-1"
+
+  result <- match_modomics_to_refs(
+    list(entry, entry, entry),
+    ref_seq,
+    min_identity = 0.7
+  )
+  expect_equal(result$pos, 4L)
+})
+
 test_that("fetch_modomics_mods returns expected structure with mocked API", {
   skip_if_not_installed("httr2")
   skip_if_not_installed("jsonlite")
@@ -344,11 +382,60 @@ test_that("modomics_mods annotates non-canonical SeC tRNA (#30)", {
   sec_idx <- grep("SeC", names(fa))
   expect_length(sec_idx, 1)
 
-  mods <- suppressMessages(modomics_mods(fa[sec_idx], "Escherichia coli"))
+  # A second, unrelated 75-nt Sec record covers only a short fragment of
+  # the reference and is rejected with a warning.
+  mods <- suppressWarnings(
+    suppressMessages(modomics_mods(fa[sec_idx], "Escherichia coli"))
+  )
 
   expect_setequal(mods$ref, names(fa)[sec_idx])
   expect_setequal(mods$mod1, c("s4U", "D", "i6A", "m5U", "Y"))
   expect_equal(sort(mods$pos), c(10L, 20L, 38L, 72L, 73L))
+})
+
+test_that("fetch_modomics_modifications stores Gm under an ASCII # (#60)", {
+  skip_if_not_installed("jsonlite")
+
+  local_mocked_bindings(
+    load_or_fetch = function(...) {
+      paste0(
+        '{"1": {"new_abbrev": "\uff03", "short_name": "Gm", ',
+        '"name": "2\'-O-methylguanosine", "reference_moiety": ["G"]}}'
+      )
+    }
+  )
+
+  mod_dict <- fetch_modomics_modifications()
+
+  expect_equal(unname(mod_dict$new_abbrev), "#")
+  expect_equal(
+    unname(extract_mod_positions("AU#C", mod_dict)$mod1),
+    "Gm"
+  )
+  expect_equal(strip_modifications("AU#C", mod_dict), "AUGC")
+})
+
+test_that("bundled dictionary covers every symbol in bundled sequences (#60)", {
+  mod_dict <- load_cached_modifications()
+  seqs <- purrr::map(modomics_organisms(), \(x) load_cached_sequences(x)$seq)
+  symbols <- unique(unlist(strsplit(unlist(seqs), "")))
+
+  expect_equal(
+    setdiff(symbols, c("A", "U", "G", "C", mod_dict$new_abbrev)),
+    character()
+  )
+})
+
+test_that("modomics_mods returns Gm18 for 14 E. coli tRNAs (#60)", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  mods <- suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  gm <- dplyr::distinct(mods[mods$mod1 == "Gm", ])
+
+  expect_equal(nrow(gm), 14)
+  expect_equal(gm$pos[gm$ref == "host-tRNA-Gln-CTG-1-1"], 17L)
+  expect_equal(gm$pos[gm$ref == "host-tRNA-Leu-CAA-1-1"], 18L)
 })
 
 test_that("modomics_mods falls back for unsupported organism", {

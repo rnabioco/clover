@@ -10,7 +10,7 @@ read_fasta(fa)
 \item{fa}{Path to a FASTA file.}
 }
 \value{
-A \link[Biostrings:XStringSet-class]{Biostrings::DNAStringSet}.
+A \link[Biostrings:DNAStringSet]{Biostrings::DNAStringSet}.
 }
 \description{
 Read FASTA reference

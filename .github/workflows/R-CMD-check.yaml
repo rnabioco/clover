@@ -10,6 +10,11 @@ name: R-CMD-check.yaml
 
 permissions: read-all
 
+# A new push to a pull request cancels its older run
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
@@ -21,14 +26,14 @@ jobs:
       matrix:
         config:
           - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest,   r: 'release'}
+          - {os: ubuntu-latest,   r: 'release', bioc: '3.24'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: r-lib/actions/setup-pandoc@v2
 
@@ -37,6 +42,12 @@ jobs:
           r-version: ${{ matrix.config.r }}
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
+
+      # R 4.6 goes with Bioconductor 3.23 and 3.24, and pak picks 3.23, whose
+      # BiocParallel does not compile with BH 1.93.
+      - name: Set Bioconductor version
+        if: matrix.config.bioc
+        run: echo "R_BIOC_VERSION=${{ matrix.config.bioc }}" >> "$GITHUB_ENV"
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
