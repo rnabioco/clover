@@ -19,7 +19,9 @@ create_clover(
 
 \item{sample_info}{An optional data frame with a \code{sample_id} column and
 additional experimental factor columns (e.g., \code{condition}, \code{replicate}).
-If \code{NULL}, a minimal colData is created from sample names.}
+If \code{NULL}, a minimal colData is created from sample names. Every sample
+in the pipeline output must have a row, or the function stops with an
+error. Rows can be in any order, and rows for other samples are ignored.}
 
 \item{min_count}{Minimum total count across all samples for a tRNA
 to be retained in count matrices. Default \code{10}.}
@@ -39,8 +41,17 @@ Read a pipeline configuration file and load all result types into a
 contains count matrices as assays, tRNA metadata as rowData, and
 sample metadata as colData.
 }
+\details{
+If a sample has no charging file and other samples do, the function warns,
+names the sample and the file, and leaves the sample out of the counts. See
+\code{\link[=read_pipeline_results]{read_pipeline_results()}} for how the other result types are handled.
+}
 \examples{
 se <- create_clover(clover_example("ecoli/config.yaml"))
 SummarizedExperiment::assay(se, "counts")[1:3, ]
 SummarizedExperiment::colData(se)
+}
+\seealso{
+\code{\link[=create_clover_from_tables]{create_clover_from_tables()}} for data generated without the
+pipeline.
 }
