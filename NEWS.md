@@ -56,6 +56,8 @@
 
 * `prep_mod_heatmap()` and `order_sprinzl_positions()` now put positions in the order they occur from 5' to 3'. Heatmaps of tRNAs with different lengths could show insertions such as `20a` after `22`, and both functions scrambled the variable arm (`e` positions). Heatmap columns and chord diagram sectors move for *E. coli*, T4 and T5; values do not change (#40).
 
+* `modomics_mods()` and `fetch_modomics_mods()` now return Gm (2'-O-methylguanosine), which they had skipped for every organism. MODOMICS lists Gm under a full-width number sign but writes an ASCII `#` in its sequences, so the two never matched. With the bundled *E. coli* reference, 14 tRNAs gain a Gm in the D-loop and no other annotation changes (#60).
+
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
 
 * `plot_tRNA_diff()` draws a query tRNA on a reference cloverleaf layout and highlights the differences: reference positions missing from the query are empty grey circles, different bases are outlined, and extra query bases are marked on the backbone and listed in the legend.

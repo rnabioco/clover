@@ -275,6 +275,10 @@ fetch_modomics_modifications <- function(cache_dir = NULL) {
     )
   )
 
+  # MODOMICS lists Gm under a full-width number sign (U+FF03) but writes an
+  # ASCII "#" in its sequences
+  tbl$new_abbrev <- gsub("\uff03", "#", tbl$new_abbrev, fixed = TRUE)
+
   tbl[!is.na(tbl$new_abbrev) & nchar(tbl$new_abbrev) > 0, ]
 }
 
