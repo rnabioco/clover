@@ -58,7 +58,7 @@ tRNA identifiers and significance flags.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tidy_deseq_results</span><span class="op">(</span><span class="va">dds</span>, <span class="va">contrast</span>, padj_cutoff <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">tidy_deseq_results</span><span class="op">(</span><span class="va">dds</span>, contrast <span class="op">=</span> <span class="cn">NULL</span>, name <span class="op">=</span> <span class="cn">NULL</span>, padj_cutoff <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -75,6 +75,11 @@ length 3 (e.g., <code>c("condition", "mutant", "wildtype")</code>) or a list
 for coefficient-based contrasts.</p></dd>
 
 
+<dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
+<dd><p>Name of a single model coefficient to extract, as returned by
+<code><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">DESeq2::resultsNames()</a></code>. Use this for interaction terms.</p></dd>
+
+
 <dt id="arg-padj-cutoff">padj_cutoff<a class="anchor" aria-label="anchor" href="#arg-padj-cutoff"></a></dt>
 <dd><p>Adjusted p-value threshold for significance.
 Default <code>0.05</code>.</p></dd>
@@ -84,6 +89,20 @@ Default <code>0.05</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with columns: <code>ref</code>, <code>log2FoldChange</code>, <code>lfcSE</code>,
 <code>pvalue</code>, <code>padj</code>, and <code>significant</code> (logical).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Give either <code>contrast</code> or <code>name</code>, not both. A contrast compares two levels
+of one factor. A name addresses a single model coefficient, which is the
+only way to reach an interaction term: in a design such as
+<code>~ genotype + charge_status + genotype:charge_status</code>, the interaction
+coefficient is what carries differential charging, and no <code>contrast</code>
+specification refers to it. Use <code><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">DESeq2::resultsNames()</a></code> to list the
+available coefficients.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><code><a href="run_deseq.html">run_deseq()</a></code>, <code><a href="charging_count_matrix.html">charging_count_matrix()</a></code></p></div>
     </div>
 
     <div class="section level2">
@@ -110,6 +129,25 @@ Default <code>0.05</code>.</p></dd>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   (see the 'note on many outliers' in the vignette), or switch</span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span>   to a different statistical model that is more robust to outliers.</span>
 <span class="r-in"><span><span class="fu">tidy_deseq_results</span><span class="op">(</span><span class="va">dds</span>, contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"condition"</span>, <span class="st">"inf"</span>, <span class="st">"ctl"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 190 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ref                             log2FoldChange lfcSE pvalue  padj significant</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-GGC-1-1                  -<span style="color: #BB0000;">0.236</span>  0.393  0.548 0.822 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-GGC-1-1-uncharged         0.163  0.352  0.643 0.857 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-GGC-1-2                   0.145  0.434  0.739 0.896 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-GGC-1-2-uncharged         0.166  0.360  0.645 0.857 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-1                  -<span style="color: #BB0000;">0.424</span>  0.350  0.225 0.769 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Ala-TGC-1-1-uncharged         0.084<span style="text-decoration: underline;">9</span> 0.267  0.750 0.900 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Ala-TGC-1-2                  -<span style="color: #BB0000;">0.314</span>  0.395  0.427 0.790 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Ala-TGC-1-2-uncharged         0.260  0.472  0.581 0.832 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Ala-TGC-1-3                   0.082<span style="text-decoration: underline;">3</span> 0.427  0.847 0.922 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Ala-TGC-1-3-uncharged         0.112  0.294  0.703 0.896 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 180 more rows</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># An interaction coefficient, by name</span></span></span>
+<span class="r-in"><span><span class="fu">DESeq2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">resultsNames</a></span><span class="op">(</span><span class="va">dds</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Intercept"            "condition_inf_vs_ctl"</span>
+<span class="r-in"><span><span class="fu">tidy_deseq_results</span><span class="op">(</span><span class="va">dds</span>, name <span class="op">=</span> <span class="st">"condition_inf_vs_ctl"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 190 × 6</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    ref                             log2FoldChange lfcSE pvalue  padj significant</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>

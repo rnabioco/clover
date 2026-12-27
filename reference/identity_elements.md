@@ -85,7 +85,7 @@ aminoacylation and beyond." *Nucleic Acids Research*, 51(4), 1528–1570.
 ``` r
 # All identity elements for E. coli
 identity_elements("Escherichia coli")
-#> # A tibble: 135 × 12
+#> # A tibble: 134 × 12
 #>    amino_acid domain   sprinzl_pos nucleotide region     type  strength pair_pos
 #>    <chr>      <chr>          <int> <chr>      <chr>      <chr> <chr>       <int>
 #>  1 Ala        Bacteria          73 A          discrimin… dete… strong         NA
@@ -98,7 +98,7 @@ identity_elements("Escherichia coli")
 #>  8 Arg        Bacteria           2 G          acceptor_… dete… weak           71
 #>  9 Arg        Bacteria          71 C          acceptor_… dete… weak            2
 #> 10 Arg        Bacteria           3 C          acceptor_… dete… weak           70
-#> # ℹ 125 more rows
+#> # ℹ 124 more rows
 #> # ℹ 4 more variables: pair_type <chr>, against_aars <chr>, universal <lgl>,
 #> #   description <chr>
 

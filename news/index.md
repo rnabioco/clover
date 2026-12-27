@@ -36,6 +36,14 @@
   Tables of charging, base-calling error and odds ratios are optional
   ([\#75](https://github.com/rnabioco/clover/issues/75)).
 
+- [`plot_identity_structure()`](https://rnabioco.github.io/clover/reference/plot_identity_structure.md)
+  and
+  [`plot_identity_panel()`](https://rnabioco.github.io/clover/reference/plot_identity_panel.md)
+  now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no
+  gene-copy suffix. Previously they stopped with “No Sprinzl coordinate
+  entry found” for every bundled *E. coli* tRNA. IDs with `nuc-` still
+  work ([\#31](https://github.com/rnabioco/clover/issues/31)).
+
 - [`diff_sprinzl()`](https://rnabioco.github.io/clover/reference/diff_sprinzl.md)
   compares a query tRNA to a reference through their Sprinzl labels,
   classifying each reference position as a match, substitution or
@@ -58,10 +66,30 @@
   are drawn on the reference layout through Sprinzl matching.
 
 - [`plot_tRNA_diff()`](https://rnabioco.github.io/clover/reference/plot_tRNA_diff.md)
+  no longer fails on the bundled yeast and human structures, whose
+  appended CCA tail is absent from the Sprinzl tables.
+
+- [`plot_tRNA_diff()`](https://rnabioco.github.io/clover/reference/plot_tRNA_diff.md)
   draws a query tRNA on a reference cloverleaf layout and highlights the
   differences: reference positions missing from the query are empty grey
   circles, different bases are outlined, and extra query bases are
   marked on the backbone and listed in the legend.
+
+- [`plot_tRNA_structure()`](https://rnabioco.github.io/clover/reference/plot_tRNA_structure.md)
+  now grows the figure to fit long modification legends, draws positions
+  with several modifications as pie slices instead of stacked fills, and
+  draws modifications missing from the palette as dotted rings instead
+  of grey fills.
+
+- [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)
+  and
+  [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md)
+  no longer assign a MODOMICS record to a reference when its alignment
+  covers less than 80% of the MODOMICS sequence, and now report
+  identical annotations once. Short local fragments used to win ties
+  between same-amino-acid references, so for example *E. coli* Gly-TCC
+  received duplicated m5U and pseudouridine calls from unrelated Gly
+  records.
 
 - The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a
   4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8
@@ -106,6 +134,24 @@
   pairs only when `pair_col` names a column that pairs them. The
   reference must list each tRNA once. It needs the limma package
   ([\#73](https://github.com/rnabioco/clover/issues/73)).
+
+- [`identity_elements()`](https://rnabioco.github.io/clover/reference/identity_elements.md)
+  corrects several bacterial (E. coli) tRNA identity elements: tRNA-Asn
+  now carries its G34 anticodon determinant and G73 discriminator; the
+  tRNA-Gly acceptor-stem C2-G71 pair orientation is fixed and the G3-C70
+  pair added; the non-determinant position-73 entries for tRNA-Glu and
+  tRNA-Thr are removed (both are stated exceptions where N73 is not an
+  identity element); and the unsupported A73-tRNA-Met-against-IleRS and
+  U73-tRNA-Thr-against-ValRS antideterminants are removed
+  ([\#35](https://github.com/rnabioco/clover/issues/35)).
+
+- [`tidy_deseq_results()`](https://rnabioco.github.io/clover/reference/tidy_deseq_results.md)
+  gains a `name` argument for extracting a single model coefficient,
+  which is the only way to reach an interaction term. A design such as
+  `~ genotype + charge_status + genotype:charge_status` carries
+  differential charging in its interaction coefficient, and no
+  `contrast` specification refers to it. Exactly one of `contrast` or
+  `name` must be supplied.
 
 ## clover 0.1.0
 
