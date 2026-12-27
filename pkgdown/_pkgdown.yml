@@ -11,6 +11,10 @@ navbar:
     articles:
       text: Articles
       menu:
+      - text: What clover is for
+        href: articles/purpose.html
+      - text: Design principles for clover
+        href: articles/design-principles.html
       - text: Plotting modification heatmaps
         href: articles/heatmap.html
       - text: Modification rewiring analysis
@@ -117,6 +121,8 @@ reference:
 articles:
   - title: Articles
     contents:
+    - articles/purpose
+    - articles/design-principles
     - articles/heatmap
     - articles/rewiring
     - articles/structure
