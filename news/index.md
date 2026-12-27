@@ -1,6 +1,6 @@
 # Changelog
 
-## clover 0.1.0.9000 (development version)
+## clover 0.2.0
 
 - A new article, “How clover numbers tRNA positions”, explains how the
   bundled *E. coli* and T4 Sprinzl coordinates are made, which positions
@@ -17,6 +17,13 @@
   anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns
   globally (`-g`). No other *E. coli* or T4 tRNA changes
   ([\#40](https://github.com/rnabioco/clover/issues/40)).
+
+- The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a
+  4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8
+  of 87 *E. coli* tRNAs and 1 of 8 T4 tRNAs), as GtRNAdb does. The fix
+  is in `assign_sprinzl()` in `data-raw/sprinzl.R`. The bundled T5 and
+  yeast tables, and tRNAs with a variable arm, are not yet regenerated
+  ([\#43](https://github.com/rnabioco/clover/issues/43)).
 
 - [`build_coldata()`](https://rnabioco.github.io/clover/reference/build_coldata.md)
   and
@@ -36,18 +43,20 @@
   Tables of charging, base-calling error and odds ratios are optional
   ([\#75](https://github.com/rnabioco/clover/issues/75)).
 
-- [`plot_identity_structure()`](https://rnabioco.github.io/clover/reference/plot_identity_structure.md)
-  and
-  [`plot_identity_panel()`](https://rnabioco.github.io/clover/reference/plot_identity_panel.md)
-  now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no
-  gene-copy suffix. Previously they stopped with “No Sprinzl coordinate
-  entry found” for every bundled *E. coli* tRNA. IDs with `nuc-` still
-  work ([\#31](https://github.com/rnabioco/clover/issues/31)).
-
 - [`diff_sprinzl()`](https://rnabioco.github.io/clover/reference/diff_sprinzl.md)
   compares a query tRNA to a reference through their Sprinzl labels,
   classifying each reference position as a match, substitution or
   deletion and listing query-only positions as insertions.
+
+- [`identity_elements()`](https://rnabioco.github.io/clover/reference/identity_elements.md)
+  corrects several bacterial (E. coli) tRNA identity elements: tRNA-Asn
+  now carries its G34 anticodon determinant and G73 discriminator; the
+  tRNA-Gly acceptor-stem C2-G71 pair orientation is fixed and the G3-C70
+  pair added; the non-determinant position-73 entries for tRNA-Glu and
+  tRNA-Thr are removed (both are stated exceptions where N73 is not an
+  identity element); and the unsupported A73-tRNA-Met-against-IleRS and
+  U73-tRNA-Thr-against-ValRS antideterminants are removed
+  ([\#35](https://github.com/rnabioco/clover/issues/35)).
 
 - [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)
   and
@@ -58,6 +67,24 @@
   bundled *E. coli* reference, 14 tRNAs gain a Gm in the D-loop and no
   other annotation changes
   ([\#60](https://github.com/rnabioco/clover/issues/60)).
+
+- [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)
+  and
+  [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md)
+  no longer assign a MODOMICS record to a reference when its alignment
+  covers less than 80% of the MODOMICS sequence, and now report
+  identical annotations once. Short local fragments used to win ties
+  between same-amino-acid references, so for example *E. coli* Gly-TCC
+  received duplicated m5U and pseudouridine calls from unrelated Gly
+  records.
+
+- [`plot_identity_structure()`](https://rnabioco.github.io/clover/reference/plot_identity_structure.md)
+  and
+  [`plot_identity_panel()`](https://rnabioco.github.io/clover/reference/plot_identity_panel.md)
+  now find tRNAs in Sprinzl tables whose IDs have no `nuc-` prefix or no
+  gene-copy suffix. Previously they stopped with “No Sprinzl coordinate
+  entry found” for every bundled *E. coli* tRNA. IDs with `nuc-` still
+  work ([\#31](https://github.com/rnabioco/clover/issues/31)).
 
 - [`plot_tRNA_diff()`](https://rnabioco.github.io/clover/reference/plot_tRNA_diff.md)
   gains `modifications` and `mod_palette` arguments so that query
@@ -80,23 +107,6 @@
   with several modifications as pie slices instead of stacked fills, and
   draws modifications missing from the palette as dotted rings instead
   of grey fills.
-
-- [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)
-  and
-  [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md)
-  no longer assign a MODOMICS record to a reference when its alignment
-  covers less than 80% of the MODOMICS sequence, and now report
-  identical annotations once. Short local fragments used to win ties
-  between same-amino-acid references, so for example *E. coli* Gly-TCC
-  received duplicated m5U and pseudouridine calls from unrelated Gly
-  records.
-
-- The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a
-  4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8
-  of 87 *E. coli* tRNAs and 1 of 8 T4 tRNAs), as GtRNAdb does. The fix
-  is in `assign_sprinzl()` in `data-raw/sprinzl.R`. The bundled T5 and
-  yeast tables, and tRNAs with a variable arm, are not yet regenerated
-  ([\#43](https://github.com/rnabioco/clover/issues/43)).
 
 - [`plot_tRNA_structure()`](https://rnabioco.github.io/clover/reference/plot_tRNA_structure.md)
   gains a new bundled organism, “GCE suppressor tRNAs”, with cloverleaf
@@ -134,16 +144,6 @@
   pairs only when `pair_col` names a column that pairs them. The
   reference must list each tRNA once. It needs the limma package
   ([\#73](https://github.com/rnabioco/clover/issues/73)).
-
-- [`identity_elements()`](https://rnabioco.github.io/clover/reference/identity_elements.md)
-  corrects several bacterial (E. coli) tRNA identity elements: tRNA-Asn
-  now carries its G34 anticodon determinant and G73 discriminator; the
-  tRNA-Gly acceptor-stem C2-G71 pair orientation is fixed and the G3-C70
-  pair added; the non-determinant position-73 entries for tRNA-Glu and
-  tRNA-Thr are removed (both are stated exceptions where N73 is not an
-  identity element); and the unsupported A73-tRNA-Met-against-IleRS and
-  U73-tRNA-Thr-against-ValRS antideterminants are removed
-  ([\#35](https://github.com/rnabioco/clover/issues/35)).
 
 - [`tidy_deseq_results()`](https://rnabioco.github.io/clover/reference/tidy_deseq_results.md)
   gains a `name` argument for extracting a single model coefficient,
