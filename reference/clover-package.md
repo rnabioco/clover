@@ -20,6 +20,9 @@ Useful links:
 
 Authors:
 
+- Jay Hesselberth <jay.hesselberth@cuanschutz.edu>
+  ([ORCID](https://orcid.org/0000-0002-6299-179X))
+
 - Jill Bilodeaux <jill.bilodeuax@cuanschutz.edu>
   ([ORCID](https://orcid.org/0000-0002-1326-7092))
 
@@ -28,5 +31,5 @@ Authors:
 
 Other contributors:
 
-- RNA Bioscience Initiative ([ROR](https://ror.org/03wmf1y16)) \[funder,
-  copyright holder\]
+- RNA Bioscience Initiative (ROR: 03wmf1y16,
+  `https://ror.org/03wmf1y16`) \[funder, copyright holder\]
