@@ -5,12 +5,18 @@
 #' contains count matrices as assays, tRNA metadata as rowData, and
 #' sample metadata as colData.
 #'
+#' If a sample has no charging file and other samples do, the function warns,
+#' names the sample and the file, and leaves the sample out of the counts. See
+#' [read_pipeline_results()] for how the other result types are handled.
+#'
 #' @param config_path Path to a pipeline `config.yaml` file.
 #' @param types Character vector of result types to load. Valid values:
 #'   `"charging"`, `"bcerror"`, `"odds_ratios"`.
 #' @param sample_info An optional data frame with a `sample_id` column and
 #'   additional experimental factor columns (e.g., `condition`, `replicate`).
-#'   If `NULL`, a minimal colData is created from sample names.
+#'   If `NULL`, a minimal colData is created from sample names. Every sample
+#'   in the pipeline output must have a row, or the function stops with an
+#'   error. Rows can be in any order, and rows for other samples are ignored.
 #' @param min_count Minimum total count across all samples for a tRNA
 #'   to be retained in count matrices. Default `10`.
 #'

@@ -212,6 +212,10 @@ plot_mod_heatmap(
 )
 ```
 
+The columns are Sprinzl positions, a shared numbering that lets you compare the same
+place in different tRNAs. To see how clover assigns them and which ones need care,
+see the [position numbering article](https://rnabioco.github.io/clover/articles/position-numbering.html).
+
 ## Modification annotations from MODOMICS
 
 The [MODOMICS](https://genesilico.pl/modomics/) database catalogs known RNA

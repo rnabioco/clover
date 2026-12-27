@@ -1,10 +1,16 @@
 # clover 0.1.0.9000 (development version)
 
+* A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).
+
 * The bundled *E. coli* K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns globally (`-g`). No other *E. coli* or T4 tRNA changes (#40).
+
+* `build_coldata()` and `create_clover()`, which attach a sample sheet (`sample_info`) to the counts, stop with an error that names any sample the sheet is missing. In clover 0.1.0, a missing or mistyped `sample_id` gave later samples their neighbor's condition, with no warning, so analyses that used an incomplete sheet should be rerun (#63).
 
 * `create_clover_from_tables()` makes a clover object from your own tables: one of read counts and one of samples. You can use it for tRNA data generated without the aa-tRNA-seq pipeline, including data with no charging measurements (charging is the fraction of a tRNA that carries an amino acid). Tables of charging, base-calling error and odds ratios are optional (#75).
 
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
+
+* `modomics_mods()` and `fetch_modomics_mods()` now return Gm (2'-O-methylguanosine), which they had skipped for every organism. MODOMICS lists Gm under a full-width number sign but writes an ASCII `#` in its sequences, so the two never matched. With the bundled *E. coli* reference, 14 tRNAs gain a Gm in the D-loop and no other annotation changes (#60).
 
 * `plot_tRNA_diff()` gains `modifications` and `mod_palette` arguments so that query modifications (for example from `modomics_mods()`) are drawn on the reference layout through Sprinzl matching.
 
@@ -13,6 +19,10 @@
 * The bundled *E. coli* K-12 and T4 Sprinzl coordinates now number a 4-nucleotide variable loop 44, 45, 46, 48 instead of 44, 46, 47, 48 (8 of 87 *E. coli* tRNAs and 1 of 8 T4 tRNAs), as GtRNAdb does. The fix is in `assign_sprinzl()` in `data-raw/sprinzl.R`. The bundled T5 and yeast tables, and tRNAs with a variable arm, are not yet regenerated (#43).
 
 * `plot_tRNA_structure()` gains a new bundled organism, "GCE suppressor tRNAs", with cloverleaf structures for the *Methanosarcina* pyrrolysyl-tRNA and *Methanocaldococcus jannaschii* tyrosyl-tRNA amber suppressors used in genetic code expansion. Use `structure_trnas("GCE suppressor tRNAs")` to list them.
+
+* `read_bedmethyl()` numbers the first base of a tRNA 1, so heatmaps made from `modkit pileup` files show each modification on the right base. clover 0.1.0 numbered it 0, which put each modification one base too early: the pseudouridine at 55 in *E. coli* tRNA-Glu-TTC appeared at 54. Check any heatmap you made by following [Plotting modification heatmaps](https://rnabioco.github.io/clover/articles/heatmap.html#from-modkit-pileup-bedmethyl) with clover 0.1.0 or a development version without this change. If its script has no line that adds 1 to `pos`, remake the heatmap. If it has that line, the heatmap is right; delete the line before you rerun the script, or the new heatmap will be one base too late (#65).
+
+* `read_pipeline_results()` and `create_clover()`, which load the pipeline's output files, warn when a file is missing for some samples and name each sample and file. In clover 0.1.0, they left those samples out with no warning (#67).
 
 # clover 0.1.0
 

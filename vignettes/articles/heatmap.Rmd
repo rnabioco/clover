@@ -505,7 +505,9 @@ plot_mod_heatmap(
 `read_bedmethyl()` reads the 18-column bedMethyl format produced by
 `modkit pileup`. The `percent_mod` column contains the percentage of reads
 with a given modification at each position, which can be compared across
-conditions.
+conditions. bedMethyl files count positions from 0; `read_bedmethyl()` returns
+`pos` counted from 1, so it joins to the Sprinzl coordinates directly. Do not
+add 1 yourself.
 
 ```{r}
 #| label: modkit-pileup
