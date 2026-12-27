@@ -51,3 +51,7 @@ se <- create_clover(clover_example("ecoli/config.yaml"))
 SummarizedExperiment::assay(se, "counts")[1:3, ]
 SummarizedExperiment::colData(se)
 }
+\seealso{
+\code{\link[=create_clover_from_tables]{create_clover_from_tables()}} for data generated without the
+pipeline.
+}

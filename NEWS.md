@@ -6,6 +6,8 @@
 
 * `build_coldata()` and `create_clover()`, which attach a sample sheet (`sample_info`) to the counts, stop with an error that names any sample the sheet is missing. In clover 0.1.0, a missing or mistyped `sample_id` gave later samples their neighbor's condition, with no warning, so analyses that used an incomplete sheet should be rerun (#63).
 
+* `create_clover_from_tables()` makes a clover object from your own tables: one of read counts and one of samples. You can use it for tRNA data generated without the aa-tRNA-seq pipeline, including data with no charging measurements (charging is the fraction of a tRNA that carries an amino acid). Tables of charging, base-calling error and odds ratios are optional (#75).
+
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `modomics_mods()` and `fetch_modomics_mods()` now return Gm (2'-O-methylguanosine), which they had skipped for every organism. MODOMICS lists Gm under a full-width number sign but writes an ASCII `#` in its sequences, so the two never matched. With the bundled *E. coli* reference, 14 tRNAs gain a Gm in the D-loop and no other annotation changes (#60).
