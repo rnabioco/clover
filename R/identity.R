@@ -511,6 +511,19 @@ plot_identity_panel <- function(
     numeric(1)
   )
 
+  # A drawing can start above 0, to fit its amino acid label
+  tops <- vapply(
+    svg_docs,
+    function(doc) {
+      vb <- strsplit(
+        xml2::xml_attr(xml2::xml_root(doc), "viewBox"),
+        "\\s+"
+      )[[1]]
+      as.numeric(vb[2])
+    },
+    numeric(1)
+  )
+
   # Grid layout
   n <- length(trnas)
   if (is.null(ncol)) {
@@ -559,7 +572,7 @@ plot_identity_panel <- function(
         "translate(",
         x_offset,
         ",",
-        y_offset + label_h,
+        y_offset + label_h - tops[i],
         ")"
       )
     )
