@@ -23,6 +23,12 @@ Create a count matrix with two columns per sample (charged and uncharged),
 suitable for a DESeq2 interaction design that tests for differences in
 charging ratios between conditions.
 }
+\details{
+With DESeq2's default scaling, that design reports how each tRNA's charging
+changed compared with the other tRNAs. A change that all tRNAs share is
+scaled away. Use \code{\link[=test_charging_diffs]{test_charging_diffs()}} to test charging changes that
+include it.
+}
 \examples{
 results <- read_pipeline_results(
   clover_example("ecoli/config.yaml"),

@@ -11,12 +11,18 @@ navbar:
     articles:
       text: Articles
       menu:
+      - text: What clover is for
+        href: articles/purpose.html
+      - text: Design principles for clover
+        href: articles/design-principles.html
       - text: Plotting modification heatmaps
         href: articles/heatmap.html
       - text: Modification rewiring analysis
         href: articles/rewiring.html
       - text: Plotting tRNA structures
         href: articles/structure.html
+      - text: How clover numbers tRNA positions
+        href: articles/position-numbering.html
 
 reference:
   - title: Read
@@ -46,6 +52,7 @@ reference:
     - prepare_rewiring_matrix
     - run_deseq
     - tabulate_deseq
+    - test_charging_diffs
     - tidy_deseq_results
 
   - title: Plot
@@ -70,6 +77,7 @@ reference:
   - title: Structure
     contents:
     - default_mod_palette
+    - plot_tRNA_diff
     - plot_tRNA_structure
     - structure_html
     - structure_organisms
@@ -103,6 +111,7 @@ reference:
     - aa_colors
     - charging_colors
     - clover_example
+    - diff_sprinzl
     - dna_to_rna_anticodon
     - shorten_trna_names
     - list_pipeline_files
@@ -112,6 +121,9 @@ reference:
 articles:
   - title: Articles
     contents:
+    - articles/purpose
+    - articles/design-principles
     - articles/heatmap
     - articles/rewiring
     - articles/structure
+    - articles/position-numbering

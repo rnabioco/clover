@@ -31,23 +31,59 @@ R package for analyzing and visualizing nanopore tRNA sequencing data.
 
 **Repository**: https://github.com/rnabioco/clover
 **Organization**: RNA Bioscience Initiative, University of Colorado Anschutz
-**Status**: Active development (v0.0.0.9000)
+**Status**: Active development (v0.1.0.9000)
 
 ### Purpose
 
-clover provides tools for:
-- Differential expression analysis of tRNAs
-- Base-calling error rate analysis and visualization
-- tRNA modification detection and comparison
-- Visualization including heatmaps and secondary structure diagrams
+clover turns processed tRNA sequencing data into comparisons and figures. It
+starts where the
+[aa-tRNA-seq pipeline](https://github.com/rnabioco/aa-tRNA-seq-pipeline) ends,
+and helps people answer four questions:
+- Which tRNAs became more or less abundant?
+- Which tRNAs changed how much of them carries an amino acid (charging)?
+- Where along a tRNA is there evidence that a chemical modification changed?
+- Which modifications tend to occur together on the same molecule?
+
+Its developers are its main users today. Expect that to widen to people with
+very different levels of experience, some of whom will run AI-written code that
+they cannot check themselves.
+
+**Objective:** anyone can compare any tRNA with any other, position by position,
+across organisms, organelles and conditions, and clover says plainly where a
+comparison stops making sense. Three goals lead there:
+1. Adding an organism is routine.
+2. Every figure works for every organism.
+3. The limits are written down.
+
+Full version: `vignettes/articles/purpose.Rmd`
+
+### Design Principles
+
+Use these to plan new work. They are a guide, not a list of fixes to make to
+existing code. The reason for each one is in
+`vignettes/articles/design-principles.Rmd`.
+
+1. Build for the aa-tRNA-seq pipeline first, and leave room for other data.
+2. Name and explain every input once, in one place.
+3. Keep loading separate from analysis.
+4. Fail loudly: say when a file, sample or tRNA is missing.
+5. Never let biological or genomic variability vanish silently: say when a tRNA
+   or a position is left out.
+6. Say which question each statistic answers.
+7. Say when a comparison is not sound.
+8. Let a plot accept several kinds of input, and make it say which one it shows.
+9. Make a saved image explain itself.
+10. Make the easiest path the correct one, for every organism.
+11. Organize the documentation around the user's question.
+12. Give one starting path.
 
 ### Data Model
 
-The package uses `SummarizedExperiment::RangedSummarizedExperiment` to store:
-- `counts`: Expression levels per tRNA
-- `bcerror`: Base-calling error rates per tRNA and position
-- Reference sequences (FASTA)
-- Modification annotations
+`create_clover()` returns a `SummarizedExperiment::SummarizedExperiment` with:
+- `counts`: the only assay, reads per tRNA and sample
+- `colData`: the sample table
+- `metadata`: separate tables for charging, base-calling error rates and odds
+  ratios, plus the pipeline configuration and the reference sequences
 
 ## Development
 

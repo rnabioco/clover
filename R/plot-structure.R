@@ -296,7 +296,386 @@ structure_html <- function(svg_path) {
   ))
 }
 
+#' Plot a query tRNA on a reference cloverleaf, highlighting differences
+#'
+#' Draws the bundled cloverleaf for a reference tRNA and overlays how a
+#' query tRNA differs from it, so that several queries share one layout.
+#' Positions are matched through Sprinzl labels (see [diff_sprinzl()]):
+#'
+#' - A reference position missing from the query is drawn as an empty grey
+#'   circle with no letter.
+#' - A position with a different base shows the query base, outlined.
+#' - A query base with no reference position cannot sit in the reference
+#'   layout, so it is marked by a small dot on the backbone and listed in
+#'   the legend. Inserted bases at the 5' end are placed at the first
+#'   nucleotide and those at the 3' end at the last.
+#'
+#' Nothing in the reference layout moves; bases that match are drawn as in
+#' [plot_tRNA_structure()].
+#'
+#' Modifications of the query are carried onto the reference layout through
+#' the same Sprinzl matching. A modified query base that has no reference
+#' position (an insertion) cannot be drawn and is reported in a message.
+#'
+#' @inheritParams plot_tRNA_structure
+#' @param modifications A tibble with columns `pos` (1-based position in the
+#'   **query** tRNA sequence) and `mod1` (short modification name), such as
+#'   [modomics_mods()] output filtered to the query tRNA. The positions are
+#'   translated to the reference layout.
+#' @param trna,organism The bundled reference structure, as in
+#'   [plot_tRNA_structure()].
+#' @param position_markers Logical; if `TRUE` (default), draw small grey
+#'   numbers at Sprinzl positions 10, 20, 30, ... Unlike
+#'   [plot_tRNA_structure()], these are Sprinzl labels, not sequence indices.
+#' @param reference_coords,query_coords Tibbles of Sprinzl coordinates as
+#'   returned by [read_sprinzl_coords()]. The reference positions must
+#'   correspond to the nucleotides of the bundled structure.
+#' @param reference_id,query_id The `trna_id` of the reference and query tRNA
+#'   within their coordinate tables.
+#'
+#' @return The path to the annotated SVG file (invisibly).
+#'
+#' @export
+#'
+#' @examples
+#' \donttest{
+#' ecoli <- read_sprinzl_coords(
+#'   clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+#' )
+#' t4 <- read_sprinzl_coords(
+#'   clover_example("sprinzl/phageT4_global_coords.tsv.gz")
+#' )
+#' plot_tRNA_diff(
+#'   "tRNA-Gly-TCC",
+#'   "Escherichia coli",
+#'   reference_coords = ecoli,
+#'   reference_id = "tRNA-Gly-UCC-1-1",
+#'   query_coords = t4,
+#'   query_id = "tRNA-Gly-UCC"
+#' )
+#' }
+plot_tRNA_diff <- function(
+  trna,
+  organism,
+  reference_coords,
+  reference_id,
+  query_coords,
+  query_id,
+  modifications = NULL,
+  output = NULL,
+  mod_palette = NULL,
+  position_markers = TRUE
+) {
+  rlang::check_installed("jsonlite", reason = "to read structure metadata.")
+
+  diff <- diff_sprinzl(reference_coords, reference_id, query_coords, query_id)
+  ref_mods <- map_mods_to_reference(modifications, diff)
+
+  base_svg <- plot_tRNA_structure(
+    trna,
+    organism,
+    modifications = ref_mods,
+    mod_palette = mod_palette,
+    position_markers = FALSE
+  )
+  metadata <- jsonlite::fromJSON(
+    file.path(structure_org_dir(organism), paste0(trna, ".json")),
+    simplifyVector = TRUE
+  )
+  nucs <- metadata$nucleotides
+  check_diff_matches_structure(diff$reference, nucs, trna, reference_id)
+
+  svg_doc <- xml2::read_xml(base_svg)
+  if (position_markers) {
+    labels <- diff$reference$sprinzl_label[match(nucs$pos, diff$reference$pos)]
+    svg_doc <- add_position_markers(svg_doc, nucs, labels = labels)
+  }
+  svg_doc <- add_diff_marks(svg_doc, nucs, diff)
+
+  legend_y <- 0
+  if (!is.null(ref_mods) && nrow(ref_mods) > 0) {
+    mod_legend <- xml2::xml_find_first(svg_doc, ".//*[@id='clover-legend']")
+    xml2::xml_set_attr(mod_legend, "id", "clover-mod-legend")
+    legend_y <- 15 + 14 * dplyr::n_distinct(ref_mods$mod1) + 10
+  }
+  svg_doc <- add_diff_legend(
+    svg_doc,
+    metadata,
+    diff,
+    reference_id,
+    query_id,
+    legend_y
+  )
+  svg_doc <- extend_viewbox_height(svg_doc, "clover-legend")
+
+  if (is.null(output)) {
+    output <- tempfile(fileext = ".svg")
+  }
+  xml2::write_xml(svg_doc, output)
+
+  invisible(output)
+}
+
 # Internal helpers -------------------------------------------------------------
+
+diff_colors <- c(
+  deletion = "#999999",
+  substitution = "#D55E00",
+  insertion = "#0072B2"
+)
+
+extend_viewbox_height <- function(svg_doc, group_id) {
+  root <- xml2::xml_root(svg_doc)
+  group <- xml2::xml_find_first(root, sprintf(".//*[@id='%s']", group_id))
+  viewbox <- xml2::xml_attr(root, "viewBox")
+  if (inherits(group, "xml_missing") || is.na(viewbox)) {
+    return(svg_doc)
+  }
+  top <- as.numeric(sub(
+    ".*, *([0-9.]+)\\)$",
+    "\\1",
+    xml2::xml_attr(group, "transform")
+  ))
+  ys <- suppressWarnings(as.numeric(xml2::xml_attr(
+    xml2::xml_children(group),
+    "y"
+  )))
+  parts <- as.numeric(strsplit(viewbox, "\\s+")[[1]])
+  parts[4] <- max(parts[4], top + max(ys, 0, na.rm = TRUE) + 10)
+  xml2::xml_set_attr(root, "viewBox", paste(parts, collapse = " "))
+  svg_doc
+}
+
+map_mods_to_reference <- function(modifications, diff) {
+  if (is.null(modifications)) {
+    return(NULL)
+  }
+  ref_pos <- diff$reference$pos[match(
+    modifications$pos,
+    diff$reference$query_pos
+  )]
+  lost <- is.na(ref_pos)
+  if (any(lost)) {
+    cli::cli_inform(c(
+      "!" = "{sum(lost)} modification{?s} not drawn: no matching reference
+        position.",
+      "i" = "Query position{?s} {modifications$pos[lost]}."
+    ))
+  }
+  modifications$pos <- ref_pos
+  modifications[!lost, ]
+}
+
+check_diff_matches_structure <- function(reference, nucs, trna, reference_id) {
+  struct_base <- chartr("T", "U", toupper(nucs$base))
+  in_ref <- nucs$pos %in% reference$pos
+
+  # The bundled structures end in a CCA tail that genomic tables lack
+  extra <- !in_ref
+  tail_ok <- !any(extra) ||
+    (all(nucs$pos[extra] > max(reference$pos)) &&
+      paste(struct_base[extra], collapse = "") %in% c("CCA", "CA", "A"))
+  ref_base <- reference$ref_base[match(nucs$pos, reference$pos)]
+  bad <- if (tail_ok) {
+    in_ref & ref_base != struct_base
+  } else {
+    is.na(ref_base) | ref_base != struct_base
+  }
+  if (any(bad)) {
+    cli::cli_abort(c(
+      "{.arg reference_coords} does not match the {.val {trna}} structure.",
+      "x" = "{sum(bad)} of {length(bad)} position{?s} differ between
+        {.val {reference_id}} and the bundled cloverleaf.",
+      "i" = "Check that {.arg reference_id} is the same tRNA as {.arg trna}."
+    ))
+  }
+  invisible(NULL)
+}
+
+find_nuc_tspan <- function(tspans, nuc) {
+  for (ts in tspans) {
+    tx <- as.numeric(xml2::xml_attr(ts, "x"))
+    ty <- as.numeric(xml2::xml_attr(ts, "y"))
+    if (
+      !is.na(tx) &&
+        !is.na(ty) &&
+        abs(tx - nuc$x) < 0.01 &&
+        abs(ty - nuc$y) < 0.01
+    ) {
+      return(ts)
+    }
+  }
+  NULL
+}
+
+add_diff_marks <- function(svg_doc, nucs, diff) {
+  root <- xml2::xml_root(svg_doc)
+  tspans <- xml2::xml_find_all(root, ".//d1:tspan", xml2::xml_ns(svg_doc))
+  group <- xml2::xml_add_child(root, "g", id = "clover-diff")
+
+  changed <- diff$reference[diff$reference$status != "match", ]
+  for (i in seq_len(nrow(changed))) {
+    nuc <- find_nuc(nucs, changed$pos[i])
+    if (is.null(nuc)) {
+      next
+    }
+    status <- changed$status[i]
+    ts <- find_nuc_tspan(tspans, nuc)
+    if (!is.null(ts)) {
+      if (status == "deletion") {
+        xml2::xml_text(ts) <- ""
+      } else {
+        xml2::xml_text(ts) <- changed$query_base[i]
+        xml2::xml_set_attr(ts, "fill", diff_colors[["substitution"]])
+      }
+    }
+    xml2::xml_add_child(
+      group,
+      "circle",
+      cx = as.character(nuc$x + nuc_x_offset),
+      cy = as.character(nuc$y + nuc_y_offset),
+      r = "4.3",
+      fill = if (status == "deletion") "#FFFFFF" else "none",
+      stroke = diff_colors[[status]],
+      "stroke-width" = if (status == "deletion") "1" else "0.7",
+      "stroke-dasharray" = if (status == "deletion") "1.8,1.4" else NULL
+    )
+  }
+
+  ins <- diff$insertions
+  for (i in seq_len(nrow(ins))) {
+    before <- find_nuc(nucs, ins$after_pos[i])
+    after <- find_nuc(nucs, ins$after_pos[i] + 1L)
+    if (is.null(before) && is.null(after)) {
+      next
+    }
+    x <- mean(c(before$x, after$x))
+    y <- mean(c(before$y, after$y))
+    xml2::xml_add_child(
+      group,
+      "circle",
+      cx = as.character(x + nuc_x_offset),
+      cy = as.character(y + nuc_y_offset),
+      r = "2",
+      fill = diff_colors[["insertion"]],
+      stroke = "#FFFFFF",
+      "stroke-width" = "0.6"
+    )
+  }
+
+  svg_doc
+}
+
+add_diff_legend <- function(
+  svg_doc,
+  metadata,
+  diff,
+  reference_id,
+  query_id,
+  y_start = 0
+) {
+  root <- xml2::xml_root(svg_doc)
+  legend <- xml2::xml_add_child(
+    root,
+    "g",
+    id = "clover-legend",
+    transform = sprintf(
+      "translate(%.0f, %.0f)",
+      metadata$width + 10,
+      20 + y_start
+    )
+  )
+  font <- "Helvetica, Arial, sans-serif"
+  y <- 0
+
+  add_text <- function(label, x, y, size, bold = FALSE) {
+    xml2::xml_add_child(
+      legend,
+      "text",
+      x = as.character(x),
+      y = as.character(y),
+      "font-size" = as.character(size),
+      "font-weight" = if (bold) "bold" else "normal",
+      "font-family" = font,
+      label
+    )
+  }
+
+  add_text(paste("Query:", query_id), 0, y, 10, bold = TRUE)
+  y <- y + 13
+  add_text(paste("Reference:", reference_id), 0, y, 9)
+  y <- y + 18
+
+  n_del <- sum(diff$reference$status == "deletion")
+  n_sub <- sum(diff$reference$status == "substitution")
+  n_ins <- nrow(diff$insertions)
+
+  entries <- list(
+    list("deletion", sprintf("Absent in query (%d)", n_del), n_del),
+    list("substitution", sprintf("Different base (%d)", n_sub), n_sub),
+    list("insertion", sprintf("Extra in query (%d)", n_ins), n_ins)
+  )
+  for (e in entries) {
+    kind <- e[[1]]
+    if (e[[3]] == 0) {
+      next
+    }
+    if (kind == "insertion") {
+      xml2::xml_add_child(
+        legend,
+        "circle",
+        cx = "6",
+        cy = as.character(y - 3),
+        r = "2.5",
+        fill = diff_colors[["insertion"]]
+      )
+    } else {
+      xml2::xml_add_child(
+        legend,
+        "circle",
+        cx = "6",
+        cy = as.character(y - 3),
+        r = "5",
+        fill = if (kind == "deletion") "#FFFFFF" else "none",
+        stroke = diff_colors[[kind]],
+        "stroke-width" = if (kind == "deletion") "1" else "0.7",
+        "stroke-dasharray" = if (kind == "deletion") "1.8,1.4" else NULL
+      )
+    }
+    add_text(e[[2]], 16, y, 9)
+    y <- y + 14
+  }
+
+  ins <- diff$insertions
+  for (i in seq_len(nrow(ins))) {
+    after <- if (is.na(ins$after_label[i])) {
+      "5' end"
+    } else {
+      paste("after", ins$after_label[i])
+    }
+    add_text(
+      sprintf("+%s (%s) %s", ins$query_base[i], ins$sprinzl_label[i], after),
+      16,
+      y,
+      8
+    )
+    y <- y + 11
+  }
+
+  viewbox <- xml2::xml_attr(root, "viewBox")
+  if (!is.na(viewbox)) {
+    parts <- as.numeric(strsplit(viewbox, "\\s+")[[1]])
+    if (length(parts) == 4) {
+      xml2::xml_set_attr(
+        root,
+        "viewBox",
+        paste(parts[1], parts[2], parts[3] + 140, parts[4])
+      )
+    }
+  }
+
+  svg_doc
+}
 
 # R2R SVGs use font-size 7.1 Helvetica. The text x/y attributes give the
 # left baseline of the character. These offsets shift to the visual center
@@ -374,7 +753,6 @@ restyle_base_svg <- function(svg_doc) {
 }
 
 add_mod_circles <- function(svg_doc, nucs, modifications, palette) {
-  svg_ns <- xml2::xml_ns(svg_doc)
   root <- xml2::xml_root(svg_doc)
 
   # Create a group for modification circles (inserted at position 0, behind text)
@@ -385,32 +763,63 @@ add_mod_circles <- function(svg_doc, nucs, modifications, palette) {
     .where = 0
   )
 
-  for (i in seq_len(nrow(modifications))) {
-    mod_pos <- modifications$pos[i]
-    mod_name <- modifications$mod1[i]
-
-    nuc <- find_nuc(nucs, mod_pos)
+  # One drawing per position: several modifications share it as pie slices
+  modifications <- unique(modifications[, c("pos", "mod1")])
+  for (pos in unique(modifications$pos)) {
+    nuc <- find_nuc(nucs, pos)
     if (is.null(nuc)) {
       next
     }
-    color <- palette[mod_name]
-    if (is.na(color) || is.null(color)) {
-      color <- "#999999"
+    cx <- nuc$x + nuc_x_offset
+    cy <- nuc$y + nuc_y_offset
+    mods <- modifications$mod1[modifications$pos == pos]
+    for (k in seq_along(mods)) {
+      add_mod_slice(mod_group, cx, cy, k, length(mods), palette[mods[k]])
     }
-
-    xml2::xml_add_child(
-      mod_group,
-      "circle",
-      cx = as.character(nuc$x + nuc_x_offset),
-      cy = as.character(nuc$y + nuc_y_offset),
-      r = "4.3",
-      fill = color,
-      "fill-opacity" = "0.6",
-      stroke = "none"
-    )
   }
 
   svg_doc
+}
+
+# Modifications missing from the palette are drawn as a dotted ring, not a
+# fill, so they cannot be mistaken for a real colour class.
+unknown_mod_style <- list(stroke = "#555555", dash = "1,1.2")
+
+add_mod_slice <- function(group, cx, cy, k, n, color, r = 4.3) {
+  known <- !is.na(color)
+  attrs <- if (known) {
+    list(fill = unname(color), "fill-opacity" = "0.6", stroke = "none")
+  } else {
+    list(
+      fill = "none",
+      stroke = unknown_mod_style$stroke,
+      "stroke-width" = "0.8",
+      "stroke-dasharray" = unknown_mod_style$dash
+    )
+  }
+  if (n == 1) {
+    do.call(
+      xml2::xml_add_child,
+      c(list(group, "circle", cx = cx, cy = cy, r = r), attrs)
+    )
+    return(invisible(NULL))
+  }
+  a0 <- -pi / 2 + 2 * pi * (k - 1) / n
+  a1 <- -pi / 2 + 2 * pi * k / n
+  d <- sprintf(
+    "M %.2f %.2f L %.2f %.2f A %.2f %.2f 0 %d 1 %.2f %.2f Z",
+    cx,
+    cy,
+    cx + r * cos(a0),
+    cy + r * sin(a0),
+    r,
+    r,
+    as.integer(a1 - a0 > pi),
+    cx + r * cos(a1),
+    cy + r * sin(a1)
+  )
+  do.call(xml2::xml_add_child, c(list(group, "path", d = d), attrs))
+  invisible(NULL)
 }
 
 recolor_text <- function(svg_doc, nucs, text_colors) {
@@ -765,18 +1174,29 @@ add_structure_legend <- function(
 
       for (mod in mod_types) {
         color <- mod_palette[mod]
-        if (is.na(color) || is.null(color)) {
-          color <- "#999999"
+        if (is.na(color)) {
+          xml2::xml_add_child(
+            legend_group,
+            "circle",
+            cx = "6",
+            cy = as.character(y_offset - 3),
+            r = "5",
+            fill = "none",
+            stroke = unknown_mod_style$stroke,
+            "stroke-width" = "0.8",
+            "stroke-dasharray" = unknown_mod_style$dash
+          )
+        } else {
+          xml2::xml_add_child(
+            legend_group,
+            "circle",
+            cx = "6",
+            cy = as.character(y_offset - 3),
+            r = "5",
+            fill = color,
+            "fill-opacity" = "0.6"
+          )
         }
-        xml2::xml_add_child(
-          legend_group,
-          "circle",
-          cx = "6",
-          cy = as.character(y_offset - 3),
-          r = "5",
-          fill = color,
-          "fill-opacity" = "0.6"
-        )
         xml2::xml_add_child(
           legend_group,
           "text",
@@ -968,10 +1388,11 @@ add_structure_legend <- function(
     parts <- as.numeric(strsplit(viewbox, "\\s+")[[1]])
     if (length(parts) == 4) {
       new_width <- parts[3] + 120
+      new_height <- max(parts[4], legend_y + y_offset + 10)
       xml2::xml_set_attr(
         root,
         "viewBox",
-        paste(parts[1], parts[2], new_width, parts[4])
+        paste(parts[1], parts[2], new_width, new_height)
       )
     }
   }
@@ -1121,7 +1542,7 @@ remove_extra_aa_text <- function(svg_doc, nucs) {
   }
 }
 
-add_position_markers <- function(svg_doc, nucs) {
+add_position_markers <- function(svg_doc, nucs, labels = NULL) {
   root <- xml2::xml_root(svg_doc)
 
   marker_group <- xml2::xml_add_child(
@@ -1130,8 +1551,18 @@ add_position_markers <- function(svg_doc, nucs) {
     id = "clover-position-markers"
   )
 
-  max_pos <- max(nucs$pos)
-  marker_positions <- seq(10, max_pos, by = 10)
+  # With `labels` (one Sprinzl label per row of `nucs`), mark the nucleotides
+  # labelled 10, 20, ... rather than every 10th sequence index.
+  if (is.null(labels)) {
+    marker_positions <- seq(10, max(nucs$pos), by = 10)
+    marker_text <- as.character(marker_positions)
+  } else {
+    wanted <- as.character(seq(10, 100, by = 10))
+    hit <- match(wanted, labels)
+    hit <- hit[!is.na(hit)]
+    marker_positions <- nucs$pos[hit]
+    marker_text <- labels[hit]
+  }
 
   offset <- 10
 
@@ -1145,7 +1576,8 @@ add_position_markers <- function(svg_doc, nucs) {
   n_candidates <- 12
   angles <- seq(0, 2 * pi, length.out = n_candidates + 1)[-(n_candidates + 1)]
 
-  for (pos in marker_positions) {
+  for (i in seq_along(marker_positions)) {
+    pos <- marker_positions[i]
     nuc <- find_nuc(nucs, pos)
     if (is.null(nuc)) {
       next
@@ -1181,7 +1613,7 @@ add_position_markers <- function(svg_doc, nucs) {
       "text-anchor" = "middle",
       "dominant-baseline" = "central",
       fill = "#666666",
-      as.character(pos)
+      marker_text[i]
     )
   }
 

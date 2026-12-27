@@ -88,6 +88,40 @@ test_that("build_coldata merges sample info", {
   expect_equal(coldata$condition, c("wt", "mut"))
 })
 
+test_that("build_coldata matches sample info in any order with extra rows", {
+  sample_info <- data.frame(
+    sample_id = c("s3", "other", "s1", "s2"),
+    condition = c("c", "z", "a", "b")
+  )
+
+  mat <- matrix(1:6, nrow = 2, dimnames = list(NULL, c("s1", "s2", "s3")))
+  coldata <- build_coldata(mat, sample_info)
+  expect_equal(rownames(coldata), colnames(mat))
+  expect_equal(coldata$sample_id, c("s1", "s2", "s3"))
+  expect_equal(coldata$condition, c("a", "b", "c"))
+
+  mat <- matrix(1:12, nrow = 2)
+  colnames(mat) <- paste0(
+    rep(c("s1", "s2", "s3"), each = 2),
+    c("_charged", "_uncharged")
+  )
+  coldata <- build_coldata(mat, sample_info)
+  expect_equal(rownames(coldata), colnames(mat))
+  expect_equal(coldata$sample_id, rep(c("s1", "s2", "s3"), each = 2))
+  expect_equal(coldata$condition, rep(c("a", "b", "c"), each = 2))
+})
+
+test_that("build_coldata errors when sample info is missing samples", {
+  sample_info <- data.frame(sample_id = c("S1", "s2"), condition = c("a", "b"))
+
+  mat <- matrix(1:6, nrow = 2, dimnames = list(NULL, c("s1", "s2", "s3")))
+  expect_snapshot(build_coldata(mat, sample_info), error = TRUE)
+
+  mat <- matrix(1:4, nrow = 2)
+  colnames(mat) <- c("s1_charged", "s1_uncharged")
+  expect_snapshot(build_coldata(mat, sample_info), error = TRUE)
+})
+
 test_that("run_deseq and tidy_deseq_results work end-to-end", {
   skip_if_not_installed("DESeq2")
 
