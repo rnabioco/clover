@@ -41,7 +41,10 @@ organisms, falls back to \code{\link[=fetch_modomics_mods]{fetch_modomics_mods()
 If a MODOMICS sequence is named-matched to candidate reference
 tRNAs but no candidate alignment reaches \code{min_identity}, a
 warning is emitted naming the subtype, anticodon, MODOMICS
-sequence length, and best observed identity. This surfaces
+sequence length, and best observed identity and coverage. A match
+must also cover at least 80\% of the MODOMICS sequence, so a short
+local fragment cannot assign modifications to the wrong tRNA.
+Identical annotations are reported once. This surfaces
 silent skips (e.g., for non-canonical tRNAs or curated
 references that diverge from MODOMICS) so they are visible
 rather than dropped without notice.
