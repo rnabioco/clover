@@ -103,6 +103,13 @@ test_that("create_clover errors when sample_info is missing a sample", {
   )
 })
 
+test_that("create_clover without charging data points to the table function", {
+  expect_snapshot(
+    create_clover(clover_example("ecoli/config.yaml"), types = "bcerror"),
+    error = TRUE
+  )
+})
+
 test_that("create_clover loads FASTA into metadata", {
   config_path <- clover_example("ecoli/config.yaml")
 

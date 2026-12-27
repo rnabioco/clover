@@ -20,6 +20,7 @@ export(compute_odds_ratios)
 export(compute_ror)
 export(compute_ror_isodecoder)
 export(create_clover)
+export(create_clover_from_tables)
 export(create_reference_table)
 export(default_mod_palette)
 export(diff_sprinzl)
@@ -82,13 +83,18 @@ export(summarize_by_genome)
 export(summarize_mod_calls)
 export(tabulate_deseq)
 export(tertiary_contacts)
+export(test_charging_diffs)
 export(tidy_deseq_results)
 export(trna_regions)
 import(ggplot2)
-importFrom(cli,cli_abort)
-importFrom(cli,cli_inform)
-importFrom(cli,cli_warn)
-importFrom(rlang,":=")
-importFrom(rlang,.data)
-importFrom(rlang,check_installed)
+importFrom(cli,
+  cli_abort,
+  cli_inform,
+  cli_warn
+)
+importFrom(rlang,
+  ":=",
+  .data,
+  check_installed
+)
 useDynLib(clover, .registration = TRUE)

@@ -310,7 +310,7 @@ test_that("every plot says what it shows and leaves out", {
     ))
     expect_match(
       paste(full, collapse = ""),
-      "clover\\W.*0\\.1\\.0",
+      paste0("clover\\W.*", utils::packageVersion("clover")),
       info = name
     )
   }

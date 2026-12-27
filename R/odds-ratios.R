@@ -309,7 +309,7 @@ compute_ror <- function(
   agg_fun = mean
 ) {
   lifecycle::deprecate_warn(
-    "0.2.0",
+    "0.3.0",
     "compute_ror()",
     "compute_ror_isodecoder()"
   )

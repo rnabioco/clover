@@ -20,6 +20,6 @@
       . <- read_counts(clover_example("ecoli/counts.tsv"))
     Condition
       Warning:
-      `read_counts()` was deprecated in clover 0.2.0.
+      `read_counts()` was deprecated in clover 0.3.0.
       i Please use `readr::read_tsv()` instead.
 

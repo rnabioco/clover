@@ -29,6 +29,6 @@
       . <- trna_regions()
     Condition
       Warning:
-      `trna_regions()` was deprecated in clover 0.2.0.
+      `trna_regions()` was deprecated in clover 0.3.0.
       i Use the `region` column of `read_sprinzl_coords()` instead.
 

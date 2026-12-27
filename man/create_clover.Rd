@@ -33,7 +33,7 @@ path to a saved one. If \code{NULL}, clover works out what it can from the
 names and the config's FASTA. \code{organism} is then always \code{NA}.}
 }
 \value{
-A \link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::SummarizedExperiment} with:
+A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} with:
 \itemize{
 \item \strong{assay "counts"}: abundance count matrix (charged + uncharged)
 \item \strong{colData}: sample metadata
@@ -46,7 +46,7 @@ length of its entry in the FASTA, including any adapters
 }
 \description{
 Read a pipeline configuration file and load all result types into a
-\link[SummarizedExperiment:SummarizedExperiment-class]{SummarizedExperiment::SummarizedExperiment} object. The returned object
+\link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} object. The returned object
 contains count matrices as assays, tRNA metadata as rowData, and
 sample metadata as colData.
 }
@@ -60,4 +60,8 @@ se <- create_clover(clover_example("ecoli/config.yaml"))
 SummarizedExperiment::assay(se, "counts")[1:3, ]
 SummarizedExperiment::colData(se)
 SummarizedExperiment::rowData(se)
+}
+\seealso{
+\code{\link[=create_clover_from_tables]{create_clover_from_tables()}} for data generated without the
+pipeline.
 }
