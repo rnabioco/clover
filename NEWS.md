@@ -1,5 +1,9 @@
 # clover 0.2.0.9000 (development version)
 
+* `modomics_mods()` and `fetch_modomics_mods()` now give one warning that names the MODOMICS sequences matching no tRNA in the FASTA, up to 10 of them, instead of one warning for each. The bundled *E. coli* tRNAs gave 104 warnings (#82).
+
+* `plot_tRNA_structure()` now puts each modification on the right base when `modifications` lists another gene copy than the one drawn. For example, MODOMICS lists human tRNA-Ala-AGC-11-1, which has one base more than the drawn tRNA-Ala-AGC-1-1, so marks after position 17 landed one base too far. A message says which modifications moved, which can't be placed, and how many belong to other tRNAs.
+
 * Two new articles: "Worked example: human tRNAs" goes from pipeline results to figures, with made-up measurements, and "Adding a new organism" goes from tRNA sequences to an organism you can plot in clover, with mouse as the example (#40).
 
 * The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.

@@ -36,18 +36,15 @@ alignment. No internet connection is required for organisms
 included in the package (see \code{\link[=modomics_organisms]{modomics_organisms()}}). For other
 organisms, falls back to \code{\link[=fetch_modomics_mods]{fetch_modomics_mods()}}.
 }
-\section{Alignment warnings}{
+\section{Modifications left out}{
 
-If a MODOMICS sequence is named-matched to candidate reference
-tRNAs but no candidate alignment reaches \code{min_identity}, a
-warning is emitted naming the subtype, anticodon, MODOMICS
-sequence length, and best observed identity and coverage. A match
-must also cover at least 80\% of the MODOMICS sequence, so a short
-local fragment cannot assign modifications to the wrong tRNA.
-Identical annotations are reported once. This surfaces
-silent skips (e.g., for non-canonical tRNAs or curated
-references that diverge from MODOMICS) so they are visible
-rather than dropped without notice.
+MODOMICS lists one sequence per tRNA. clover gives its modifications to the
+most similar tRNA in the FASTA with the same amino acid. The alignment must
+cover at least 80\% of the MODOMICS sequence, with at least \code{min_identity}
+identical bases. A sequence that matches no tRNA this well is left out, and
+a warning names it. This happens, for example, to mitochondrial tRNAs when
+the FASTA has only nuclear ones: add the mitochondrial tRNAs to the FASTA to
+get their modifications. Identical annotations are reported once.
 }
 
 \examples{

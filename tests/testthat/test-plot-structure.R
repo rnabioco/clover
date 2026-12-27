@@ -375,6 +375,7 @@ test_that("plot_tRNA_diff carries query modifications onto the reference", {
   diff <- diff_sprinzl(ecoli, "tRNA-Gly-UCC-1-1", t4, "tRNA-Gly-UCC")
   matched <- diff$reference[!is.na(diff$reference$query_pos), ]
   mods <- tibble::tibble(
+    ref = "phage-tRNA-Gly-TCC",
     pos = matched$query_pos[c(3, 10)],
     mod1 = c("m1A", "D")
   )
@@ -552,4 +553,83 @@ test_that("check_diff_matches_structure accepts a CCA tail missing from the refe
     check_diff_matches_structure(reference, nucs, "x", "y"),
     error = TRUE
   )
+})
+
+# Sequence positions of the filled circles in a drawing
+drawn_mods <- function(svg, trna, organism) {
+  nucs <- jsonlite::fromJSON(
+    file.path(structure_org_dir(organism), paste0(trna, ".json"))
+  )$nucleotides
+  circles <- xml2::xml_find_all(
+    xml2::read_xml(svg),
+    ".//*[@id='clover-modifications']/*[local-name()='circle']"
+  )
+  x <- as.numeric(xml2::xml_attr(circles, "cx")) - nuc_x_offset
+  y <- as.numeric(xml2::xml_attr(circles, "cy")) - nuc_y_offset
+  vapply(
+    seq_along(x),
+    \(i) as.integer(nucs$pos[which.min((nucs$x - x[i])^2 + (nucs$y - y[i])^2)]),
+    integer(1)
+  )
+}
+
+test_that("modifications of another gene copy move by Sprinzl position", {
+  # tRNA-Ala-AGC-11-1 has one base more in the D loop than the drawn 1-1
+  mods <- dplyr::tibble(
+    ref = "tRNA-Ala-AGC-11-1",
+    pos = c(10L, 17L, 34L, 58L),
+    mod1 = c("m2G", "D", "I", "m1A")
+  )
+
+  expect_snapshot(
+    svg <- plot_tRNA_structure(
+      "tRNA-Ala-AGC",
+      "Homo sapiens",
+      modifications = mods
+    )
+  )
+
+  expect_equal(
+    drawn_mods(svg, "tRNA-Ala-AGC", "Homo sapiens"),
+    c(10L, 33L, 57L)
+  )
+})
+
+test_that("modifications of the drawn copy stay where they are", {
+  mods <- dplyr::tibble(
+    ref = c("tRNA-Phe-GAA-1-1", "tRNA-Phe-GAA-1-3", NA, "my_tRNA"),
+    pos = c(10L, 16L, 34L, 58L),
+    mod1 = "D"
+  )
+
+  expect_no_message(
+    svg <- plot_tRNA_structure(
+      "tRNA-Phe-GAA",
+      "Homo sapiens",
+      modifications = mods
+    )
+  )
+  expect_equal(drawn_mods(svg, "tRNA-Phe-GAA", "Homo sapiens"), mods$pos)
+})
+
+test_that("modifications that can't be placed on the drawn copy are named", {
+  mods <- dplyr::tibble(
+    ref = c(
+      "tRNA-Ala-AGC-1-1",
+      "tRNA-Ala-AGC-99-1",
+      "tRNA-Gly-GCC-1-1",
+      "mito-tRNA-Ala-TGC"
+    ),
+    pos = 10L,
+    mod1 = "m2G"
+  )
+
+  expect_snapshot(
+    svg <- plot_tRNA_structure(
+      "tRNA-Ala-AGC",
+      "Homo sapiens",
+      modifications = mods
+    )
+  )
+  expect_equal(drawn_mods(svg, "tRNA-Ala-AGC", "Homo sapiens"), 10L)
 })

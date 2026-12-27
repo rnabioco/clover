@@ -31,7 +31,7 @@ available tRNAs.}
 \item{modifications}{A tibble with columns \code{pos} (1-based
 position in the tRNA sequence) and \code{mod1} (short modification
 name, e.g., \code{"m1A"}). Output of \code{\link[=modomics_mods]{modomics_mods()}} works
-directly after filtering to the tRNA of interest.}
+directly. If it has a \code{ref} column with tRNA names, see "Gene copies".}
 
 \item{outlines}{A tibble with columns \code{pos} (1-based position)
 and \code{group} (category name for palette lookup). Draws circle
@@ -83,6 +83,23 @@ Modifications are shown as colored filled circles behind
 nucleotide letters; outlines are shown as colored circle borders;
 linkages are drawn as Bezier curve arcs between position pairs.
 }
+\section{Gene copies}{
+
+A drawing shows one gene copy, such as human tRNA-Ala-AGC-1-1, and another
+copy can have more or fewer bases. When \code{modifications} has a \code{ref} column,
+clover moves each modification of another copy to the base with the same
+Sprinzl position on the drawing, and says so in a message. It skips the
+modifications of other tRNAs, such as tRNA-Phe-GAA. It also leaves out, and
+names, a modification when:
+\itemize{
+\item clover has no Sprinzl positions for that gene copy.
+\item the drawing has no base at that Sprinzl position, or a different base.
+}
+
+Rows whose \code{ref} is \code{NA}, and names that don't look like tRNA-Ala-AGC, are
+drawn at \code{pos} as given.
+}
+
 \section{Data shown}{
 
 A drawing that comes with clover. The marks on it are the tables you give:

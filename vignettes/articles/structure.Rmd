@@ -82,8 +82,9 @@ structure_html(svg)
 
 Modifications are shown as colored filled circles behind nucleotide letters.
 The `modifications` argument takes a tibble with `pos` and `mod1` columns.
-Output from `modomics_mods()` works directly after filtering to the tRNA of
-interest.
+Output from `modomics_mods()` works directly. A drawing shows one gene copy of a
+tRNA, so clover moves modifications listed for another copy to the same Sprinzl
+position on the drawing, and tells you when it does.
 
 ```{r}
 #| label: mods-setup
