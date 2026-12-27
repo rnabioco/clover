@@ -28,7 +28,7 @@ data should be hosted externally and downloaded
 
 **Repository**: <https://github.com/rnabioco/clover> **Organization**:
 RNA Bioscience Initiative, University of Colorado Anschutz **Status**:
-Active development (v0.2.0)
+Active development (v0.2.0.9000)
 
 ### Purpose
 
