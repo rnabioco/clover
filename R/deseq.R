@@ -120,7 +120,9 @@ charging_count_matrix <- function(charging_data, min_count = 10) {
 #'   [charging_count_matrix()].
 #' @param sample_info An optional data frame with a `sample_id` column and
 #'   additional experimental factor columns (e.g., `condition`, `replicate`).
-#'   If `NULL`, a minimal data frame is created from column names.
+#'   If `NULL`, a minimal data frame is created from column names. Every
+#'   sample in `count_matrix` must have a row, or the function stops with an
+#'   error. Rows can be in any order, and rows for other samples are ignored.
 #'
 #' @return A data frame with row names matching `colnames(count_matrix)`.
 #'
@@ -161,6 +163,16 @@ build_coldata <- function(count_matrix, sample_info = NULL) {
   # Merge user-supplied sample info
   if (!is.null(sample_info)) {
     sample_info <- as.data.frame(sample_info)
+
+    # merge() moves unmatched samples to the end, which would misalign rows
+    missing_ids <- setdiff(coldata$sample_id, sample_info[["sample_id"]])
+    if (length(missing_ids) > 0) {
+      cli_abort(c(
+        "{.arg sample_info} must have a row for every sample in the counts.",
+        "x" = "Missing from the {.field sample_id} column: {.val {missing_ids}}."
+      ))
+    }
+
     coldata <- merge(
       coldata,
       sample_info,

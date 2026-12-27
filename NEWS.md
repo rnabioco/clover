@@ -50,6 +50,8 @@
 
 * `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
 
+* `build_coldata()` and `create_clover()`, which attach a sample sheet (`sample_info`) to the counts, stop with an error that names any sample the sheet is missing. In clover 0.1.0, a missing or mistyped `sample_id` gave later samples their neighbor's condition, with no warning, so analyses that used an incomplete sheet should be rerun (#63).
+
 * `diff_sprinzl()` compares a query tRNA to a reference through their Sprinzl labels, classifying each reference position as a match, substitution or deletion and listing query-only positions as insertions.
 
 * `prep_mod_heatmap()` and `order_sprinzl_positions()` now put positions in the order they occur from 5' to 3'. Heatmaps of tRNAs with different lengths could show insertions such as `20a` after `22`, and both functions scrambled the variable arm (`e` positions). Heatmap columns and chord diagram sectors move for *E. coli*, T4 and T5; values do not change (#40).

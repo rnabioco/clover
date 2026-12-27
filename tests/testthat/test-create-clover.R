@@ -81,6 +81,28 @@ test_that("create_clover with sample_info merges metadata", {
   expect_equal(sort(unique(cd$condition)), c("ctl", "inf"))
 })
 
+test_that("create_clover errors when sample_info is missing a sample", {
+  sample_info <- data.frame(
+    sample_id = c(
+      "wt-15-ctl-02",
+      "wt-15-ctl-03",
+      "wt-15-inf-01",
+      "wt-15-inf-02",
+      "wt-15-inf-03"
+    ),
+    condition = c("ctl", "ctl", "inf", "inf", "inf")
+  )
+
+  expect_snapshot(
+    create_clover(
+      clover_example("ecoli/config.yaml"),
+      types = "charging",
+      sample_info = sample_info
+    ),
+    error = TRUE
+  )
+})
+
 test_that("create_clover loads FASTA into metadata", {
   config_path <- clover_example("ecoli/config.yaml")
 

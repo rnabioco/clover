@@ -20,7 +20,9 @@ create_clover(
 
 \item{sample_info}{An optional data frame with a \code{sample_id} column and
 additional experimental factor columns (e.g., \code{condition}, \code{replicate}).
-If \code{NULL}, a minimal colData is created from sample names.}
+If \code{NULL}, a minimal colData is created from sample names. Every sample
+in the pipeline output must have a row, or the function stops with an
+error. Rows can be in any order, and rows for other samples are ignored.}
 
 \item{min_count}{Minimum total count across all samples for a tRNA
 to be retained in count matrices. Default \code{10}.}
