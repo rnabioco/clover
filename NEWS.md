@@ -1,5 +1,7 @@
 # clover 0.1.0.9000 (development version)
 
+* Two new articles: "Worked example: human tRNAs" goes from pipeline results to figures, with made-up measurements, and "Adding a new organism" goes from tRNA sequences to an organism you can plot in clover, with mouse as the example (#40).
+
 * The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.
 
 * `plot_tRNA_structure()` and the functions that use it now show the whole amino acid label. The top of its box was cut off in every drawing.

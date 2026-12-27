@@ -13,12 +13,16 @@ navbar:
       menu:
       - text: What clover reads and makes
         href: articles/data.html
+      - text: "Worked example: human tRNAs"
+        href: articles/human.html
       - text: Plotting modification heatmaps
         href: articles/heatmap.html
       - text: Modification rewiring analysis
         href: articles/rewiring.html
       - text: Plotting tRNA structures
         href: articles/structure.html
+      - text: Adding a new organism
+        href: articles/new-organism.html
 
 reference:
   - title: Read
@@ -127,6 +131,8 @@ articles:
   - title: Articles
     contents:
     - articles/data
+    - articles/human
     - articles/heatmap
     - articles/rewiring
     - articles/structure
+    - articles/new-organism

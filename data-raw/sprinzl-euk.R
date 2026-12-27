@@ -102,14 +102,17 @@ prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
   output_path
 }
 
-# Positions 66-76 hold 11 bases. More than that after 65 means a second CCA.
+# Positions 66-76 hold 11 bases. More than that after 65, in a tRNA that ends in
+# CCACCA, means a second CCA. Without that ending the bases are an insertion, as
+# in mouse tRNA-Lys-CTT-13-1, and are left without a number.
 check_3p_end <- function(coords) {
   n_after <- coords |>
     dplyr::summarise(
       n = max(seq_index) - seq_index[match("65", sprinzl_label)],
+      doubled = endsWith(paste(residue, collapse = ""), "CCACCA"),
       .by = trna_id
     )
-  bad <- n_after$trna_id[which(n_after$n > 11)]
+  bad <- n_after$trna_id[which(n_after$n > 11 & n_after$doubled)]
   if (length(bad) > 0) {
     cli::cli_abort(
       "More than 11 bases after position 65, so CCA may be doubled: {.val {bad}}."
@@ -144,7 +147,13 @@ build_gtrnadb <- function(name, genome_dir, genome) {
     rna_anticodon = FALSE
   ) |>
     check_3p_end() |>
-    correct_sprinzl(sprinzl_corrections[[name]])
+    correct_sprinzl(sprinzl_corrections[[name]]) |>
+    # assign_sprinzl() repeats 17a when a D loop has two bases after 17; keep
+    # the first and leave the rest unnumbered, as data-raw/mito/build_draft.R
+    dplyr::mutate(
+      sprinzl_label = replace(sprinzl_label, duplicated(sprinzl_label), NA),
+      .by = trna_id
+    )
   n_input <- length(Biostrings::fasta.seqlengths(src_fasta))
   stopifnot(length(unique(coords$trna_id)) == n_input)
   fname <- paste0(name, "_global_coords.tsv.gz")

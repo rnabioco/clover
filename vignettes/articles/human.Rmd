@@ -1,0 +1,431 @@
+---
+title: "Worked example: human tRNAs"
+---
+
+```{r}
+#| include: false
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 9,
+  fig.height = 6
+)
+```
+
+This page compares human tRNAs between two conditions, from sequencing results to figures. Follow it with your own results by changing the file paths and sample names.
+
+**The measurements on this page are made up.** The tRNA names, sequences and positions are real. We planted four changes in the made-up results, so you can see whether clover finds them:
+
+1. Fewer nuclear leucine (Leu) tRNAs carry their amino acid.
+2. Two tRNAs with the same anticodon, Gly-GCC, change in opposite directions.
+3. There are three times as many reads from Arg-TCT tRNAs.
+4. Reads have fewer errors at position 34 of the Asn-GTT, Asp-GTC, His-GTG and Tyr-GTA tRNAs.
+
+## Terms
+
+- **Charged tRNA:** a tRNA carrying its amino acid.
+- **Nuclear and mitochondrial tRNAs:** human cells make tRNAs from genes in the nucleus and, separately, in mitochondria. clover starts mitochondrial names with `mito-`.
+- **tRNA name:** `tRNA-Leu-CAA-6-1` is a leucine tRNA with anticodon CAA. The numbers tell apart tRNA genes with the same anticodon.
+- **Sprinzl position:** the standard tRNA numbering, which lets you compare the same place in different tRNAs. The anticodon is at 34 to 36.
+- **Base-calling error:** a place where a read differs from the reference sequence. Modified bases often cause errors.
+
+## Load the results
+
+clover reads the output of [aa-tRNA-seq-pipeline](https://github.com/rnabioco/aa-tRNA-seq-pipeline). Give it the pipeline's `config.yaml`, and a table that says which condition each sample is from.
+
+```{r}
+#| label: setup
+#| message: false
+library(clover)
+library(dplyr)
+```
+
+```{r}
+#| label: write-run
+#| include: false
+# Write made-up results for this page. The tRNA names, sequences
+# and positions are real. Every read count and error rate is made up. The files have the names, columns and numbering of
+# aa-tRNA-seq-pipeline, so the article can read them as it would real results.
+#
+# Planted changes, treated against control:
+#   - charging of nuclear Leu tRNAs falls from 80% to 50%
+#   - charging of tRNA-Gly-GCC-1-1 rises and of tRNA-Gly-GCC-2-1 falls
+#   - reads of nuclear Arg-TCT tRNAs triple
+#   - error at position 34 falls from 30% to 10% in nuclear tRNAs for Asn, Asp,
+#     His and Tyr whose anticodon starts with G
+
+write_made_up_run <- function(dir) {
+  set.seed(1)
+  coords <- dplyr::bind_rows(lapply(
+    c("hg38_global_coords", "hg38_mito_global_coords"),
+    \(x) {
+      read_sprinzl_coords(clover_example(paste0("sprinzl/", x, ".tsv.gz")))
+    }
+  ))
+  coords <- coords[order(coords$trna_id, coords$pos), ]
+  sequences <- vapply(
+    split(coords$residue, coords$trna_id),
+    paste,
+    "",
+    collapse = ""
+  )
+  # Like the pipeline, keep the first of several identical tRNAs
+  sequences <- sequences[!duplicated(sequences)]
+  trnas <- names(sequences)
+  coords <- coords[coords$trna_id %in% trnas, ]
+
+  # Adapters as in the pipeline, which also repeats the first tRNA base
+  dir.create(dir, showWarnings = FALSE, recursive = TRUE)
+  entries <- paste0(
+    "CCTAAGAGCAAGAAGAAGCCTGG",
+    substr(sequences, 1, 1),
+    sequences,
+    "GGCTTCTTCTTGCTCTTCCAACCTTGCCTTAAAAAAAAAA"
+  )
+  Biostrings::writeXStringSet(
+    Biostrings::DNAStringSet(stats::setNames(entries, trnas)),
+    file.path(dir, "reference.fa")
+  )
+
+  samples <- c(paste0("control_", 1:3), paste0("treated_", 1:3))
+  writeLines(
+    paste0(samples, "\t/data/", samples),
+    file.path(dir, "samples.tsv")
+  )
+  writeLines(
+    c("samples: samples.tsv", "output_directory: '.'", "fasta: reference.fa"),
+    file.path(dir, "config.yaml")
+  )
+
+  nuclear <- !startsWith(trnas, "mito-")
+  mean_reads <- stats::rlnorm(length(trnas), log(1500), 0.7)
+  mean_reads[trnas %in% c("tRNA-Gly-GCC-1-1", "tRNA-Gly-GCC-2-1")] <- 2000
+
+  at_34 <- coords$sprinzl_label %in%
+    "34" &
+    grepl("^tRNA-(Asn|Asp|His|Tyr)-G", coords$trna_id)
+  usual_error <- stats::runif(nrow(coords), 0.01, 0.04)
+  # Raised in both conditions, so that these positions do not change
+  raised <- coords$sprinzl_label %in% c("26", "37", "58")
+  usual_error[raised] <- 0.2
+  usual_error[at_34] <- 0.3
+
+  for (sample in samples) {
+    treated <- startsWith(sample, "treated")
+    folder <- file.path(dir, "summary", "tables", sample)
+    dir.create(folder, recursive = TRUE, showWarnings = FALSE)
+
+    charged <- ifelse(nuclear, 0.8, 0.7)
+    expected <- mean_reads
+    if (treated) {
+      charged[grepl("^tRNA-Leu", trnas)] <- 0.5
+      charged[trnas == "tRNA-Gly-GCC-1-1"] <- 0.95
+      charged[trnas == "tRNA-Gly-GCC-2-1"] <- 0.65
+      up <- grepl("^tRNA-Arg-TCT", trnas)
+      expected[up] <- 3 * expected[up]
+    }
+    reads <- stats::rnbinom(length(trnas), mu = expected, size = 50)
+    n_charged <- stats::rbinom(
+      length(trnas),
+      reads,
+      stats::plogis(stats::qlogis(charged) + stats::rnorm(length(trnas), 0, 0.1))
+    )
+    readr::write_tsv(
+      tibble::tibble(
+        tRNA = trnas,
+        counts_charged = n_charged,
+        counts_uncharged = reads - n_charged,
+        cpm_charged = 1e6 * n_charged / sum(reads),
+        cpm_uncharged = 1e6 * (reads - n_charged) / sum(reads)
+      ),
+      file.path(folder, paste0(sample, ".charging.cpm.tsv.gz"))
+    )
+
+    error <- usual_error
+    if (treated) {
+      error[at_34] <- 0.1
+    }
+    covering <- reads[match(coords$trna_id, trnas)]
+    error <- stats::rbinom(nrow(coords), covering, error) / pmax(covering, 1)
+    readr::write_tsv(
+      tibble::tibble(
+        Reference = coords$trna_id,
+        Position = coords$pos,
+        Spanning_Reads = covering,
+        Bases_Mapped = covering,
+        A_Freq = 0,
+        T_Freq = 0,
+        G_Freq = 0,
+        C_Freq = 0,
+        N_freq = 0,
+        MismatchFreq = error,
+        InsertionFreq = 0,
+        DeletionFreq = 0,
+        BCErrorFreq = error,
+        MeanQual = 20
+      ),
+      file.path(folder, paste0(sample, ".bcerror.tsv.gz"))
+    )
+  }
+  file.path(dir, "config.yaml")
+}
+
+run <- file.path(tempdir(), "human-example")
+write_made_up_run(run)
+```
+
+```{r}
+#| label: samples
+#| eval: false
+run <- "path/to/pipeline/run"
+```
+
+```{r}
+#| label: sample-info
+sample_info <- tibble(
+  sample_id = c(paste0("control_", 1:3), paste0("treated_", 1:3)),
+  condition = factor(rep(c("control", "treated"), each = 3))
+)
+```
+
+Next, describe the reference, the file of tRNA sequences that the pipeline aligned the reads to. `create_reference_table()` works out which tRNA each entry is. Names that start with `mito-` are mitochondrial, and `genome = "nuclear"` fills in the rest.
+
+```{r}
+#| label: reference-table
+reference <- create_reference_table(
+  file.path(run, "reference.fa"),
+  organism = "Homo sapiens",
+  genome = "nuclear"
+)
+count(reference, genome)
+```
+
+The reference has one entry for each different sequence. Many human tRNA genes make identical tRNAs, and the pipeline keeps the first name.
+
+```{r}
+#| label: create-clover
+#| message: false
+se <- create_clover(
+  file.path(run, "config.yaml"),
+  types = c("charging", "bcerror"),
+  sample_info = sample_info,
+  reference_table = reference
+)
+charging <- S4Vectors::metadata(se)$charging |>
+  left_join(sample_info, by = "sample_id") |>
+  set_data_source("made-up charged and uncharged reads")
+```
+
+`set_data_source()` writes "made-up" under the figures. Leave it out, here and below, for your own results.
+
+## Group tRNAs by anticodon
+
+`r nrow(reference)` rows are too many for one figure, so start with one row for each anticodon. `sum_trna_groups()` adds up the reads.
+
+```{r}
+#| label: group
+by_anticodon <- sum_trna_groups(charging) |>
+  set_data_source("made-up charged and uncharged reads")
+by_anticodon |>
+  filter(sample_id == "control_1") |>
+  select(ref, counts_charged, counts_uncharged, n_trnas) |>
+  arrange(desc(n_trnas)) |>
+  head(4)
+```
+
+`n_trnas` is the number of tRNAs added up. Nuclear and mitochondrial tRNAs stay apart.
+
+Grouping also helps because many human tRNAs differ by a base or two, and it is not known how reliably nanopore reads align to the right one. `find_similar_trnas()` lists the tRNAs that are nearly the same as one with a *different* anticodon, where grouping would not hide a misplaced read.
+
+```{r}
+#| label: similar
+similar <- find_similar_trnas(file.path(run, "reference.fa"), reference)
+n_distinct(similar$name)
+head(similar, 3)
+```
+
+## Which tRNAs change in number?
+
+`run_deseq()` compares read counts between conditions with DESeq2.
+
+```{r}
+#| label: deseq
+#| message: false
+counts <- abundance_count_matrix(by_anticodon)
+changes <- run_deseq(
+  counts,
+  build_coldata(counts, sample_info),
+  design = ~condition
+) |>
+  tidy_deseq_results(contrast = c("condition", "treated", "control"))
+```
+
+```{r}
+#| label: fig-volcano
+#| fig.cap: "Made-up data. Each point is one anticodon. Points further right have more reads in treated samples, and higher points have stronger evidence."
+#| fig.height: 5
+changes |>
+  set_data_source("made-up read counts (DESeq2)", "treated - control") |>
+  plot_volcano()
+```
+
+```{r}
+#| include: false
+found <- filter(changes, significant)
+stopifnot(found$ref == "tRNA-Arg-TCT")
+```
+
+Of `r nrow(changes)` anticodons, one passes the cutoff: Arg-TCT, with `r round(2^found$log2FoldChange, 1)` times as many reads in treated samples. We planted 3 times.
+
+## Which tRNAs change in charging?
+
+`compute_charging_diffs()` takes the share of reads that are charged in each sample, averages it for each condition, and subtracts.
+
+```{r}
+#| label: fig-charging
+#| fig.cap: "Made-up data. Change in the share of charged reads for each anticodon. Bars show one standard error on each side."
+#| fig.height: 13
+charging_changes <- compute_charging_diffs(
+  by_anticodon,
+  numerator = "treated",
+  denominator = "control"
+)
+plot_charging_diffs(charging_changes)
+```
+
+```{r}
+#| include: false
+leu <- filter(charging_changes, grepl("^tRNA-Leu", ref))
+others <- filter(charging_changes, !grepl("^tRNA-Leu", ref))
+stopifnot(nrow(leu) == 5, max(leu$diff) < -0.25, max(abs(others$diff)) < 0.05)
+```
+
+The five nuclear leucine anticodons stand apart. On average, `r round(100 * mean(leu$ratio_denominator))`% of their reads are charged in control samples and `r round(100 * mean(leu$ratio_numerator))`% in treated samples. We planted 80% and 50%. No other anticodon changes by more than `r ceiling(100 * max(abs(others$diff)))` percentage points.
+
+Different enzymes charge most nuclear and mitochondrial tRNAs, so check whether a change is in one set or both. `plot_by_genome()` puts them side by side.
+
+```{r}
+#| label: fig-genome
+#| fig.cap: "Made-up data. Share of charged reads for leucine and serine tRNAs. Small dots are samples, and large dots are their mean."
+#| fig.height: 4.5
+charging |>
+  filter(amino_acid %in% c("Leu", "Ser")) |>
+  summarize_by_genome() |>
+  plot_by_genome()
+```
+
+Charging falls in nuclear leucine tRNAs, but hardly in mitochondrial ones. We planted the change in nuclear tRNAs only.
+
+## Open a group
+
+A sum can hide two tRNAs that change in opposite directions. `find_split_groups()` looks for that, starting from the change in each tRNA.
+
+```{r}
+#| label: split
+each_trna <- compute_charging_diffs(
+  charging,
+  numerator = "treated",
+  denominator = "control"
+)
+find_split_groups(each_trna) |>
+  filter(split)
+```
+
+One group is split: Gly-GCC, the one we planted. `n_up` and `n_down` count its tRNAs that go up and down. Draw them to see which.
+
+```{r}
+#| label: fig-open
+#| fig.cap: "Made-up data. Change in charging for each Gly-GCC tRNA."
+#| fig.height: 3
+each_trna |>
+  add_trna_groups() |>
+  filter(group == "tRNA-Gly-GCC") |>
+  plot_charging_diffs()
+```
+
+```{r}
+#| include: false
+gly <- filter(charging_changes, ref == "tRNA-Gly-GCC")
+stopifnot(abs(gly$diff) < 0.03)
+```
+
+Charging rises in Gly-GCC-1 and falls in Gly-GCC-2. Added together, Gly-GCC changes by only `r round(100 * gly$diff)` percentage point, so the anticodon figure above shows nothing unusual there.
+
+## Where do errors change?
+
+A change in base-calling error can point to a change in modification. Average the samples in each condition, then subtract.
+
+```{r}
+#| label: error-changes
+errors <- S4Vectors::metadata(se)$bcerror |>
+  left_join(sample_info, by = "sample_id") |>
+  summarise(mean_error = mean(error_rate), .by = c(ref, pos, condition)) |>
+  set_data_source("made-up base-calling error") |>
+  compute_bcerror_delta(delta = treated - control)
+```
+
+Load clover's table of human Sprinzl positions, nuclear and mitochondrial, to line the tRNAs up. The mitochondrial table is a draft, and its positions may change.
+
+```{r}
+#| label: coords
+coords <- bind_rows(
+  read_sprinzl_coords(clover_example("sprinzl/hg38_global_coords.tsv.gz")),
+  read_sprinzl_coords(clover_example("sprinzl/hg38_mito_global_coords.tsv.gz"))
+)
+```
+
+`prep_group_heatmap()` gives one row for each anticodon. Each cell is the mean over the tRNAs that have that position.
+
+```{r}
+#| label: fig-heatmap
+#| fig.cap: "Made-up data. Change in base-calling error for each anticodon and position. Blue is fewer errors in treated samples. Gray means that no tRNA in the row has the position."
+#| fig.width: 12
+#| fig.height: 9.5
+heatmap <- prep_group_heatmap(errors, coords)
+plot_mod_heatmap(
+  heatmap,
+  value_col = "delta",
+  ref_col = "group",
+  cluster = FALSE,
+  color_limits = c(-0.2, 0.2)
+)
+```
+
+```{r}
+#| include: false
+strong <- filter(heatmap, abs(delta) > 0.1)
+stopifnot(
+  strong$sprinzl_label == "34",
+  setequal(strong$group, paste0("tRNA-", c("Asn-GTT", "Asp-GTC", "His-GTG", "Tyr-GTA")))
+)
+```
+
+Four cells are dark blue, all at position 34: Asn-GTT, Asp-GTC, His-GTG and Tyr-GTA. Their error falls by about 20 percentage points, from the 30% to the 10% we planted.
+
+The message and the line under the heatmap say what is missing from it. A few tRNAs have bases that the standard numbering has no number for. `mito-tRNA-Ser-GCT` has no positions in the draft table because it lacks one arm of the usual tRNA shape, so it has no row.
+
+To see every base, draw the tRNAs of one amino acid. Each row is now one tRNA, and a base with no number gets its own column, marked `*`.
+
+```{r}
+#| label: fig-asn
+#| fig.cap: "Made-up data. Change in base-calling error for each nuclear asparagine tRNA. The column marked with an asterisk holds a base with no Sprinzl number."
+#| fig.width: 12
+#| fig.height: 5
+errors |>
+  filter(grepl("^tRNA-Asn", ref)) |>
+  prep_mod_heatmap(sprinzl_coords = coords) |>
+  plot_mod_heatmap(
+    value_col = "delta",
+    ref_col = "trna_label",
+    cluster = FALSE,
+    color_limits = c(-0.2, 0.2)
+  )
+```
+
+All the Asn-GTT tRNAs change at position 34. Asn-GTT-25 has an extra T, which the grouped heatmap leaves out.
+
+## Next steps
+
+- [What clover reads and makes](data.html) lists every file and which plots it feeds.
+- [Plotting modification heatmaps](heatmap.html) covers the heatmap options.
+- [Adding a new organism](new-organism.html) shows how to use clover with an organism it doesn't include.
