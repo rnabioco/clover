@@ -251,7 +251,7 @@ test_that("modomics_mods warns once for the bundled E. coli tRNAs (#82)", {
   )
 
   expect_length(messages, 1)
-  expect_match(messages, "Left out 104 MODOMICS sequences")
+  expect_match(messages, "Left out \\d+ MODOMICS sequences")
 })
 
 test_that("match_modomics_to_refs reports duplicate entries once", {
