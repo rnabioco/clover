@@ -59,4 +59,10 @@
       Error in `test_charging_diffs()`:
       ! At least 3 tRNAs need 50 reads in every sample.
       x 2 tRNAs have enough reads.
+    Code
+      run(dplyr::mutate(charging, ref = sub("-1$", "-1-uncharged", ref)))
+    Condition
+      Error in `test_charging_diffs()`:
+      ! `charging_data` must have one entry per tRNA.
+      x 1 name ends in "-uncharged", such as "tRNA-1-uncharged".
 

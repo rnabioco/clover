@@ -358,7 +358,13 @@ test_that("test_charging_diffs reports the shared drop DESeq2 scales away", {
     types = "charging"
   )$charging |>
     dplyr::filter(grepl("ctl", sample_id)) |>
-    dplyr::mutate(condition = "control")
+    # The bundled reference lists each tRNA twice
+    dplyr::mutate(ref = sub("-uncharged$", "", ref), condition = "control") |>
+    dplyr::summarise(
+      counts_charged = sum(counts_charged),
+      counts_uncharged = sum(counts_uncharged),
+      .by = c("ref", "sample_id", "condition")
+    )
   # Half of the charged reads of every tRNA become uncharged
   treated <- control |>
     dplyr::mutate(
@@ -450,28 +456,6 @@ test_that("test_charging_diffs gives the opposite sign when swapped", {
   expect_equal(up$overall$pvalue, down$overall$pvalue)
 })
 
-test_that("test_charging_diffs adds reads of -uncharged entries", {
-  skip_if_not_installed("limma")
-  charging <- made_up_charging(change = -0.5)
-  split <- dplyr::bind_rows(
-    dplyr::mutate(charging, counts_uncharged = 0),
-    dplyr::mutate(
-      charging,
-      ref = paste0(ref, "-uncharged"),
-      counts_charged = 0
-    )
-  )
-
-  expect_equal(
-    test_charging_diffs(split, numerator = "treated", denominator = "control"),
-    test_charging_diffs(
-      charging,
-      numerator = "treated",
-      denominator = "control"
-    )
-  )
-})
-
 test_that("test_charging_diffs names the tRNAs it leaves out", {
   skip_if_not_installed("limma")
   charging <- made_up_charging(change = 0) |>
@@ -505,5 +489,6 @@ test_that("test_charging_diffs explains input it can't use", {
     run(dplyr::filter(charging, sample_id != "control-3"), pair_col = "culture")
     run(dplyr::mutate(charging, sample_id = "one"))
     run(dplyr::filter(charging, ref %in% c("tRNA-1", "tRNA-2")))
+    run(dplyr::mutate(charging, ref = sub("-1$", "-1-uncharged", ref)))
   })
 })

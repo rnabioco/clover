@@ -12,7 +12,7 @@
 
 * `plot_tRNA_structure()` gains a new bundled organism, "GCE suppressor tRNAs", with cloverleaf structures for the *Methanosarcina* pyrrolysyl-tRNA and *Methanocaldococcus jannaschii* tyrosyl-tRNA amber suppressors used in genetic code expansion. Use `structure_trnas("GCE suppressor tRNAs")` to list them.
 
-* `test_charging_diffs()` tests whether charging changed between two conditions, for each tRNA and across all tRNAs together. It reports a change that every tRNA shares, which the DESeq2 charging design scales away, and also how much each tRNA changed beyond the typical tRNA. Samples are treated as pairs only when `pair_col` names a column that pairs them. It needs the limma package (#73).
+* `test_charging_diffs()` tests whether charging changed between two conditions, for each tRNA and across all tRNAs together. It reports a change that every tRNA shares, which the DESeq2 charging design scales away, and also how much each tRNA changed beyond the typical tRNA. Samples are treated as pairs only when `pair_col` names a column that pairs them. The reference must list each tRNA once. It needs the limma package (#73).
 
 # clover 0.1.0
 

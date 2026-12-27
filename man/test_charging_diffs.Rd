@@ -81,9 +81,9 @@ reads, from 0 to 1). The ratios can differ slightly from those of
 interval is a 95\% confidence interval for the change, taking the ratio in the
 \code{denominator} condition as given.
 
-Some references list a tRNA twice, as \code{X} and \code{X-uncharged}. Reads of both
-entries are added together and reported as \code{X}. \code{\link[=compute_charging_diffs]{compute_charging_diffs()}}
-uses only the reads of \code{X}.
+The reference must list each tRNA once. If it lists a tRNA twice, as \code{X} and
+\code{X-uncharged}, the function stops, because the reads of that tRNA are split
+between two entries.
 }
 \examples{
 \dontshow{if (requireNamespace("limma", quietly = TRUE)) withAutoprint(\{ # examplesIf}
@@ -91,10 +91,17 @@ results <- read_pipeline_results(
   clover_example("ecoli/config.yaml"),
   types = "charging"
 )
-charging <- results$charging
-charging$condition <- ifelse(
-  grepl("ctl", charging$sample_id), "ctl", "inf"
-)
+# The example data lists each tRNA twice, so add its reads up first
+charging <- results$charging |>
+  dplyr::mutate(
+    ref = sub("-uncharged$", "", ref),
+    condition = ifelse(grepl("ctl", sample_id), "ctl", "inf")
+  ) |>
+  dplyr::summarise(
+    counts_charged = sum(counts_charged),
+    counts_uncharged = sum(counts_uncharged),
+    .by = c(ref, sample_id, condition)
+  )
 res <- test_charging_diffs(
   charging,
   numerator = "inf",

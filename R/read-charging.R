@@ -274,9 +274,9 @@ compute_charging_diffs <- function(
 #' interval is a 95% confidence interval for the change, taking the ratio in the
 #' `denominator` condition as given.
 #'
-#' Some references list a tRNA twice, as `X` and `X-uncharged`. Reads of both
-#' entries are added together and reported as `X`. [compute_charging_diffs()]
-#' uses only the reads of `X`.
+#' The reference must list each tRNA once. If it lists a tRNA twice, as `X` and
+#' `X-uncharged`, the function stops, because the reads of that tRNA are split
+#' between two entries.
 #'
 #' @param charging_data A tibble from [read_charging_multi()] with an added
 #'   condition column. Must contain `ref`, `counts_charged`,
@@ -327,10 +327,17 @@ compute_charging_diffs <- function(
 #'   clover_example("ecoli/config.yaml"),
 #'   types = "charging"
 #' )
-#' charging <- results$charging
-#' charging$condition <- ifelse(
-#'   grepl("ctl", charging$sample_id), "ctl", "inf"
-#' )
+#' # The example data lists each tRNA twice, so add its reads up first
+#' charging <- results$charging |>
+#'   dplyr::mutate(
+#'     ref = sub("-uncharged$", "", ref),
+#'     condition = ifelse(grepl("ctl", sample_id), "ctl", "inf")
+#'   ) |>
+#'   dplyr::summarise(
+#'     counts_charged = sum(counts_charged),
+#'     counts_uncharged = sum(counts_uncharged),
+#'     .by = c(ref, sample_id, condition)
+#'   )
 #' res <- test_charging_diffs(
 #'   charging,
 #'   numerator = "inf",
@@ -361,6 +368,15 @@ test_charging_diffs <- function(
     cli_abort(
       "Column{?s} {.val {missing_cols}} not found in {.arg charging_data}."
     )
+  }
+
+  doubled <- unique(grep("-uncharged$", charging_data$ref, value = TRUE))
+  if (length(doubled) > 0) {
+    cli_abort(c(
+      "{.arg charging_data} must have one entry per tRNA.",
+      "x" = "{length(doubled)} name{?s} end{?s/} in {.val -uncharged},
+        such as {.val {doubled[1]}}."
+    ))
   }
 
   charging_data <- charging_data |>
@@ -494,15 +510,8 @@ charging_log_odds <- function(
   min_count,
   call = rlang::caller_env()
 ) {
-  counts <- charging_data |>
-    dplyr::mutate(ref = sub("-uncharged$", "", .data$ref)) |>
-    dplyr::summarise(
-      charged = sum(.data$counts_charged),
-      uncharged = sum(.data$counts_uncharged),
-      .by = c("ref", "sample_id")
-    )
   as_matrix <- function(col) {
-    wide <- counts |>
+    wide <- charging_data |>
       dplyr::select("ref", "sample_id", dplyr::all_of(col)) |>
       tidyr::pivot_wider(
         names_from = "sample_id",
@@ -513,8 +522,8 @@ charging_log_odds <- function(
     rownames(mat) <- wide$ref
     mat
   }
-  charged <- as_matrix("charged")
-  uncharged <- as_matrix("uncharged")
+  charged <- as_matrix("counts_charged")
+  uncharged <- as_matrix("counts_uncharged")
 
   enough <- rowSums(charged + uncharged < min_count) == 0
   left_out <- rownames(charged)[!enough]
