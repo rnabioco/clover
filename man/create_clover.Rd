@@ -50,6 +50,11 @@ Read a pipeline configuration file and load all result types into a
 contains count matrices as assays, tRNA metadata as rowData, and
 sample metadata as colData.
 }
+\details{
+If a sample has no charging file and other samples do, the function warns,
+names the sample and the file, and leaves the sample out of the counts. See
+\code{\link[=read_pipeline_results]{read_pipeline_results()}} for how the other result types are handled.
+}
 \examples{
 se <- create_clover(clover_example("ecoli/config.yaml"))
 SummarizedExperiment::assay(se, "counts")[1:3, ]

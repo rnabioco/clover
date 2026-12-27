@@ -5,6 +5,10 @@
 #' contains count matrices as assays, tRNA metadata as rowData, and
 #' sample metadata as colData.
 #'
+#' If a sample has no charging file and other samples do, the function warns,
+#' names the sample and the file, and leaves the sample out of the counts. See
+#' [read_pipeline_results()] for how the other result types are handled.
+#'
 #' @param config_path Path to a pipeline `config.yaml` file.
 #' @param types Character vector of result types to load. Valid values:
 #'   `"charging"`, `"bcerror"`, `"odds_ratios"`.

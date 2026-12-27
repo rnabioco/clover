@@ -152,3 +152,24 @@ test_that("read_mod_annotations is deprecated", {
   path <- clover_example("ecoli/mod_annotations.tsv")
   expect_snapshot(. <- read_mod_annotations(path))
 })
+
+test_that("create_clover keeps conditions right when a counts file is missing", {
+  tmp <- withr::local_tempdir()
+  file.copy(clover_example("ecoli"), tmp, recursive = TRUE)
+  config_path <- file.path(tmp, "ecoli", "config.yaml")
+  sample_info <- read_pipeline_config(config_path)$samples["sample_id"]
+  sample_info$condition <- substr(sample_info$sample_id, 7, 9)
+  file.remove(list_pipeline_files(
+    read_pipeline_config(config_path),
+    types = "charging"
+  )$path[[1]])
+
+  expect_warning(
+    se <- create_clover(config_path, sample_info = sample_info),
+    sample_info$sample_id[[1]],
+    fixed = TRUE
+  )
+
+  expect_equal(colnames(se), sort(sample_info$sample_id[-1]))
+  expect_equal(se$condition, substr(colnames(se), 7, 9))
+})
