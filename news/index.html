@@ -19,7 +19,9 @@
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
+    <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
@@ -49,6 +51,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9000" id="clover-0109000-development-version">clover 0.1.0.9000 (development version)<a class="anchor" aria-label="anchor" href="#clover-0109000-development-version"></a></h2>
 <ul><li><p>A new article, “How clover numbers tRNA positions”, explains how the bundled <em>E. coli</em> and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (<a href="https://github.com/rnabioco/clover/issues/40" class="external-link">#40</a>).</p></li>
+<li><p>Two new articles, “What clover is for” and “Design principles for clover”, describe who clover is for, what it does today, its goals, and the principles that guide changes to it.</p></li>
 <li><p>The bundled <em>E. coli</em> K-12 Sprinzl coordinates now label tRNA-Thr-CGU-1-2 correctly. <code>cmalign</code> had aligned it locally, which shifted every label after Sprinzl position 14, including the anticodon, and left 9 bases unlabeled; <code>data-raw/sprinzl.R</code> now aligns globally (<code>-g</code>). No other <em>E. coli</em> or T4 tRNA changes (<a href="https://github.com/rnabioco/clover/issues/40" class="external-link">#40</a>).</p></li>
 <li><p><code><a href="../reference/build_coldata.html">build_coldata()</a></code> and <code><a href="../reference/create_clover.html">create_clover()</a></code>, which attach a sample sheet (<code>sample_info</code>) to the counts, stop with an error that names any sample the sheet is missing. In clover 0.1.0, a missing or mistyped <code>sample_id</code> gave later samples their neighbor’s condition, with no warning, so analyses that used an incomplete sheet should be rerun (<a href="https://github.com/rnabioco/clover/issues/63" class="external-link">#63</a>).</p></li>
 <li><p><code><a href="../reference/create_clover_from_tables.html">create_clover_from_tables()</a></code> makes a clover object from your own tables: one of read counts and one of samples. You can use it for tRNA data generated without the aa-tRNA-seq pipeline, including data with no charging measurements (charging is the fraction of a tRNA that carries an amino acid). Tables of charging, base-calling error and odds ratios are optional (<a href="https://github.com/rnabioco/clover/issues/75" class="external-link">#75</a>).</p></li>

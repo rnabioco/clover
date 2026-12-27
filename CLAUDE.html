@@ -19,7 +19,9 @@
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/heatmap.html">Plotting modification heatmaps</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/purpose.html">What clover is for</a></li>
+    <li><a class="dropdown-item" href="articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="articles/structure.html">Plotting tRNA structures</a></li>
     <li><a class="dropdown-item" href="articles/position-numbering.html">How clover numbers tRNA positions</a></li>
@@ -59,14 +61,33 @@
 </div>
 <div class="section level2">
 <h2 id="project-overview">Project Overview<a class="anchor" aria-label="anchor" href="#project-overview"></a></h2>
-<p><strong>Repository</strong>: <a href="https://github.com/rnabioco/clover" class="external-link uri">https://github.com/rnabioco/clover</a> <strong>Organization</strong>: RNA Bioscience Initiative, University of Colorado Anschutz <strong>Status</strong>: Active development (v0.0.0.9000)</p>
+<p><strong>Repository</strong>: <a href="https://github.com/rnabioco/clover" class="external-link uri">https://github.com/rnabioco/clover</a> <strong>Organization</strong>: RNA Bioscience Initiative, University of Colorado Anschutz <strong>Status</strong>: Active development (v0.1.0.9000)</p>
 <div class="section level3">
 <h3 id="purpose">Purpose<a class="anchor" aria-label="anchor" href="#purpose"></a></h3>
-<p>clover provides tools for: - Differential expression analysis of tRNAs - Base-calling error rate analysis and visualization - tRNA modification detection and comparison - Visualization including heatmaps and secondary structure diagrams</p>
+<p>clover turns processed tRNA sequencing data into comparisons and figures. It starts where the <a href="https://github.com/rnabioco/aa-tRNA-seq-pipeline" class="external-link">aa-tRNA-seq pipeline</a> ends, and helps people answer four questions: - Which tRNAs became more or less abundant? - Which tRNAs changed how much of them carries an amino acid (charging)? - Where along a tRNA is there evidence that a chemical modification changed? - Which modifications tend to occur together on the same molecule?</p>
+<p>Its developers are its main users today. Expect that to widen to people with very different levels of experience, some of whom will run AI-written code that they cannot check themselves.</p>
+<p><strong>Objective:</strong> anyone can compare any tRNA with any other, position by position, across organisms, organelles and conditions, and clover says plainly where a comparison stops making sense. Three goals lead there: 1. Adding an organism is routine. 2. Every figure works for every organism. 3. The limits are written down.</p>
+<p>Full version: <code>vignettes/articles/purpose.Rmd</code></p>
 </div>
 <div class="section level3">
+<h3 id="design-principles">Design Principles<a class="anchor" aria-label="anchor" href="#design-principles"></a></h3>
+<p>Use these to plan new work. They are a guide, not a list of fixes to make to existing code. The reason for each one is in <code>vignettes/articles/design-principles.Rmd</code>.</p>
+<ol style="list-style-type: decimal"><li>Build for the aa-tRNA-seq pipeline first, and leave room for other data.</li>
+<li>Name and explain every input once, in one place.</li>
+<li>Keep loading separate from analysis.</li>
+<li>Fail loudly: say when a file, sample or tRNA is missing.</li>
+<li>Never let biological or genomic variability vanish silently: say when a tRNA or a position is left out.</li>
+<li>Say which question each statistic answers.</li>
+<li>Say when a comparison is not sound.</li>
+<li>Let a plot accept several kinds of input, and make it say which one it shows.</li>
+<li>Make a saved image explain itself.</li>
+<li>Make the easiest path the correct one, for every organism.</li>
+<li>Organize the documentation around the user’s question.</li>
+<li>Give one starting path.</li>
+</ol></div>
+<div class="section level3">
 <h3 id="data-model">Data Model<a class="anchor" aria-label="anchor" href="#data-model"></a></h3>
-<p>The package uses <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/RangedSummarizedExperiment-class.html" class="external-link">SummarizedExperiment::RangedSummarizedExperiment</a></code> to store: - <code>counts</code>: Expression levels per tRNA - <code>bcerror</code>: Base-calling error rates per tRNA and position - Reference sequences (FASTA) - Modification annotations</p>
+<p><code><a href="reference/create_clover.html">create_clover()</a></code> returns a <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">SummarizedExperiment::SummarizedExperiment</a></code> with: - <code>counts</code>: the only assay, reads per tRNA and sample - <code>colData</code>: the sample table - <code>metadata</code>: separate tables for charging, base-calling error rates and odds ratios, plus the pipeline configuration and the reference sequences</p>
 </div>
 </div>
 <div class="section level2">

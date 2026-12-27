@@ -7,6 +7,10 @@
   can be compared with confidence, and where the method does not fit
   ([\#40](https://github.com/rnabioco/clover/issues/40)).
 
+- Two new articles, “What clover is for” and “Design principles for
+  clover”, describe who clover is for, what it does today, its goals,
+  and the principles that guide changes to it.
+
 - The bundled *E. coli* K-12 Sprinzl coordinates now label
   tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which
   shifted every label after Sprinzl position 14, including the

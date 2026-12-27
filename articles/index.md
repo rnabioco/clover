@@ -2,6 +2,10 @@
 
 ### Articles
 
+- [What clover is
+  for](https://rnabioco.github.io/clover/articles/purpose.md):
+- [Design principles for
+  clover](https://rnabioco.github.io/clover/articles/design-principles.md):
 - [Plotting modification
   heatmaps](https://rnabioco.github.io/clover/articles/heatmap.md):
 - [Modification rewiring

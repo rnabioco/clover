@@ -4,6 +4,12 @@ clover facilitates analysis and visualization of nanopore tRNA
 sequencing data, including differential expression, base-calling error
 analysis, and modification co-occurrence networks.
 
+The goal is for anyone to compare any tRNA with any other, position by
+position, across organisms, organelles and conditions, and for clover to
+say plainly where a comparison stops making sense. [What clover is
+for](https://rnabioco.github.io/clover/articles/purpose.html) describes
+what works today and what comes next.
+
 **clover is under active development.** *Caveat emptor*.
 
 ## Installation
