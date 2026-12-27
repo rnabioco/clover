@@ -105,6 +105,11 @@ list_pipeline_files <- function(
 #' and loads data for the requested result types. Each result type is returned
 #' as a combined tibble with a `sample_id` column.
 #'
+#' If some samples have a file for a result type and others don't, the
+#' function warns, names each missing file and its sample, and returns that
+#' result type for the remaining samples. If no sample has a file for a result
+#' type, that element of the list is `NULL`.
+#'
 #' @param config_path Path to a Snakemake `config.yaml` file.
 #' @param types Character vector of result types to load. Valid values:
 #'   `"charging"`, `"bcerror"`, `"odds_ratios"`.
@@ -126,6 +131,8 @@ read_pipeline_results <- function(
 
   config <- read_pipeline_config(config_path)
   files <- list_pipeline_files(config, types = types)
+  files$exists <- file.exists(files$path)
+  warn_missing_files(files)
 
   reader_map <- list(
     charging = read_charging,
@@ -134,15 +141,13 @@ read_pipeline_results <- function(
   )
 
   results <- purrr::map(types, function(type) {
-    type_files <- files[files$type == type, ]
-    paths <- stats::setNames(type_files$path, type_files$sample_id)
+    type_files <- files[files$type == type & files$exists, ]
 
     # Skip types where no files exist
-    existing <- purrr::map_lgl(paths, file.exists)
-    if (!any(existing)) {
+    if (nrow(type_files) == 0) {
       return(NULL)
     }
-    paths <- paths[existing]
+    paths <- stats::setNames(type_files$path, type_files$sample_id)
 
     if (type == "charging") {
       read_charging_multi(paths)
@@ -163,6 +168,38 @@ read_pipeline_results <- function(
 }
 
 # Internal helpers -----------------------------------------------------------
+
+#' Warn about samples that lack a file other samples have.
+#'
+#' A type with no files at all is not reported: the pipeline writes odds
+#' ratios only when they are turned on in its config.
+#' @noRd
+warn_missing_files <- function(files, call = rlang::caller_env()) {
+  found_types <- unique(files$type[files$exists])
+  missing <- files[!files$exists & files$type %in% found_types, ]
+  if (nrow(missing) == 0) {
+    return(invisible())
+  }
+
+  bullets <- purrr::pmap_chr(
+    missing[c("sample_id", "type", "path")],
+    function(sample_id, type, path) {
+      cli::format_inline(
+        "{.val {sample_id}} is left out of {.field {type}}: no file {.file {path}}"
+      )
+    }
+  )
+  # Escape braces so that cli_warn() doesn't evaluate them
+  bullets <- gsub("([{}])", "\\1\\1", bullets)
+
+  cli_warn(
+    c(
+      "Some pipeline output files are missing, so the results are incomplete.",
+      stats::setNames(bullets, rep("x", length(bullets)))
+    ),
+    call = call
+  )
+}
 
 #' Read a samples TSV file, handling both headered and headerless formats.
 #'
