@@ -80,11 +80,15 @@ import(SummarizedExperiment)
 import(ggplot2)
 import(methods)
 importClassesFrom(SummarizedExperiment,SummarizedExperiment)
-importFrom(cli,cli_abort)
-importFrom(cli,cli_inform)
-importFrom(cli,cli_warn)
-importFrom(rlang,":=")
-importFrom(rlang,.data)
-importFrom(rlang,check_installed)
+importFrom(cli,
+  cli_abort,
+  cli_inform,
+  cli_warn
+)
+importFrom(rlang,
+  ":=",
+  .data,
+  check_installed
+)
 importFrom(yaml,read_yaml)
 useDynLib(clover, .registration = TRUE)
