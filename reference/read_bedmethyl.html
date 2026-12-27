@@ -26,6 +26,7 @@ per-position counts and percentages for each modification type."><script defer d
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -75,8 +76,17 @@ per-position counts and percentages for each modification type.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with columns: <code>ref</code>, <code>pos</code>, <code>strand</code>, <code>mod_code</code>,
-<code>n_valid</code>, <code>percent_mod</code>, <code>n_mod</code>, <code>n_canonical</code>.</p>
+    <p>A tibble with columns: <code>ref</code>, <code>pos</code> (1-based), <code>strand</code>,
+<code>mod_code</code>, <code>n_valid</code>, <code>percent_mod</code>, <code>n_mod</code>, <code>n_canonical</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>bedMethyl counts positions from 0. <code>pos</code> is converted to count from 1, like
+<code><a href="read_bcerror.html">read_bcerror()</a></code>, <code><a href="modomics_mods.html">modomics_mods()</a></code> and the Sprinzl coordinates, so it can be
+joined to them directly. clover 0.1.0, and development versions before issue
+65 was fixed, returned <code>pos</code> counted from 0. Remove any step that adds 1 to
+<code>pos</code> in a script written for those versions. A message says so once per
+session.</p>
     </div>
 
     <div class="section level2">

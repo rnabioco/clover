@@ -26,6 +26,7 @@ the charge_status factor is added automatically."><script defer data-domain="rna
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -73,7 +74,9 @@ the <code>charge_status</code> factor is added automatically.</p>
 <dt id="arg-sample-info">sample_info<a class="anchor" aria-label="anchor" href="#arg-sample-info"></a></dt>
 <dd><p>An optional data frame with a <code>sample_id</code> column and
 additional experimental factor columns (e.g., <code>condition</code>, <code>replicate</code>).
-If <code>NULL</code>, a minimal data frame is created from column names.</p></dd>
+If <code>NULL</code>, a minimal data frame is created from column names. Every
+sample in <code>count_matrix</code> must have a row, or the function stops with an
+error. Rows can be in any order, and rows for other samples are ignored.</p></dd>
 
 </dl></div>
     <div class="section level2">

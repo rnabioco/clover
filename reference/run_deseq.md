@@ -27,8 +27,12 @@ run_deseq(count_matrix, coldata, design, ...)
 
 - design:
 
-  A formula specifying the design (e.g., `~ condition` or
-  `~ condition + charge_status + condition:charge_status`).
+  A formula specifying the design (e.g., `~ condition`). To test
+  charging, use
+  [`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md):
+  with DESeq2's default scaling, the design
+  `~ condition + charge_status + condition:charge_status` misses a
+  change in charging that all tRNAs share.
 
 - ...:
 

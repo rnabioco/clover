@@ -39,6 +39,7 @@
 <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -601,7 +602,10 @@ non-canonical base call at each position.</p>
 <p><code><a href="../reference/read_bedmethyl.html">read_bedmethyl()</a></code> reads the 18-column bedMethyl format
 produced by <code>modkit pileup</code>. The <code>percent_mod</code>
 column contains the percentage of reads with a given modification at
-each position, which can be compared across conditions.</p>
+each position, which can be compared across conditions. bedMethyl files
+count positions from 0; <code><a href="../reference/read_bedmethyl.html">read_bedmethyl()</a></code> returns
+<code>pos</code> counted from 1, so it joins to the Sprinzl coordinates
+directly. Do not add 1 yourself.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Read bedMethyl files</span></span>
 <span><span class="va">wt_bed</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/read_bedmethyl.html">read_bedmethyl</a></span><span class="op">(</span><span class="st">"wt_sample.bed.gz"</span>, min_cov <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span>

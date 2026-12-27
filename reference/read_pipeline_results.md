@@ -29,6 +29,13 @@ read_pipeline_results(
 A named list of tibbles, one per requested type. Each tibble includes a
 `sample_id` column identifying the source sample.
 
+## Details
+
+If some samples have a file for a result type and others don't, the
+function warns, names each missing file and its sample, and returns that
+result type for the remaining samples. If no sample has a file for a
+result type, that element of the list is `NULL`.
+
 ## Examples
 
 ``` r

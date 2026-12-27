@@ -31,6 +31,8 @@
 
 - [`create_clover()`](https://rnabioco.github.io/clover/reference/create_clover.md)
   : Create a SummarizedExperiment from pipeline output.
+- [`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
+  : Create a clover object from your own tables.
 
 ## Analysis
 
@@ -68,6 +70,8 @@
   : Run DESeq2 differential analysis.
 - [`tabulate_deseq()`](https://rnabioco.github.io/clover/reference/tabulate_deseq.md)
   : Tabulate top DESeq2 differential expression results.
+- [`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md)
+  : Test charging changes between two conditions.
 - [`tidy_deseq_results()`](https://rnabioco.github.io/clover/reference/tidy_deseq_results.md)
   : Tidy DESeq2 results into a tibble.
 

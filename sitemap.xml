@@ -6,6 +6,7 @@
 <url><loc>https://rnabioco.github.io/clover/articles/clover.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/articles/heatmap.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/articles/index.html</loc></url>
+<url><loc>https://rnabioco.github.io/clover/articles/position-numbering.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/articles/rewiring.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/articles/structure.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/authors.html</loc></url>
@@ -31,6 +32,7 @@
 <url><loc>https://rnabioco.github.io/clover/reference/compute_ror.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/compute_ror_isodecoder.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/create_clover.html</loc></url>
+<url><loc>https://rnabioco.github.io/clover/reference/create_clover_from_tables.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/default_mod_palette.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/diff_sprinzl.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/dna_to_rna_anticodon.html</loc></url>
@@ -85,6 +87,7 @@
 <url><loc>https://rnabioco.github.io/clover/reference/summarize_mod_calls.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/tabulate_deseq.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/tertiary_contacts.html</loc></url>
+<url><loc>https://rnabioco.github.io/clover/reference/test_charging_diffs.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/tidy_deseq_results.html</loc></url>
 <url><loc>https://rnabioco.github.io/clover/reference/trna_regions.html</loc></url>
 </urlset>

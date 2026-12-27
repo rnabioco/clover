@@ -26,6 +26,7 @@ charging ratios between conditions."><script defer data-domain="rnabioco.github.
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -80,6 +81,13 @@ to be retained. Default <code>10</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An integer matrix with tRNA names as row names. Column names
 are <code>{sample_id}_charged</code> and <code>{sample_id}_uncharged</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>With DESeq2's default scaling, that design reports how each tRNA's charging
+changed compared with the other tRNAs. A change that all tRNAs share is
+scaled away. Use <code><a href="test_charging_diffs.html">test_charging_diffs()</a></code> to test charging changes that
+include it.</p>
     </div>
 
     <div class="section level2">

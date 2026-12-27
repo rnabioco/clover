@@ -24,7 +24,10 @@ build_coldata(count_matrix, sample_info = NULL)
 
   An optional data frame with a `sample_id` column and additional
   experimental factor columns (e.g., `condition`, `replicate`). If
-  `NULL`, a minimal data frame is created from column names.
+  `NULL`, a minimal data frame is created from column names. Every
+  sample in `count_matrix` must have a row, or the function stops with
+  an error. Rows can be in any order, and rows for other samples are
+  ignored.
 
 ## Value
 

@@ -2,12 +2,35 @@
 
 ## clover 0.1.0.9000 (development version)
 
+- A new article, “How clover numbers tRNA positions”, explains how the
+  bundled *E. coli* and T4 Sprinzl coordinates are made, which positions
+  can be compared with confidence, and where the method does not fit
+  ([\#40](https://github.com/rnabioco/clover/issues/40)).
+
 - The bundled *E. coli* K-12 Sprinzl coordinates now label
   tRNA-Thr-CGU-1-2 correctly. `cmalign` had aligned it locally, which
   shifted every label after Sprinzl position 14, including the
   anticodon, and left 9 bases unlabeled; `data-raw/sprinzl.R` now aligns
   globally (`-g`). No other *E. coli* or T4 tRNA changes
   ([\#40](https://github.com/rnabioco/clover/issues/40)).
+
+- [`build_coldata()`](https://rnabioco.github.io/clover/reference/build_coldata.md)
+  and
+  [`create_clover()`](https://rnabioco.github.io/clover/reference/create_clover.md),
+  which attach a sample sheet (`sample_info`) to the counts, stop with
+  an error that names any sample the sheet is missing. In clover 0.1.0,
+  a missing or mistyped `sample_id` gave later samples their neighbor’s
+  condition, with no warning, so analyses that used an incomplete sheet
+  should be rerun
+  ([\#63](https://github.com/rnabioco/clover/issues/63)).
+
+- [`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
+  makes a clover object from your own tables: one of read counts and one
+  of samples. You can use it for tRNA data generated without the
+  aa-tRNA-seq pipeline, including data with no charging measurements
+  (charging is the fraction of a tRNA that carries an amino acid).
+  Tables of charging, base-calling error and odds ratios are optional
+  ([\#75](https://github.com/rnabioco/clover/issues/75)).
 
 - [`diff_sprinzl()`](https://rnabioco.github.io/clover/reference/diff_sprinzl.md)
   compares a query tRNA to a reference through their Sprinzl labels,
@@ -49,6 +72,36 @@
   *Methanocaldococcus jannaschii* tyrosyl-tRNA amber suppressors used in
   genetic code expansion. Use `structure_trnas("GCE suppressor tRNAs")`
   to list them.
+
+- [`read_bedmethyl()`](https://rnabioco.github.io/clover/reference/read_bedmethyl.md)
+  numbers the first base of a tRNA 1, so heatmaps made from
+  `modkit pileup` files show each modification on the right base. clover
+  0.1.0 numbered it 0, which put each modification one base too early:
+  the pseudouridine at 55 in *E. coli* tRNA-Glu-TTC appeared at 54.
+  Check any heatmap you made by following [Plotting modification
+  heatmaps](https://rnabioco.github.io/clover/articles/heatmap.html#from-modkit-pileup-bedmethyl)
+  with clover 0.1.0 or a development version without this change. If its
+  script has no line that adds 1 to `pos`, remake the heatmap. If it has
+  that line, the heatmap is right; delete the line before you rerun the
+  script, or the new heatmap will be one base too late
+  ([\#65](https://github.com/rnabioco/clover/issues/65)).
+
+- [`read_pipeline_results()`](https://rnabioco.github.io/clover/reference/read_pipeline_results.md)
+  and
+  [`create_clover()`](https://rnabioco.github.io/clover/reference/create_clover.md),
+  which load the pipeline’s output files, warn when a file is missing
+  for some samples and name each sample and file. In clover 0.1.0, they
+  left those samples out with no warning
+  ([\#67](https://github.com/rnabioco/clover/issues/67)).
+
+- [`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md)
+  tests whether charging changed between two conditions, for each tRNA
+  and across all tRNAs together. It reports a change that every tRNA
+  shares, which the DESeq2 charging design scales away, and also how
+  much each tRNA changed beyond the typical tRNA. Samples are treated as
+  pairs only when `pair_col` names a column that pairs them. The
+  reference must list each tRNA once. It needs the limma package
+  ([\#73](https://github.com/rnabioco/clover/issues/73)).
 
 ## clover 0.1.0
 

@@ -26,6 +26,10 @@ is with
 which reads a pipeline configuration file and assembles a
 `SummarizedExperiment`.
 
+If your data come from another method or lab, use
+[`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
+instead. Its help page lists the columns to supply.
+
 ``` r
 
 config_path <- clover_example("ecoli/config.yaml")
@@ -241,6 +245,11 @@ and positions.](clover_files/figure-html/fig-bcerror-delta-1.png)
 
 Difference in mean base-calling error (wt - TruB-del) across all tRNAs
 and positions.
+
+The columns are Sprinzl positions, a shared numbering that lets you
+compare the same place in different tRNAs. To see how clover assigns
+them and which ones need care, see the [position numbering
+article](https://rnabioco.github.io/clover/articles/position-numbering.html).
 
 ## Modification annotations from MODOMICS
 

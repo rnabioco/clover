@@ -28,6 +28,14 @@ charging_count_matrix(charging_data, min_count = 10)
 An integer matrix with tRNA names as row names. Column names are
 `{sample_id}_charged` and `{sample_id}_uncharged`.
 
+## Details
+
+With DESeq2's default scaling, that design reports how each tRNA's
+charging changed compared with the other tRNAs. A change that all tRNAs
+share is scaled away. Use
+[`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md)
+to test charging changes that include it.
+
 ## Examples
 
 ``` r

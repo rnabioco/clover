@@ -31,7 +31,10 @@ create_clover(
 
   An optional data frame with a `sample_id` column and additional
   experimental factor columns (e.g., `condition`, `replicate`). If
-  `NULL`, a minimal colData is created from sample names.
+  `NULL`, a minimal colData is created from sample names. Every sample
+  in the pipeline output must have a row, or the function stops with an
+  error. Rows can be in any order, and rows for other samples are
+  ignored.
 
 - min_count:
 
@@ -50,6 +53,19 @@ with:
 
 - **metadata**: list with `$config`, `$charging`, `$bcerror`,
   `$odds_ratios`, `$fasta` as available
+
+## Details
+
+If a sample has no charging file and other samples do, the function
+warns, names the sample and the file, and leaves the sample out of the
+counts. See
+[`read_pipeline_results()`](https://rnabioco.github.io/clover/reference/read_pipeline_results.md)
+for how the other result types are handled.
+
+## See also
+
+[`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
+for data generated without the pipeline.
 
 ## Examples
 
