@@ -1,5 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
+* `modomics_mods()` and `fetch_modomics_mods()` now return the known modifications of initiator tRNAs that the FASTA names `fMet`. With the bundled *E. coli* tRNAs, `host-tRNA-fMet-CAT-1-1` gains 6 modifications and `host-tRNA-fMet-CAT-1-4` gains 5. No other annotation changes (#88).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).

@@ -522,7 +522,7 @@ match_modomics_to_refs <- function(
 find_aa_candidates <- function(subtype, fasta_names) {
   patterns <- subtype
   if (subtype == "Ini") {
-    patterns <- c("Ini", "iMet", "Met")
+    patterns <- c("Ini", "iMet", "fMet", "Met")
   }
 
   candidate_idx <- integer(0)
