@@ -20,9 +20,13 @@
 #' Count positions from 1 at the first base of the tRNA, leaving out adapters.
 #' [filter_linkages()] also needs a `p_adjusted` column in `odds_ratios`.
 #'
-#' @section If each sample has its own column:
-#' Many count tables have one row per tRNA and one column per sample. Reshape
-#' such a table with [tidyr::pivot_longer()] first, as in the second example.
+#' @section If your counts are laid out differently:
+#' - **Each sample has its own column:** reshape the table with
+#'   [tidyr::pivot_longer()], as in the second example.
+#' - **Each sample has its own file:** read the files into a list named by
+#'   sample, then join them with `dplyr::bind_rows(tables, .id = "sample_id")`.
+#' - **The table also has other RNAs, such as mRNA:** remove those rows first.
+#'   The function treats every row as a tRNA.
 #'
 #' @section Checks:
 #' The function stops and names the problem if a column is missing, if

@@ -60,10 +60,16 @@ Count positions from 1 at the first base of the tRNA, leaving out adapters.
 \code{\link[=filter_linkages]{filter_linkages()}} also needs a \code{p_adjusted} column in \code{odds_ratios}.
 }
 
-\section{If each sample has its own column}{
+\section{If your counts are laid out differently}{
 
-Many count tables have one row per tRNA and one column per sample. Reshape
-such a table with \code{\link[tidyr:pivot_longer]{tidyr::pivot_longer()}} first, as in the second example.
+\itemize{
+\item \strong{Each sample has its own column:} reshape the table with
+\code{\link[tidyr:pivot_longer]{tidyr::pivot_longer()}}, as in the second example.
+\item \strong{Each sample has its own file:} read the files into a list named by
+sample, then join them with \code{dplyr::bind_rows(tables, .id = "sample_id")}.
+\item \strong{The table also has other RNAs, such as mRNA:} remove those rows first.
+The function treats every row as a tRNA.
+}
 }
 
 \section{Checks}{
