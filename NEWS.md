@@ -1,6 +1,8 @@
 # clover 0.2.0.9000 (development version)
 
-* The bundled *E. coli* charging tables (`*.charging.cpm.tsv.gz`) have one entry per tRNA (95, down from 190), holding the reads of both entries that each tRNA had before. Charging, abundance and DESeq2 results calculated from this example change (#42).
+* The bundled *E. coli* charging tables (`*.charging.cpm.tsv.gz`) and base-calling error tables (`*.bcerror.tsv.gz`) have one entry per tRNA. In clover 0.2.0 and earlier, they listed each tRNA twice, as `X` and `X-uncharged`; each entry now holds the reads of both. Charging, abundance, DESeq2 and error rate results calculated from this example change (#42).
+
+* The bundled *E. coli* base-calling error files (`*.bcerror.tsv.gz`) number positions from the first base of the tRNA, so they line up with the Sprinzl coordinates and the bundled odds ratios. In clover 0.2.0 and earlier, they counted from the start of the 5' adapter, so every position was 24 too high. If you combined these files with Sprinzl coordinates or known modifications, remake the result; if your script subtracts 24 from `pos`, delete that line first. `read_bcerror()` is unchanged, so your own files from aa-tRNA-seq-pipeline versions before v0.2.0 still include the adapter positions (#41, #62).
 
 * `compute_charging_diffs()` stops when the charging table lists a tRNA twice, as `X` and `X-uncharged`, as `test_charging_diffs()` does. In clover 0.2.0 and earlier, it left out the reads on the `X-uncharged` entries without saying so. If your alignment reference lists each tRNA twice, add the counts of the two entries together first, and rerun earlier results (#42).
 
