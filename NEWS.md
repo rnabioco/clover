@@ -1,5 +1,7 @@
 # clover 0.1.0.9000 (development version)
 
+* Two new articles: "Worked example: human tRNAs" goes from pipeline results to figures, with made-up measurements, and "Adding a new organism" goes from tRNA sequences to an organism you can plot in clover, with mouse as the example (#40).
+
 * clover now bundles Sprinzl coordinates for all 432 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
 
 * clover now bundles Sprinzl coordinates for all 290 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position (#40).
