@@ -1,6 +1,6 @@
 # clover 0.2.0.9000 (development version)
 
-* `plot_abundance_charging()` shows which tRNAs changed in abundance, in charging, in both or in neither, by color and shape, and labels every tRNA with a significant change. Give it the `per_trna` table from `test_charging_diffs()`, which has p-values for charging. With a table from `compute_charging_diffs()`, which has none, a line under the plot says that charging was not tested. In clover 0.2.0, color and labels followed abundance only, so a tRNA whose charging alone changed was a gray, unlabeled "NS" point. The error bars, which show the fold change, no longer have end caps (#ISSUE).
+* `plot_abundance_charging()` shows which tRNAs changed in abundance, in charging, in both or in neither, by color and shape, and labels every tRNA with a significant change. Give it the `per_trna` table from `test_charging_diffs()`, which has p-values for charging. With a table from `compute_charging_diffs()`, which has none, a line under the plot says that charging was not tested. In clover 0.2.0, color and labels followed abundance only, so a tRNA whose charging alone changed was a gray, unlabeled "NS" point. The error bars, which show the fold change, no longer have end caps (#94).
 
 # clover 0.2.0
 
