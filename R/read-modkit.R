@@ -4,13 +4,18 @@
 #' produced by `modkit pileup`. The 18-column bedMethyl format includes
 #' per-position counts and percentages for each modification type.
 #'
+#' bedMethyl counts positions from 0. `pos` is converted to count from 1, like
+#' [read_bcerror()], [modomics_mods()] and the Sprinzl coordinates, so it can be
+#' joined to them directly. clover 0.1.0, and development versions before issue
+#' 65 was fixed, returned `pos` counted from 0. Remove any step that adds 1 to
+#' `pos` in a script written for those versions. A message says so once per
+#' session.
+#'
 #' @param path Path to a bedMethyl file (may be gzipped).
 #' @param min_cov Minimum valid coverage to retain a position. Default `1`.
 #'
-#' @return A tibble with columns: `ref`, `pos`, `strand`, `mod_code`,
-#'   `n_valid`, `percent_mod`, `n_mod`, `n_canonical`. `pos` is the
-#'   0-based start position from the file, so add 1 before joining to
-#'   Sprinzl coordinates or other clover tables, which are 1-based.
+#' @return A tibble with columns: `ref`, `pos` (1-based), `strand`,
+#'   `mod_code`, `n_valid`, `percent_mod`, `n_mod`, `n_canonical`.
 #'
 #' @export
 #'
@@ -18,10 +23,24 @@
 #' # read_bedmethyl("sample.bedmethyl.gz")
 read_bedmethyl <- function(path, min_cov = 1) {
   bedmethyl_cols <- c(
-    "chrom", "start", "end", "name", "score", "strand",
-    "thickStart", "thickEnd", "itemRgb", "n_valid",
-    "percent_mod", "n_mod", "n_canonical", "n_other_mod",
-    "n_delete", "n_fail", "n_diff", "n_nocall"
+    "chrom",
+    "start",
+    "end",
+    "name",
+    "score",
+    "strand",
+    "thickStart",
+    "thickEnd",
+    "itemRgb",
+    "n_valid",
+    "percent_mod",
+    "n_mod",
+    "n_canonical",
+    "n_other_mod",
+    "n_delete",
+    "n_fail",
+    "n_diff",
+    "n_nocall"
   )
 
   raw <- readr::read_tsv(
@@ -51,11 +70,22 @@ read_bedmethyl <- function(path, min_cov = 1) {
     show_col_types = FALSE
   )
 
+  cli::cli_inform(
+    c(
+      "!" = "In this version of clover, {.fn read_bedmethyl} counts {.field pos}
+             from 1.",
+      "i" = "clover 0.1.0 counted from 0. If your script adds 1 to {.field pos},
+             remove that step."
+    ),
+    .frequency = "once",
+    .frequency_id = "clover_read_bedmethyl_pos"
+  )
+
   raw |>
     dplyr::filter(.data$n_valid >= min_cov) |>
     dplyr::transmute(
       ref = .data$chrom,
-      pos = .data$start,
+      pos = .data$start + 1L,
       strand = .data$strand,
       mod_code = .data$name,
       n_valid = .data$n_valid,
