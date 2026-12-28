@@ -71,7 +71,11 @@ plot_trna_labels <- function(x) {
 
   source <- ifelse(startsWith(names, "phage-"), "phage-", "")
   numbered <- sub("^(host|phage)-", "", names)
-  numbered <- sub("^(mito-)?tRNA-", "\\1", numbered)
+  numbered <- sub(
+    paste0("^((?:", organelle_marks(), ")-)?tRNA-"),
+    "\\1",
+    numbered
+  )
   short <- sub("-\\d+-\\d+$", "", numbered)
   candidates <- cbind(
     short,

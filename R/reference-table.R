@@ -42,16 +42,20 @@
 #'   Give one string for the whole reference, or a vector named by entry.
 #'   `organism` can also be named by genome, for example
 #'   `c(host = "Escherichia coli", phage = "T4 phage")`. A genome given in the
-#'   entry's name is kept.
+#'   entry's name is kept. Names give it with `nuc-`, `mito-` or `mt-`, `cp-`
+#'   for chloroplasts, `host-` or `phage-`. For names without one of these, such
+#'   as `tRNA-Ala-TGC-1-1`, give `genome` too, for example
+#'   `genome = "nuclear"`.
 #'
 #' @return A tibble with one row per FASTA entry, in FASTA order:
 #'   - `ref`: the entry's name, exactly as the aligner reports it
 #'   - `name`: the tRNA the entry represents. In older references with a
 #'     second, `-uncharged` entry for each tRNA, both share a name. `host-`, `nuc-`, a genome build such as `hg38-`,
 #'     `-adapted` and `-uncharged` are removed, the anticodon is written with
-#'     T, and `mito-` and `phage-` are kept
+#'     T, and `mito-`, `cp-` and `phage-` are kept
 #'   - `organism`
-#'   - `genome`: `"nuclear"`, `"mitochondrial"`, `"host"` or `"phage"`
+#'   - `genome`: `"nuclear"`, `"mitochondrial"`, `"chloroplast"`, `"host"` or
+#'     `"phage"`
 #'   - `amino_acid`, `anticodon`
 #'   - `reference`: `NA` when each tRNA has one entry. In older references
 #'     with two, `"uncharged"` for the entries named `-uncharged` and
@@ -193,6 +197,29 @@ add_reference_info <- function(data, reference_table) {
   join_reference_info(data, table)
 }
 
+# How the start of a name says which genome a tRNA comes from. `kept` is what
+# stays in `name`, so that tRNAs of different genomes never share one. To change
+# or add a mark, change this table only.
+genome_marks <- tibble::tribble(
+  ~mark   , ~genome         , ~kept    ,
+  "host"  , "host"          , ""       ,
+  "phage" , "phage"         , "phage-" ,
+  "nuc"   , "nuclear"       , ""       ,
+  "mito"  , "mitochondrial" , "mito-"  ,
+  "mt"    , "mitochondrial" , "mito-"  ,
+  "cp"    , "chloroplast"   , "cp-"
+)
+
+known_genomes <- c("nuclear", "mitochondrial", "chloroplast", "host", "phage")
+
+# A regular expression for the marks of organelles that stay in `name`
+organelle_marks <- function() {
+  kept <- genome_marks$kept[
+    genome_marks$genome %in% c("mitochondrial", "chloroplast")
+  ]
+  paste(sub("-$", "", unique(kept)), collapse = "|")
+}
+
 reference_sequences <- function(x) {
   if (is.character(x) && length(x) == 1 && file.exists(x)) {
     x <- read_fasta(x)
@@ -241,7 +268,9 @@ parse_reference_names <- function(ref) {
   parts <- stringr::str_match(
     ref,
     paste0(
-      "^(?:(host|phage|nuc|mito|mt)-)?",
+      "^(?:(",
+      paste(genome_marks$mark, collapse = "|"),
+      ")-)?",
       # Some references put the genome build here, as in nuc-hg38-Ala-AGC-1-1
       "(?:[a-z][A-Za-z]*[0-9]+-)?",
       "((?:pre)?(?i:tRNA)-)?",
@@ -251,18 +280,9 @@ parse_reference_names <- function(ref) {
     )
   )
   known <- !is.na(parts[, 1])
-  genome <- c(
-    host = "host",
-    phage = "phage",
-    nuc = "nuclear",
-    mito = "mitochondrial",
-    mt = "mitochondrial"
-  )[parts[, 2]]
-  prefix <- dplyr::case_when(
-    genome == "mitochondrial" ~ "mito-",
-    genome == "phage" ~ "phage-",
-    .default = ""
-  )
+  mark <- match(parts[, 2], genome_marks$mark)
+  genome <- genome_marks$genome[mark]
+  prefix <- dplyr::coalesce(genome_marks$kept[mark], "")
   anticodon <- chartr("U", "T", parts[, 5])
   uncharged <- grepl("-uncharged$", ref)
 
@@ -279,7 +299,7 @@ parse_reference_names <- function(ref) {
       ),
       NA_character_
     ),
-    genome = unname(genome),
+    genome = genome,
     amino_acid = parts[, 4],
     anticodon = anticodon,
     reference = if (any(uncharged)) {
@@ -301,7 +321,10 @@ fill_reference_values <- function(x, ref, groups = NULL, arg) {
     }
     return(rep(x, length(ref)))
   }
-  unmatched <- setdiff(names(x), c(ref, groups))
+  # Entries without a genome are reported later, so a genome's name is not
+  # an error just because no entry is known to be from it
+  known <- if (anyNA(groups) && !is.null(groups)) known_genomes
+  unmatched <- setdiff(names(x), c(ref, groups, known))
   if (length(unmatched) > 0) {
     cli_abort(
       "{.arg {arg}} has names not in the reference: {.val {unmatched}}."
@@ -315,11 +338,10 @@ fill_reference_values <- function(x, ref, groups = NULL, arg) {
 }
 
 check_genomes <- function(genome) {
-  allowed <- c("nuclear", "mitochondrial", "host", "phage")
-  bad <- setdiff(genome, c(allowed, NA))
+  bad <- setdiff(genome, c(known_genomes, NA))
   if (length(bad) > 0) {
     cli_abort(
-      "{.arg genome} must be one of {.val {allowed}}, not {.val {bad}}."
+      "{.arg genome} must be one of {.val {known_genomes}}, not {.val {bad}}."
     )
   }
 }
@@ -456,7 +478,13 @@ warn_reference_gaps <- function(table, entries, disagrees) {
   })
   cli_warn(c(
     "Some entries in the reference need checking.",
-    stats::setNames(lines, rep("!", length(lines)))
+    stats::setNames(lines, rep("!", length(lines))),
+    if (anyNA(table$genome)) {
+      c(
+        i = "For entries whose name does not give the genome, use the
+             {.arg genome} argument, such as {.code genome = \"nuclear\"}."
+      )
+    }
   ))
 }
 
@@ -524,6 +552,22 @@ warn_missing_refs <- function(refs, table) {
       "{length(missing)} name{?s} in the data {?is/are} not in the reference
        table: {.val {missing}}."
     )
+  }
+}
+
+# Say which tRNAs have no genome, because a blank column is easy to miss
+inform_missing_genomes <- function(refs, table) {
+  genome <- table$genome[match(refs, table$ref)]
+  missing <- refs[is.na(genome) & refs %in% table$ref]
+  if (length(missing) > 0) {
+    cli_inform(c(
+      "!" = "The {.field genome} column is blank for {length(missing)} of
+             {length(refs)} tRNA{?s}. Names like {.val {missing[1]}} don't say
+             which genome the tRNA is from.",
+      i = "To fill it in, make a table with
+           {.code create_reference_table(fasta, genome = \"nuclear\")}, or the
+           genome that applies, and give it as {.arg reference_table}."
+    ))
   }
 }
 

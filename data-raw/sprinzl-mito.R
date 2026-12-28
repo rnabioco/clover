@@ -72,7 +72,8 @@ coords <- lapply(names(fa), function(id) {
     rna_anticodon = FALSE
   )
 }) |>
-  dplyr::bind_rows()
+  dplyr::bind_rows() |>
+  check_3p_end()
 
 fname <- "hg38_mito_global_coords.tsv.gz"
 readr::write_tsv(coords, file.path(out_dir, fname))

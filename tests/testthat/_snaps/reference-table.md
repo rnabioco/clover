@@ -9,6 +9,7 @@
       ! no organism (3): "tRNA-Ala-TGC-1-1", "tRNA-Phe-GAA-1-1", "spike{1}"
       ! no genome (3): "tRNA-Ala-TGC-1-1", "tRNA-Phe-GAA-1-1", "spike{1}"
       ! tRNA start and end not found (2): "tRNA-Phe-GAA-1-1", "spike{1}"
+      i For entries whose name does not give the genome, use the `genome` argument, such as `genome = "nuclear"`.
 
 # names that would mix up two tRNAs are reported
 
@@ -57,7 +58,7 @@
       create_reference_table(fasta, genome = "plastid")
     Condition
       Error in `check_genomes()`:
-      ! `genome` must be one of "nuclear", "mitochondrial", "host", and "phage", not "plastid".
+      ! `genome` must be one of "nuclear", "mitochondrial", "chloroplast", "host", and "phage", not "plastid".
     Code
       create_reference_table(fasta, organism = c(other = "Test"))
     Condition
@@ -89,4 +90,15 @@
     Condition
       Warning:
       1 name in the data is not in the reference table: "c".
+
+# organism can be named by genome when names don't give the genome
+
+    Code
+      tbl <- create_reference_table(fasta, sequences = c(trna_a, trna_b), organism = organism)
+    Condition
+      Warning:
+      Some entries in the reference need checking.
+      ! no organism (1): "tRNA-Ala-TGC-1-1"
+      ! no genome (1): "tRNA-Ala-TGC-1-1"
+      i For entries whose name does not give the genome, use the `genome` argument, such as `genome = "nuclear"`.
 

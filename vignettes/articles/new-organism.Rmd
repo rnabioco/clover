@@ -37,7 +37,7 @@ git clone https://github.com/rnabioco/clover.git
 cd clover
 ```
 
-This guide is for eukaryotes. For bacteria and phages, use `data-raw/sprinzl.R`, which has the bacterial model.
+This guide is for eukaryotes. Plants and algae also have chloroplast tRNAs, covered [after step 5](#chloroplast-trnas). For bacteria and phages, use `data-raw/sprinzl.R`, which has the bacterial model.
 
 ## 1. Get the nuclear tRNAs {#get-the-nuclear-trnas}
 
@@ -168,6 +168,20 @@ Rscript data-raw/mito/build_draft.R "$MODELS"
 
 This writes `mm39_mito_draft_global_coords.tsv.gz` and its provenance file, and lists the bases without a position in `data-raw/mito/draft/mm39_mito_models.tsv`. A tRNA with the model `NA` is in the table without positions, so clover can still count its reads.
 
+The script adds CCA to every sequence, as in step 2. It lists genes that end in CCA by chance, which need no action. If it stops with "CCA may be doubled", look at the end of that sequence. If the gene itself includes the CCA tail, give its name to `build_draft()`, for example `encoded_cca = "mito-tRNA-His-GTG"`.
+
+### Chloroplast tRNAs {#chloroplast-trnas}
+
+Plants and algae have a third set of tRNAs, in the chloroplast. Follow steps 3 to 5 again with the chloroplast genome, with these differences:
+
+- **Search with `-O`**, the tRNAscan-SE setting for organelles.
+- **Take tRNAs with introns from the NCBI record.** Several chloroplast tRNA genes have long introns, and tRNAscan-SE usually misses these genes. Join the exons that the record lists.
+- **Start names with `cp-`**, as in `cp-tRNA-Phe-GAA`. clover reads the genome `"chloroplast"` from it, and keeps these tRNAs apart from nuclear and mitochondrial ones.
+- **Try `bact` and `general` first** when you choose models, because chloroplasts descend from bacteria. The mitochondrial models fit poorly.
+- **Add `genome = "cp"`** to `build_draft()`, so that the table is called `<organism>_cp_draft_global_coords.tsv.gz`.
+
+`summarize_by_genome()` and `plot_by_genome()` compare nuclear with mitochondrial tRNAs only. They name the chloroplast tRNAs that they leave out.
+
 ## 6. Check both tables {#check-both-tables}
 
 Give the check script each table and the sequences it came from.
@@ -270,7 +284,7 @@ count(reference, genome, bases_before, bases_after)
 readr::write_tsv(reference, "mm39-reference.tsv")
 ```
 
-`genome = "nuclear"` applies to entries whose name doesn't start with `mito-`. `bases_before` and `bases_after` are the lengths of the adapters. A warning names any entry that clover can't work out. Correct those in the saved file.
+`genome = "nuclear"` applies to entries whose name doesn't start with `mito-` or `cp-`. `bases_before` and `bases_after` are the lengths of the adapters. A warning names any entry that clover can't work out. Correct those in the saved file.
 
 ## 9. Draw a test heatmap {#draw-a-test-heatmap}
 

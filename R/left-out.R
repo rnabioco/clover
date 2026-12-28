@@ -215,6 +215,20 @@ place_bases <- function(
     in_table = !is.na(row)
   )
 
+  # Stop when every tRNA is in the table without numbers: nothing can be plotted
+  listed <- setdiff(unique(trna), unmatched$trna)
+  numbered <- sprinzl_match_name(table$trna_id[!is.na(table$column)])
+  if (length(listed) > 0 && !any(sprinzl_match_name(listed) %in% numbered)) {
+    cli_abort(
+      c(
+        "No tRNA in {.arg data} has Sprinzl numbers in {.arg sprinzl_coords}.",
+        i = "{.arg sprinzl_coords} lists {.val {listed}} without numbers, so
+             there are no positions to plot."
+      ),
+      call = call
+    )
+  }
+
   # Whole tRNAs without any number, such as mitochondrial Ser-GCT with no D arm
   no_numbers <- unique(trna[found$in_table & is.na(found$column)])
   unnumbered <- new_left_out(

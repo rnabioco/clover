@@ -193,6 +193,7 @@ load_pipeline_results <- function(
     reference_table <- check_reference_table(reference_table)
     warn_missing_refs(refs, reference_table)
   }
+  inform_missing_genomes(refs, reference_table)
 
   list(
     results = purrr::map(results, function(data) {

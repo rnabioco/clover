@@ -21,8 +21,9 @@ Nothing here is bundled with the package yet.
 
 - `build_draft.R`, `draft/`: draft coordinate tables, for review. The model for
   each tRNA is a suggestion and is recorded in `draft/*_models.tsv`, along with
-  the bases left without a position. CCA is added to each sequence. Fly Ser-GCT
-  has no positions at all. Yeast Cys-GCA, Tyr-GTA and Ser-GCT are numbered as
+  the bases left without a position. CCA is added to each sequence. The script
+  stops if that gives a tRNA two CCA tails, and lists genes that end in CCA by
+  chance. Fly Ser-GCT has no positions at all. Yeast Cys-GCA, Tyr-GTA and Ser-GCT are numbered as
   the general model places them, but the models disagree about them.
 
 To save a tRNAdb response for `--trnadb`:

@@ -401,3 +401,42 @@ generate_sprinzl_coords <- function(
       residue
     )
 }
+
+# --- Check for a doubled CCA tail ---
+
+# The build scripts add CCA to each gene, so a tRNA that ends in CCACCA either
+# got a second tail or has a gene that ends in CCA by chance. Positions 66-76
+# hold 11 bases: more than that after 65 means a second tail, and stops the
+# build. Without the CCACCA ending the extra bases are an insertion, as in mouse
+# tRNA-Lys-CTT-13-1, and are left without a number.
+check_3p_end <- function(coords) {
+  ends <- coords |>
+    dplyr::summarise(
+      n = max(seq_index) - seq_index[match("65", sprinzl_label)],
+      doubled = endsWith(paste(residue, collapse = ""), "CCACCA"),
+      .by = trna_id
+    ) |>
+    dplyr::filter(doubled)
+  bad <- ends$trna_id[which(ends$n > 11)]
+  if (length(bad) > 0) {
+    cli::cli_abort(c(
+      "More than 11 bases after position 65, so CCA may be doubled: {.val {bad}}.",
+      i = "If the gene includes the CCA tail, add its name to {.code encoded_cca}."
+    ))
+  }
+  fine <- ends$trna_id[which(ends$n <= 11)]
+  if (length(fine) > 0) {
+    cli::cli_inform(
+      "{length(fine)} gene{?s} end{?s/} in CCA by chance and still got the tail,
+       which fits positions 74-76: {.val {fine}}."
+    )
+  }
+  unknown <- ends$trna_id[is.na(ends$n)]
+  if (length(unknown) > 0) {
+    cli::cli_warn(
+      "CCA may be doubled in {.val {unknown}}. Without a position 65 this can't
+       be checked, so look at the end of {?its/their} sequence{?s}."
+    )
+  }
+  coords
+}

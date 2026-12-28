@@ -266,3 +266,40 @@ test_that("find_sprinzl_id accepts tables that spell anticodons with T", {
   expect_equal(find_sprinzl_id("tRNA-Arg-TCT", mock_coords), ids[3])
   expect_equal(find_sprinzl_id("mito-tRNA-Ala-UGC", mock_coords), ids[1])
 })
+
+test_that("the legend of a panel is below all other text", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_global_coords.tsv.gz")
+  )
+  trnas <- utils::head(structure_trnas("Saccharomyces cerevisiae"), 4)
+  svg <- suppressMessages(plot_identity_panel(
+    trnas,
+    "Saccharomyces cerevisiae",
+    coords,
+    source_note = "none"
+  ))
+  doc <- xml2::xml_ns_strip(xml2::read_xml(svg))
+  height <- as.numeric(strsplit(xml2::xml_attr(doc, "viewBox"), " ")[[1]][4])
+  legend <- xml2::xml_find_all(doc, "./g[last()]/text")
+  expect_equal(xml2::xml_text(legend), c("strong", "weak"))
+
+  # Each drawing's height, below its label, ends above the legend's letters
+  bottoms <- vapply(
+    trnas,
+    function(trna) {
+      one <- suppressMessages(plot_identity_structure(
+        trna,
+        "Saccharomyces cerevisiae",
+        coords,
+        position_markers = FALSE,
+        source_note = "none"
+      ))
+      box <- xml2::xml_attr(xml2::read_xml(one), "viewBox")
+      as.numeric(strsplit(box, " ")[[1]][4]) + 16
+    },
+    numeric(1)
+  )
+  top <- min(as.numeric(xml2::xml_attr(legend, "y"))) - 9
+  expect_lte(max(bottoms), top)
+  expect_lte(max(as.numeric(xml2::xml_attr(legend, "y"))), height)
+})

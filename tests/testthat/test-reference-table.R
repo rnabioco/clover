@@ -262,3 +262,59 @@ test_that("add_reference_info() keeps rows and can be repeated", {
   expect_named(again, names(result))
   expect_equal(again$organism, c("corrected", "one", "corrected", NA))
 })
+
+test_that("organism can be named by genome when names don't give the genome", {
+  fasta <- c("tRNA-Ala-TGC-1-1" = trna_a, "mito-tRNA-Phe-GAA" = trna_b)
+  organism <- c(nuclear = "Yeast", mitochondrial = "Yeast mitochondria")
+  expect_snapshot(
+    tbl <- create_reference_table(
+      fasta,
+      sequences = c(trna_a, trna_b),
+      organism = organism
+    )
+  )
+  expect_equal(tbl$organism, c(NA, "Yeast mitochondria"))
+
+  expect_no_warning(
+    tbl <- create_reference_table(
+      fasta,
+      sequences = c(trna_a, trna_b),
+      organism = organism,
+      genome = "nuclear"
+    )
+  )
+  expect_equal(tbl$organism, c("Yeast", "Yeast mitochondria"))
+})
+
+test_that("chloroplast tRNAs have their own genome and names", {
+  fasta <- c("cp-tRNA-Ala-TGC-1-1" = trna_a, "tRNA-Phe-GAA-1-1" = trna_b)
+  expect_no_warning(
+    tbl <- create_reference_table(
+      fasta,
+      sequences = c(trna_a, trna_b),
+      organism = "Arabidopsis thaliana",
+      genome = "nuclear"
+    )
+  )
+  expect_equal(tbl$genome, c("chloroplast", "nuclear"))
+  expect_equal(tbl$name, names(fasta))
+
+  tbl <- create_reference_table(
+    fasta[2],
+    sequences = trna_b,
+    organism = "Arabidopsis thaliana",
+    genome = "chloroplast"
+  )
+  expect_equal(tbl$genome, "chloroplast")
+
+  # Never grouped or labeled with the nuclear tRNA of the same name
+  both <- c("cp-tRNA-Ala-TGC-1-1", "tRNA-Ala-TGC-1-1", "mito-tRNA-Ala-TGC-1-1")
+  expect_equal(
+    add_trna_groups(data.frame(ref = both))$group,
+    c("cp-tRNA-Ala-TGC", "tRNA-Ala-TGC", "mito-tRNA-Ala-TGC")
+  )
+  expect_equal(
+    plot_trna_labels(both),
+    c("cp-Ala-TGC", "Ala-TGC", "mito-Ala-TGC")
+  )
+})

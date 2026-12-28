@@ -180,3 +180,25 @@ test_that("create_clover keeps conditions right when a counts file is missing", 
   expect_equal(colnames(se), sort(sample_info$sample_id[-1]))
   expect_equal(se$condition, substr(colnames(se), 7, 9))
 })
+
+test_that("loading says when the genome of tRNAs is not known", {
+  sequences <- c(
+    "tRNA-Ala-TGC-1-1" = strrep("ACGT", 18),
+    "tRNA-Phe-GAA-1-1" = strrep("GCAT", 18),
+    "mito-tRNA-Phe-GAA" = strrep("TTAC", 18)
+  )
+  config <- local_pipeline_run(sequences)
+  expect_snapshot({
+    results <- read_pipeline_results(config, types = "charging")
+    se <- create_clover(config, types = "charging")
+  })
+  expect_equal(results$charging$genome, c(NA, NA, "mitochondrial"))
+
+  table <- tibble::tibble(
+    ref = names(sequences),
+    genome = c("nuclear", "nuclear", "mitochondrial")
+  )
+  expect_no_message(
+    create_clover(config, types = "charging", reference_table = table)
+  )
+})

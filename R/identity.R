@@ -539,7 +539,9 @@ plot_identity_panel <- function(
   cell_h <- max(heights) + label_h
 
   total_width <- ncol * cell_w + (ncol - 1) * gap
-  total_height <- nrow * cell_h + (nrow - 1) * gap
+  # The legend has a row of its own, below any text under the drawings
+  legend_h <- 16
+  total_height <- nrow * cell_h + (nrow - 1) * gap + legend_h
 
   # Build combined SVG
   combined <- xml2::read_xml(paste0(

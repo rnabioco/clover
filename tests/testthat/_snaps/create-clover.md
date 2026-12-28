@@ -26,3 +26,16 @@
       `read_mod_annotations()` was deprecated in clover 0.3.0.
       i Please use `modomics_mods()` instead.
 
+# loading says when the genome of tRNAs is not known
+
+    Code
+      results <- read_pipeline_results(config, types = "charging")
+    Message
+      ! The genome column is blank for 2 of 3 tRNAs. Names like "tRNA-Ala-TGC-1-1" don't say which genome the tRNA is from.
+      i To fill it in, make a table with `create_reference_table(fasta, genome = "nuclear")`, or the genome that applies, and give it as `reference_table`.
+    Code
+      se <- create_clover(config, types = "charging")
+    Message
+      ! The genome column is blank for 2 of 3 tRNAs. Names like "tRNA-Ala-TGC-1-1" don't say which genome the tRNA is from.
+      i To fill it in, make a table with `create_reference_table(fasta, genome = "nuclear")`, or the genome that applies, and give it as `reference_table`.
+
