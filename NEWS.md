@@ -1,6 +1,7 @@
 # clover 0.2.0.9000 (development version)
 
 * `identity_elements()` corrects 17 rows of the table of determinants, the bases that the enzymes charging each tRNA use to recognize it. 16 rows now give the base published in Giege & Eriani (2023): in bacteria, Gln G10, Met G2-C71, Thr C2-G71, Trp A1-U72 and G73, and Val G20; in eukaryotes, His A73, Pro C73, Trp G1-C72 and A73, and Tyr C1-G72. The 17th, position 20 of eukaryotic tRNA-Arg, now has no base, because human tRNAs have A there and yeast tRNAs have C or U. Plots don't change, because they take their letters from the tRNA sequence (#102).
+* `modomics_mods()` and `fetch_modomics_mods()` now give one warning for the MODOMICS sequences that match no tRNA of the same amino acid in the FASTA, instead of one warning each. The warning says how many were left out and names up to 10. The bundled *E. coli* tRNAs gave 104 warnings (#82).
 
 # clover 0.2.0
 
