@@ -138,6 +138,13 @@ read_fasta <- function(fa) {
 
 #' Read modifications file
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use [modomics_mods()] for known modifications, or
+#' [readr::read_tsv()] for your own table.
+#'
 #' Read a TSV file with 4 columns: `ref`, `pos`, `mod_full`, `mod1`.
 #'
 #' @param mods Path to a modifications TSV file.
@@ -150,5 +157,10 @@ read_fasta <- function(fa) {
 #' path <- clover_example("ecoli/mod_annotations.tsv")
 #' read_mod_annotations(path)
 read_mod_annotations <- function(mods) {
+  lifecycle::deprecate_warn(
+    "0.3.0",
+    "read_mod_annotations()",
+    "modomics_mods()"
+  )
   readr::read_tsv(mods, show_col_types = FALSE)
 }

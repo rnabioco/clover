@@ -16,8 +16,9 @@ plot_chord_ror(
 )
 }
 \arguments{
-\item{ror_data}{A tibble from \code{\link[=compute_ror]{compute_ror()}} with columns \code{pos1}, \code{pos2},
-and \code{log_ror}.}
+\item{ror_data}{A tibble from \code{\link[=compute_ror_isodecoder]{compute_ror_isodecoder()}} with columns
+\code{pos1}, \code{pos2}, and \code{log_ror}. Filter it to one isodecoder first, as
+positions from different tRNAs are otherwise drawn together.}
 
 \item{ror_cutoff}{Minimum absolute value of \code{log_ror} for a chord to be
 drawn. Default \code{0.5}.}
@@ -32,7 +33,7 @@ Default \code{"#0072B2"} (blue).}
 to order sectors and color by structural region.}
 
 \item{mods}{An optional tibble of modification annotations (e.g., from
-\code{\link[=fetch_modomics_mods]{fetch_modomics_mods()}}) with columns \code{pos} and \code{mod1}. When provided
+\code{\link[=modomics_mods]{modomics_mods()}}) with columns \code{pos} and \code{mod1}. When provided
 along with \code{sprinzl_coords}, modification positions are highlighted
 as an annotation ring.}
 
@@ -56,11 +57,12 @@ results <- read_pipeline_results(
   clover_example("ecoli/config.yaml"),
   types = "odds_ratios"
 )
-or_data <- results$odds_ratios
-or_data$condition <- ifelse(
-  grepl("ctl", or_data$sample_id), "ctl", "inf"
+or_data <- clean_odds_ratios(results$odds_ratios)
+is_ctl <- grepl("ctl", or_data$sample_id)
+ror <- compute_ror_isodecoder(
+  aggregate_or_isodecoder(or_data[!is_ctl, ]),
+  aggregate_or_isodecoder(or_data[is_ctl, ])
 )
-ror <- compute_ror(or_data, numerator = "inf", denominator = "ctl")
-plot_chord_ror(ror)
+plot_chord_ror(ror[grepl("Glu-TTC", ror$isodecoder), ])
 }
 }

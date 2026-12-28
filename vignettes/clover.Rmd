@@ -26,7 +26,6 @@ library(clover)
 library(SummarizedExperiment)
 library(S4Vectors)
 library(dplyr)
-library(tidyr)
 ```
 
 ## Overview
@@ -157,11 +156,13 @@ Base-calling error rates reflect RNA modifications that cause the nanopore
 basecaller to misidentify bases. Comparing error profiles between conditions
 can reveal modification changes.
 
+This section uses a second dataset: uninfected wild-type (`wt`) and
+TruB-deletion (`tb`) *E. coli*.
+
 ```{r}
 #| label: bcerror-data
 # Load preprocessed bcerror data comparing wt vs TruB-del (tb) for 10 tRNAs
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
-bcerror_charged <- bcerror_rds$bcerror_charged
 bcerror_summary <- bcerror_rds$bcerror_summary
 ```
 

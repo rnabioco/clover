@@ -57,13 +57,34 @@ test_that("order_sprinzl_positions handles variable loop labels", {
   expect_equal(levels(result), c("47", "47:e1", "47:e2", "48"))
 })
 
+test_that("order_sprinzl_positions follows every bundled tRNA from 5' to 3'", {
+  labels <- c("46", "e21", "e22", "e1", "e11", "45", "20b", "21", "20", "20a")
+  expect_equal(
+    levels(order_sprinzl_positions(labels)),
+    c("20", "20a", "20b", "21", "45", "e11", "e1", "e22", "e21", "46")
+  )
+
+  files <- list.files(clover_example("sprinzl"), "coords.tsv.gz$")
+  # Two tRNAs in this older table repeat a label
+  files <- setdiff(files, "sacCer_mito_global_coords.tsv.gz")
+  for (file in files) {
+    coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
+    coords <- coords[!is.na(coords$sprinzl_label), ]
+    rank <- as.integer(order_sprinzl_positions(coords$sprinzl_label))
+    unsorted <- vapply(split(rank, coords$trna_id), is.unsorted, logical(1))
+    expect_equal(names(which(unsorted)), character(), info = file)
+  }
+})
+
 test_that("trna_regions returns named list of integers", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()
   expect_type(regions, "list")
   expect_true(all(vapply(regions, is.integer, logical(1))))
 })
 
 test_that("trna_regions contains expected region names", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()
   expected <- c(
     "acceptor_stem",
@@ -79,6 +100,7 @@ test_that("trna_regions contains expected region names", {
 })
 
 test_that("trna_regions CCA positions are 74-76", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   regions <- trna_regions()
   expect_equal(regions$cca, 74L:76L)
 })
@@ -161,4 +183,8 @@ test_that("bundled E. coli Thr-CGU-1-2 has its anticodon at 34-36", {
     thr$residue[thr$sprinzl_label %in% c("34", "35", "36")],
     c("C", "G", "T")
   )
+})
+
+test_that("trna_regions is deprecated", {
+  expect_snapshot(. <- trna_regions())
 })

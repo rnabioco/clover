@@ -2,6 +2,12 @@
 
 #' Calculate log2 fold change with pseudocount.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' No other clover function uses it.
+#'
 #' @param x Numeric vector of numerator values.
 #' @param y Numeric vector of denominator values.
 #' @param pseudocount Pseudocount added to both numerator and
@@ -15,10 +21,17 @@
 #' calc_fold_change(10, 5)
 #' calc_fold_change(c(0, 10), c(10, 0), pseudocount = 1)
 calc_fold_change <- function(x, y, pseudocount = 1) {
+  lifecycle::deprecate_warn("0.3.0", "calc_fold_change()")
   log2((x + pseudocount) / (y + pseudocount))
 }
 
 #' Calculate Cohen's d effect size.
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' No other clover function uses it.
 #'
 #' Compute the standardized mean difference between two groups using
 #' the pooled standard deviation.
@@ -33,6 +46,7 @@ calc_fold_change <- function(x, y, pseudocount = 1) {
 #' @examples
 #' cohens_d(rnorm(20, mean = 5), rnorm(20, mean = 3))
 cohens_d <- function(x, y) {
+  lifecycle::deprecate_warn("0.3.0", "cohens_d()")
   nx <- length(x)
   ny <- length(y)
   mx <- mean(x, na.rm = TRUE)
@@ -45,6 +59,12 @@ cohens_d <- function(x, y) {
 }
 
 #' Propagate standard error for a ratio.
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' No other clover function uses it.
 #'
 #' Compute the standard error of `a / b` using first-order error
 #' propagation.
@@ -61,10 +81,17 @@ cohens_d <- function(x, y) {
 #' @examples
 #' propagate_error_ratio(10, 5, 1, 0.5)
 propagate_error_ratio <- function(a, b, se_a, se_b) {
+  lifecycle::deprecate_warn("0.3.0", "propagate_error_ratio()")
   abs(a / b) * sqrt((se_a / a)^2 + (se_b / b)^2)
 }
 
 #' Propagate standard error for a difference.
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' No other clover function uses it.
 #'
 #' Compute the standard error of `a - b` assuming independent errors.
 #'
@@ -78,5 +105,6 @@ propagate_error_ratio <- function(a, b, se_a, se_b) {
 #' @examples
 #' propagate_error_diff(1, 0.5)
 propagate_error_diff <- function(se_a, se_b) {
+  lifecycle::deprecate_warn("0.3.0", "propagate_error_diff()")
   sqrt(se_a^2 + se_b^2)
 }

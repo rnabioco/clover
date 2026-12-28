@@ -13,6 +13,12 @@ read_counts(path)
 A tibble.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release.
+The pipeline no longer writes a counts file. Use \code{\link[=read_charging]{read_charging()}} for
+its per-tRNA counts, or \code{\link[readr:read_tsv]{readr::read_tsv()}} for your own table.
+
 Read a per-tRNA counts file produced by the tRNA sequencing pipeline.
 }
 \examples{

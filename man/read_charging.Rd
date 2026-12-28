@@ -11,11 +11,13 @@ read_charging(path)
 }
 \value{
 A tibble with columns including \code{ref}, \code{counts_charged},
-\code{counts_uncharged}, \code{cpm_charged}, \code{cpm_uncharged}, and \code{total_count}.
+\code{counts_uncharged}, \code{cpm_charged}, and \code{cpm_uncharged}.
 }
 \description{
 Read a per-tRNA charging CPM file produced by the tRNA sequencing pipeline.
 These files contain counts and CPM values for charged and uncharged reads.
+The function stops if the file lacks the columns \code{tRNA}, \code{counts_charged} or
+\code{counts_uncharged}.
 }
 \examples{
 path <- clover_example(

@@ -44,11 +44,13 @@ ORGANISMS = {
         "fasta": FASTA_DIR / "sacCer3-mature-tRNAs.fa",
         "cm": CM_DIR / "TRNAinf-euk.cm",
         "sec_cm": CM_DIR / "TRNAinf-euk-SeC.cm",
+        "genes_encode_cca": False,
     },
     "Homo_sapiens": {
         "fasta": FASTA_DIR / "hg38-mature-tRNAs.fa",
         "cm": CM_DIR / "TRNAinf-euk.cm",
         "sec_cm": CM_DIR / "TRNAinf-euk-SeC.cm",
+        "genes_encode_cca": False,
     },
     "T4_phage": {
         "fasta": FASTA_DIR / "phageT4-tRNAs.fa",
@@ -61,6 +63,11 @@ ORGANISMS = {
         "sec_cm": CM_DIR / "TRNAinf-bact-SeC.cm",
     },
 }
+
+# Eukaryotic genes don't encode the 3' CCA, so it is added to every sequence.
+# A sequence that ends in CCA without it, such as human tRNA-Ala-AGC, ends in
+# its own bases 71-73. These are the exceptions, as in sprinzl-euk.R.
+ENCODED_CCA = {"tRNA-Lys-CTT-11-1"}  # human
 
 # Map GtRNAdb isotype names to MODOMICS subtype names
 ISOTYPE_TO_MODOMICS = {
@@ -155,6 +162,8 @@ def main():
                         trna_name,
                         trna_data["sequence"],
                         trna_data["structure"],
+                        add_cca=not org_info.get("genes_encode_cca", True)
+                        and trna_data["id"] not in ENCODED_CCA,
                     )
 
                     if svg_content:
@@ -346,6 +355,7 @@ def parse_cmalign_stockholm(sto_path: Path) -> dict:
         if trna_name not in trnas:
             trnas[trna_name] = []
         trnas[trna_name].append({
+            "id": seq_name[seq_name.index("tRNA-"):],
             "sequence": sequence,
             "structure": structure,
         })
@@ -423,7 +433,9 @@ def sanitize_filename(name: str) -> str:
     return re.sub(r"[^a-zA-Z0-9_-]", "_", name)
 
 
-def run_r2r(trna_name: str, sequence: str, structure: str) -> str | None:
+def run_r2r(
+    trna_name: str, sequence: str, structure: str, add_cca: bool = False
+) -> str | None:
     """Run R2R on a single tRNA to produce an SVG.
 
     Uses the two-step R2R workflow:
@@ -435,7 +447,7 @@ def run_r2r(trna_name: str, sequence: str, structure: str) -> str | None:
 
         # Write Stockholm file
         sto_path = tmpdir / "trna.sto"
-        sto_content = create_stockholm(trna_name, sequence, structure)
+        sto_content = create_stockholm(trna_name, sequence, structure, add_cca)
         sto_path.write_text(sto_content)
 
         # Step 1: Build consensus
@@ -527,15 +539,18 @@ def postprocess_svg(svg_content: str, trna_name: str) -> str:
     return svg_content
 
 
-def ensure_cca_tail(sequence: str, structure: str) -> tuple[str, str]:
+def ensure_cca_tail(
+    sequence: str, structure: str, add_cca: bool = False
+) -> tuple[str, str]:
     """Append CCA tail to sequence if missing.
 
-    Most eukaryotic tRNAs in genomic sequences lack the post-transcriptionally
-    added CCA tail. We add it as unpaired nucleotides so the structure diagram
-    includes the full mature tRNA sequence.
+    Eukaryotic tRNA genes lack the post-transcriptionally added CCA tail. We
+    add it as unpaired nucleotides so the structure diagram includes the full
+    mature tRNA sequence. With `add_cca`, it is added even if the sequence
+    already ends in CCA, because that ending belongs to the tRNA body.
     """
     upper_seq = sequence.upper()
-    if upper_seq.endswith("CCA"):
+    if upper_seq.endswith("CCA") and not add_cca:
         return sequence, structure
 
     # Append CCA as unpaired nucleotides
@@ -641,7 +656,9 @@ def find_internal_stem_starts(structure: str, m_pos: int) -> list[int]:
     return stem_starts
 
 
-def create_stockholm(name: str, sequence: str, structure: str) -> str:
+def create_stockholm(
+    name: str, sequence: str, structure: str, add_cca: bool = False
+) -> str:
     """Create a Stockholm alignment file for R2R with layout directives.
 
     R2R expects standard Stockholm format with SS_cons annotation.
@@ -656,8 +673,8 @@ def create_stockholm(name: str, sequence: str, structure: str) -> str:
     - ``j`` at the innermost acceptor pair (junction entry point)
     - ``1``, ``2``, etc. at each internal stem start
     """
-    # Ensure CCA tail and amino acid placeholder are present
-    sequence, structure = ensure_cca_tail(sequence, structure)
+    # Ensure CCA tail is present
+    sequence, structure = ensure_cca_tail(sequence, structure, add_cca)
 
     seq_len = len(sequence)
     str_len = len(structure)

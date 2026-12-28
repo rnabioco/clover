@@ -460,3 +460,43 @@ test_that("check_diff_matches_structure accepts a CCA tail missing from the refe
     error = TRUE
   )
 })
+
+test_that("drawings add the 3' CCA to tRNAs that end in CCA without it", {
+  skip_if_not_installed("jsonlite")
+
+  ends_in_cca <- list(
+    "Homo sapiens" = c(
+      "tRNA-Ala-AGC",
+      "tRNA-Ala-CGC",
+      "tRNA-Ala-TGC",
+      "tRNA-Ile-AAT",
+      "tRNA-Ile-GAT",
+      "tRNA-Leu-AAG",
+      "tRNA-Leu-TAG",
+      "tRNA-Val-TAC"
+    ),
+    "Saccharomyces cerevisiae" = c(
+      "tRNA-Ala-AGC",
+      "tRNA-Ala-TGC",
+      "tRNA-Ile-AAT",
+      "tRNA-Leu-CAA"
+    )
+  )
+  for (organism in names(ends_in_cca)) {
+    for (trna in ends_in_cca[[organism]]) {
+      path <- file.path(structure_org_dir(organism), paste0(trna, ".json"))
+      bases <- jsonlite::fromJSON(path)$nucleotides$base
+      expect_equal(paste(tail(bases, 6), collapse = ""), "CCACCA")
+    }
+  }
+})
+
+test_that("the amino acid label fits in the picture", {
+  skip_if_not_installed("jsonlite")
+
+  svg <- plot_tRNA_structure("tRNA-Ala-AGC", "Homo sapiens")
+  root <- xml2::xml_root(xml2::xml_ns_strip(xml2::read_xml(svg)))
+  box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), " ")[[1]])
+  label <- xml2::xml_find_first(root, ".//g[@id='clover-end-labels']/rect")
+  expect_gt(as.numeric(xml2::xml_attr(label, "y")), box[2])
+})

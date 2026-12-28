@@ -26,7 +26,7 @@
 #' @param sprinzl_coords An optional tibble from [read_sprinzl_coords()] used
 #'   to order sectors by Sprinzl position and color by structural region.
 #' @param mods An optional tibble of modification annotations (e.g., from
-#'   [fetch_modomics_mods()]) with columns `pos` and `mod1`. When provided
+#'   [modomics_mods()]) with columns `pos` and `mod1`. When provided
 #'   along with `sprinzl_coords`, modification positions are highlighted
 #'   as an annotation ring.
 #' @param title Optional plot title.
@@ -113,8 +113,9 @@ plot_chord_or <- function(
 #' odds ratios (ROR). Chords are colored by direction: gained dependencies
 #' (positive log ROR) vs. lost dependencies (negative log ROR).
 #'
-#' @param ror_data A tibble from [compute_ror()] with columns `pos1`, `pos2`,
-#'   and `log_ror`.
+#' @param ror_data A tibble from [compute_ror_isodecoder()] with columns
+#'   `pos1`, `pos2`, and `log_ror`. Filter it to one isodecoder first, as
+#'   positions from different tRNAs are otherwise drawn together.
 #' @param ror_cutoff Minimum absolute value of `log_ror` for a chord to be
 #'   drawn. Default `0.5`.
 #' @param gained_color Color for gained dependencies (positive log ROR).
@@ -124,7 +125,7 @@ plot_chord_or <- function(
 #' @param sprinzl_coords An optional tibble from [read_sprinzl_coords()] used
 #'   to order sectors and color by structural region.
 #' @param mods An optional tibble of modification annotations (e.g., from
-#'   [fetch_modomics_mods()]) with columns `pos` and `mod1`. When provided
+#'   [modomics_mods()]) with columns `pos` and `mod1`. When provided
 #'   along with `sprinzl_coords`, modification positions are highlighted
 #'   as an annotation ring.
 #' @param title Optional plot title.
@@ -141,12 +142,13 @@ plot_chord_or <- function(
 #'   clover_example("ecoli/config.yaml"),
 #'   types = "odds_ratios"
 #' )
-#' or_data <- results$odds_ratios
-#' or_data$condition <- ifelse(
-#'   grepl("ctl", or_data$sample_id), "ctl", "inf"
+#' or_data <- clean_odds_ratios(results$odds_ratios)
+#' is_ctl <- grepl("ctl", or_data$sample_id)
+#' ror <- compute_ror_isodecoder(
+#'   aggregate_or_isodecoder(or_data[!is_ctl, ]),
+#'   aggregate_or_isodecoder(or_data[is_ctl, ])
 #' )
-#' ror <- compute_ror(or_data, numerator = "inf", denominator = "ctl")
-#' plot_chord_ror(ror)
+#' plot_chord_ror(ror[grepl("Glu-TTC", ror$isodecoder), ])
 #' }
 plot_chord_ror <- function(
   ror_data,
@@ -214,8 +216,10 @@ render_chord <- function(
 ) {
   # Map to Sprinzl labels if coords provided
   if (!is.null(sprinzl_coords)) {
+    # Carry each color with its pair, because mapping drops unlabeled pairs
+    chord_df$color <- chord_colors
     chord_df <- map_to_sprinzl(chord_df, sprinzl_coords)
-    chord_colors <- chord_colors[seq_len(nrow(chord_df))]
+    chord_colors <- chord_df$color
   }
 
   # Set up sectors and grid colors
@@ -344,8 +348,9 @@ setup_chord_sectors <- function(chord_df, sprinzl_coords = NULL) {
       dplyr::select("sprinzl_label", "residue") |>
       dplyr::distinct(.data$sprinzl_label, .keep_all = TRUE)
 
+    # The coordinate tables spell uridine as T; the palette and legend use U
     residues <- stats::setNames(
-      residue_map$residue,
+      chartr("T", "U", residue_map$residue),
       residue_map$sprinzl_label
     )
 

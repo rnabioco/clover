@@ -20,7 +20,9 @@ contains per-position error rate statistics for a single sample.
 Columns returned:
 \itemize{
 \item \code{ref}: reference tRNA name
-\item \code{pos}: position in reference (1-based)
+\item \code{pos}: position in reference (1-based). Files from
+aa-tRNA-seq-pipeline v0.2.0 or later count from the first tRNA
+nucleotide; older files include the 5' adapter
 \item \code{cov}: coverage (spanning reads)
 \item \code{a_freq}, \code{t_freq}, \code{g_freq}, \code{c_freq}: nucleotide frequencies
 \item \code{mis}: mismatch frequency
@@ -29,6 +31,11 @@ Columns returned:
 \item \code{error_rate}: total base-calling error (mis + ins + del)
 \item \code{mean_qual}: mean base quality at position
 }
+
+The function stops if the file lacks a column it needs. It also stops if the
+file has a column whose name ends in \verb{_resid}. Such files hold error rates
+with the rates of unmodified (in vitro transcribed) tRNA subtracted, and
+\code{error_rate} would be the rate before that subtraction.
 }
 \examples{
 bcerr_path <- clover_example(

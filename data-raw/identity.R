@@ -244,7 +244,17 @@ determinants <- bind_rows(
     "strong",
     description = "A/C73 discriminator"
   ),
-  det("Arg", "Eukarya", 20, "A", "d_arm", "weak", description = "A20"),
+  # Human tRNA-Arg has A20, yeast has C20 or U20, and both organisms share
+  # these rows, so no single base is right.
+  det(
+    "Arg",
+    "Eukarya",
+    20,
+    NA_character_,
+    "d_arm",
+    "weak",
+    description = "position 20 (A in human, C or U in yeast)"
+  ),
   det(
     "Arg",
     "Eukarya",
@@ -628,7 +638,7 @@ determinants <- bind_rows(
     pair_type = "wc",
     description = "G3-C70 base pair"
   ),
-  det("Gln", "Bacteria", 10, "U", "d_arm", "weak", description = "U10"),
+  det("Gln", "Bacteria", 10, "G", "d_arm", "weak", description = "G10"),
   det(
     "Gln",
     "Bacteria",
@@ -1025,11 +1035,11 @@ determinants <- bind_rows(
     "His",
     "Eukarya",
     73,
-    "C",
+    "A",
     "discriminator",
     "strong",
     universal = TRUE,
-    description = "C73 discriminator"
+    description = "A73 discriminator"
   ),
   det(
     "His",
@@ -1320,23 +1330,23 @@ determinants <- bind_rows(
     "Met",
     "Bacteria",
     2,
-    "C",
+    "G",
     "acceptor_stem",
     "weak",
     pair_pos = 71L,
     pair_type = "wc",
-    description = "C2-G71 base pair"
+    description = "G2-C71 base pair, initiator tRNA"
   ),
   det(
     "Met",
     "Bacteria",
     71,
-    "G",
+    "C",
     "acceptor_stem",
     "weak",
     pair_pos = 2L,
     pair_type = "wc",
-    description = "C2-G71 base pair"
+    description = "G2-C71 base pair, initiator tRNA"
   ),
   det(
     "Met",
@@ -1567,10 +1577,10 @@ determinants <- bind_rows(
     "Pro",
     "Eukarya",
     73,
-    "A",
+    "C",
     "discriminator",
     "strong",
-    description = "A73 discriminator"
+    description = "C73 discriminator"
   ),
   det(
     "Pro",
@@ -1671,23 +1681,23 @@ determinants <- bind_rows(
     "Thr",
     "Bacteria",
     2,
-    "G",
+    "C",
     "acceptor_stem",
     "strong",
     pair_pos = 71L,
     pair_type = "wc",
-    description = "G2-C71 base pair"
+    description = "C2-G71 base pair"
   ),
   det(
     "Thr",
     "Bacteria",
     71,
-    "C",
+    "G",
     "acceptor_stem",
     "strong",
     pair_pos = 2L,
     pair_type = "wc",
-    description = "G2-C71 base pair"
+    description = "C2-G71 base pair"
   ),
   det(
     "Thr",
@@ -1788,32 +1798,32 @@ determinants <- bind_rows(
     "Trp",
     "Bacteria",
     73,
-    "A",
+    "G",
     "discriminator",
     "strong",
-    description = "A73 discriminator"
+    description = "G73 discriminator"
   ),
   det(
     "Trp",
     "Bacteria",
     1,
-    "G",
+    "A",
     "acceptor_stem",
     "weak",
     pair_pos = 72L,
     pair_type = "wc",
-    description = "G1-C72 base pair"
+    description = "A1-U72 base pair"
   ),
   det(
     "Trp",
     "Bacteria",
     72,
-    "C",
+    "U",
     "acceptor_stem",
     "weak",
     pair_pos = 1L,
     pair_type = "wc",
-    description = "G1-C72 base pair"
+    description = "A1-U72 base pair"
   ),
   det(
     "Trp",
@@ -1871,32 +1881,32 @@ determinants <- bind_rows(
     "Trp",
     "Eukarya",
     73,
-    "G",
+    "A",
     "discriminator",
     "strong",
-    description = "G73 discriminator"
+    description = "A73 discriminator"
   ),
   det(
     "Trp",
     "Eukarya",
     1,
-    "C",
+    "G",
     "acceptor_stem",
     "weak",
     pair_pos = 72L,
     pair_type = "wc",
-    description = "C1-G72 base pair"
+    description = "G1-C72 base pair"
   ),
   det(
     "Trp",
     "Eukarya",
     72,
-    "G",
+    "C",
     "acceptor_stem",
     "weak",
     pair_pos = 1L,
     pair_type = "wc",
-    description = "C1-G72 base pair"
+    description = "G1-C72 base pair"
   ),
   det(
     "Trp",
@@ -2004,23 +2014,23 @@ determinants <- bind_rows(
     "Tyr",
     "Eukarya",
     1,
-    "G",
+    "C",
     "acceptor_stem",
     "strong",
     pair_pos = 72L,
     pair_type = "wc",
-    description = "G1-C72 base pair"
+    description = "C1-G72 base pair"
   ),
   det(
     "Tyr",
     "Eukarya",
     72,
-    "C",
+    "G",
     "acceptor_stem",
     "strong",
     pair_pos = 1L,
     pair_type = "wc",
-    description = "G1-C72 base pair"
+    description = "C1-G72 base pair"
   ),
   det(
     "Tyr",
@@ -2093,7 +2103,7 @@ determinants <- bind_rows(
     universal = TRUE,
     description = "C36 anticodon"
   ),
-  det("Val", "Bacteria", 20, "A", "d_arm", "weak", description = "A20"),
+  det("Val", "Bacteria", 20, "G", "d_arm", "weak", description = "G20"),
   det(
     "Val",
     "Eukarya",
