@@ -18,7 +18,8 @@ positions occur along a tRNA from 5' to 3'. Lettered insertions follow
 their number (e.g., "20", "20a", "20b", "21"). Variable arm positions sit
 between 45 and 46 as "e11" to "e17", "e1" to "e5", then "e27" to "e21":
 the 3' strand of the arm counts down so that paired positions share a last
-digit.
+digit. A base without a number, named after the base before it by
+\code{\link[=prep_mod_heatmap]{prep_mod_heatmap()}} (e.g., "20b+1"), follows that base.
 }
 \examples{
 order_sprinzl_positions(c("20a", "20", "1", "21"))

@@ -15,7 +15,7 @@ model of tRNA shape, then looks up the number for each place in the model.
 - **Doesn't fit:** tRNAs with an unusual shape, such as selenocysteine tRNA.
 
 This article covers the bundled *E. coli* and phage T4 tables. It does not cover
-the bundled phage T5 and yeast tables.
+the bundled tables for phage T5, yeast, human and fly.
 
 ## Why the numbers matter
 

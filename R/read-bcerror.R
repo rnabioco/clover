@@ -85,7 +85,13 @@ read_bcerror <- function(bcerr_path) {
       "del",
       "error_rate",
       "mean_qual"
-    )
+    ) |>
+    record_source(list(
+      error_rate = new_entry("base-calling error"),
+      mis = new_entry("base-calling error", "mismatch frequency"),
+      ins = new_entry("base-calling error", "insertion frequency"),
+      del = new_entry("base-calling error", "deletion frequency")
+    ))
 }
 
 #' Compute per-position delta between two conditions.
@@ -145,6 +151,20 @@ compute_bcerror_delta <- function(
     )
   }
 
+  # Name the data in each column, so that a plot can say which one it shows
+  entry <- find_entry(data, value_col)
+  type <- entry$type
+  quantity <- entry$quantity
+  columns <- list(
+    new_entry(type, quantity, lhs),
+    new_entry(type, quantity, rhs),
+    new_entry(
+      type,
+      if (!is.null(quantity)) paste("difference in", quantity),
+      paste(lhs, "-", rhs)
+    )
+  )
+
   data |>
     dplyr::select(
       dplyr::all_of(c("ref", "pos", condition_col, value_col))
@@ -155,5 +175,6 @@ compute_bcerror_delta <- function(
     ) |>
     dplyr::mutate(
       delta = .data[[lhs]] - .data[[rhs]]
-    )
+    ) |>
+    record_source(stats::setNames(columns, c(lhs, rhs, "delta")), from = data)
 }

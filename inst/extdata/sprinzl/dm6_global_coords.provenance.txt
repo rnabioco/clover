@@ -1,0 +1,13 @@
+table: dm6_global_coords.tsv.gz
+built: 2026-12-26
+script: data-raw/sprinzl-euk.R
+input_fasta: dm6-mature-tRNAs.fa
+input_fasta_md5: 56cbeb892e8ed818bccab13efe24c12c
+cm: TRNAinf-euk.cm (euk-031616)
+cm_md5: ee105c2439c47be0d065717316ad4038
+cmalign: INFERNAL 1.1.5 (Sep 2023)
+trnas: 290
+excluded: none (mitochondrial tRNAs are in a separate table)
+cca: input has no 3' CCA; CCA appended to every sequence except those in encoded_cca, removed before alignment and labeled 74-76
+source: https://gtrnadb.ucsc.edu/genomes/eukaryota/Dmela6/dm6-mature-tRNAs.fa
+corrected by hand (data-raw/sprinzl-corrections.R): tRNA-Leu-TAG-1-1, tRNA-Leu-TAG-1-2, tRNA-SeC-TCA-1-1

@@ -6,15 +6,34 @@
 #' names. These files map each position of each tRNA to its Sprinzl
 #' numbering, structural region, and alignment column.
 #'
-#' The bundled *E. coli*, T4 and T5 files are made by
-#' `data-raw/sprinzl.R`, which aligns tRNAs to a tRNAscan-SE covariance
-#' model with Infernal. The bundled yeast files come from
-#' [tRNAs-in-space](https://github.com/lkwhite/tRNAs-in-space).
+#' @section Bundled files:
+#' Open a file with `clover_example("sprinzl/<file>_global_coords.tsv.gz")`.
+#'
+#' | File | tRNAs | Status |
+#' |---|---|---|
+#' | `ecoliK12` | *E. coli* | |
+#' | `phageT4`, `phageT5` | T4 and T5 phage | |
+#' | `hg38` | 432 human nuclear | |
+#' | `sacCer` | 275 budding yeast nuclear | |
+#' | `dm6` | 290 fly nuclear | |
+#' | `hg38_mito` | 22 human mitochondrial | draft |
+#' | `sacCer_mito_draft` | 24 budding yeast mitochondrial | draft |
+#' | `dm6_mito_draft` | 22 fly mitochondrial | draft |
+#' | `sacCer_mito` | 18 budding yeast mitochondrial | older |
+#'
+#' All but the last are made by aligning each tRNA to a tRNAscan-SE covariance
+#' model with Infernal. Nuclear sequences come from GtRNAdb. Positions in the
+#' draft files may change, because the choice of models is not final.
+#'
+#' For yeast mitochondrial tRNAs, use `sacCer_mito_draft`. The older file comes
+#' from [tRNAs-in-space](https://github.com/lkwhite/tRNAs-in-space). It lacks
+#' the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
+#' of its positions are shifted by a base or two.
 #'
 #' @param path Path to a coordinate TSV file (may be gzipped).
 #'
 #' @return A tibble with columns:
-#'   - `trna_id`: tRNA identifier (e.g., `nuc-tRNA-Ala-AGC-1-1`)
+#'   - `trna_id`: tRNA identifier (e.g., `tRNA-Ala-AGC-1-1`)
 #'   - `pos`: 1-based position in tRNA body
 #'   - `sprinzl_label`: Sprinzl position (character: "1", "20a", "e11", etc.)
 #'   - `global_index`: alignment column. The same Sprinzl label can have
@@ -43,7 +62,15 @@ read_sprinzl_coords <- function(path) {
       "global_index",
       "region",
       "residue"
-    )
+    ) |>
+    # The bundled tables are named after their organism
+    record_source(list(
+      trna_id = new_entry(sub(
+        "(_global_coords)?\\.tsv(\\.gz)?$",
+        "",
+        basename(path)
+      ))
+    ))
 }
 
 #' Order Sprinzl position labels.
@@ -53,7 +80,8 @@ read_sprinzl_coords <- function(path) {
 #' their number (e.g., "20", "20a", "20b", "21"). Variable arm positions sit
 #' between 45 and 46 as "e11" to "e17", "e1" to "e5", then "e27" to "e21":
 #' the 3' strand of the arm counts down so that paired positions share a last
-#' digit.
+#' digit. A base without a number, named after the base before it by
+#' [prep_mod_heatmap()] (e.g., "20b+1"), follows that base.
 #'
 #' @param labels Character vector of Sprinzl labels.
 #'
@@ -67,11 +95,16 @@ read_sprinzl_coords <- function(path) {
 order_sprinzl_positions <- function(labels) {
   positions <- unique(labels[!is.na(labels) & labels != ""])
 
+  extra <- as.numeric(stringr::str_extract(positions, "(?<=\\+)\\d+$"))
+  full <- positions
+  positions <- sub("\\+\\d+$", "", positions)
+
   arm <- c(paste0("e", 11:17), paste0("e", 1:5), paste0("e", 27:21))
   in_arm <- match(positions, arm)
 
   number <- as.numeric(stringr::str_extract(positions, "^-?\\d+"))
   number[!is.na(in_arm)] <- 45
+  number[positions == ""] <- -Inf
 
   letter <- match(
     tolower(stringr::str_extract(positions, "(?<=\\d)[A-Za-z]$")),
@@ -84,9 +117,10 @@ order_sprinzl_positions <- function(labels) {
     number,
     dplyr::coalesce(in_arm, 0L),
     dplyr::coalesce(letter, 0L),
-    dplyr::coalesce(colon, 0)
+    dplyr::coalesce(colon, 0),
+    dplyr::coalesce(extra, 0)
   )
-  factor(labels, levels = positions[position_order])
+  factor(labels, levels = full[position_order])
 }
 
 #' tRNA structural regions.

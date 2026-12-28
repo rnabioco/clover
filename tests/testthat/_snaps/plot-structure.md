@@ -62,3 +62,21 @@
       x 1 of 6 positions differ between "y" and the bundled cloverleaf.
       i Check that `reference_id` is the same tRNA as `trna`.
 
+# modifications of another gene copy move by Sprinzl position
+
+    Code
+      svg <- plot_tRNA_structure("tRNA-Ala-AGC", "Homo sapiens", modifications = mods)
+    Message
+      i Moved 2 modifications of "tRNA-Ala-AGC-11-1" to the same Sprinzl position of "tRNA-Ala-AGC-1-1", the gene copy on the drawing.
+      ! Not shown: 1 modification in 1 tRNA
+      * Modification at a position that the drawn gene copy lacks: tRNA-Ala-AGC-11-1 D 17
+
+# modifications that can't be placed on the drawn copy are named
+
+    Code
+      svg <- plot_tRNA_structure("tRNA-Ala-AGC", "Homo sapiens", modifications = mods)
+    Message
+      i Skipped 2 modifications of 2 other tRNAs: the drawing is "tRNA-Ala-AGC".
+      ! Not shown: 1 modification in 1 tRNA
+      * Modification of a gene copy that clover has no positions for: tRNA-Ala-AGC-99-1 m2G 10
+

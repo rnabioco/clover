@@ -89,6 +89,13 @@ cluster_refs_by_group <- function(
   list(ref_order = ref_order, group_sizes = group_sizes)
 }
 
+# Spell tRNA names one way on both sides of a match to a Sprinzl table: U in the
+# anticodon, and no "nuc-", which older yeast references and tables use.
+# "mito-" stays, so nuclear and mitochondrial tRNAs never match each other.
+sprinzl_match_name <- function(x) {
+  dna_to_rna_anticodon(sub("^nuc-", "", x))
+}
+
 #' Prepare data for [plot_mod_heatmap()].
 #'
 #' Join Sprinzl coordinates to a bcerror delta tibble, optionally
@@ -111,7 +118,14 @@ cluster_refs_by_group <- function(
 #'   matching Sprinzl coordinates. Default `"^host-"`.
 #' @param shorten_labels Logical; if `TRUE` (default), create a
 #'   `trna_label` column with shortened names (e.g.,
-#'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`).
+#'   `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`). tRNAs in `data` that would
+#'   share a label keep more of their name, so each has its own.
+#' @param bases Which bases to show. Some tRNAs have bases that Sprinzl
+#'   numbering has no number for. `"standard"` leaves them out and names them
+#'   in a message. `"all"` gives each its own column beside the base it
+#'   follows, named like `"20b+1"`. Two tRNAs in the same such column both have
+#'   an extra base there, but the two bases may not match. `"auto"` (default)
+#'   shows all bases when every tRNA is for the same amino acid.
 #'
 #' @return A tibble ready for [plot_mod_heatmap()], with
 #'   `sprinzl_label` as an ordered factor and optionally `has_mod` and
@@ -135,25 +149,31 @@ prep_mod_heatmap <- function(
   sprinzl_coords,
   mods = NULL,
   strip_prefix = "^host-",
-  shorten_labels = TRUE
+  shorten_labels = TRUE,
+  bases = c("auto", "standard", "all")
 ) {
-  # Strip prefix and convert DNA -> RNA anticodon for Sprinzl matching
+  bases <- match.arg(bases)
+  # Strip prefix and spell names the same way on both sides for Sprinzl matching
   result <- dplyr::mutate(
     data,
-    trna_id = dna_to_rna_anticodon(sub(strip_prefix, "", .data[[ref_col]]))
+    trna_id = sprinzl_match_name(sub(strip_prefix, "", .data[[ref_col]]))
   )
 
   # Join Sprinzl coordinates
-  result <- dplyr::left_join(
-    result,
-    dplyr::select(
-      sprinzl_coords,
-      dplyr::all_of(c("trna_id", "pos", "sprinzl_label")),
-      dplyr::any_of("global_index")
-    ),
-    by = c("trna_id", "pos")
-  ) |>
-    dplyr::filter(!is.na(.data$sprinzl_label))
+  placed <- place_bases(
+    trna = sub(strip_prefix, "", data[[ref_col]]),
+    pos = data$pos,
+    sprinzl_coords = sprinzl_coords,
+    bases = bases
+  )
+  result$sprinzl_label <- placed$bases$column
+  if ("global_index" %in% names(sprinzl_coords)) {
+    result$global_index <- placed$bases$global_index
+  }
+  if (any(is_extra_column(result$sprinzl_label))) {
+    result$residue <- placed$bases$residue
+  }
+  result <- dplyr::filter(result, !is.na(.data$sprinzl_label))
 
   # Annotate modifications
   if (!is.null(mods)) {
@@ -163,6 +183,12 @@ prep_mod_heatmap <- function(
 
     result <- dplyr::left_join(result, mod_positions, by = c("ref", "pos")) |>
       dplyr::mutate(has_mod = tidyr::replace_na(.data$has_mod, FALSE))
+    if (!is.null(get_source(mods))) {
+      result <- record_source(
+        result,
+        list(has_mod = new_entry(name_mods(mods)))
+      )
+    }
   }
 
   # Order positions from 5' to 3'
@@ -181,12 +207,20 @@ prep_mod_heatmap <- function(
   if (shorten_labels) {
     result <- dplyr::mutate(
       result,
-      trna_label = shorten_trna_names(.data[[ref_col]], strip_prefix = "^$")
+      trna_label = plot_trna_labels(.data[[ref_col]])
     )
   }
 
+  # Rows of the heatmap can be named by either column
+  left_out <- placed$left_out
+  left_out$row <- left_out$trna
+  if (shorten_labels) {
+    left_out$row <- result$trna_label[match(left_out$trna, result[[ref_col]])]
+  }
+
   # Sort alphabetically so cluster = FALSE gives a sensible default order
-  dplyr::arrange(result, .data[[ref_col]])
+  dplyr::arrange(result, .data[[ref_col]]) |>
+    set_left_out(left_out)
 }
 
 #' Plot a delta-signal modification heatmap.
@@ -233,6 +267,17 @@ prep_mod_heatmap <- function(
 #'   scale. Default `waiver()` (ggplot2 default).
 #' @param caption Explanatory text displayed below the plot. Default
 #'   `NULL`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot how
+#'   many tRNAs and bases [prep_mod_heatmap()] or [prep_group_heatmap()] left
+#'   out, and put `*` beside each tRNA with bases left out. Nothing is added
+#'   when nothing was left out.
+#'
+#' @section Data shown:
+#' Any value with one number per tRNA and position, usually a difference in
+#' base-calling error or in modification calls. It starts from the `bcerror`,
+#' `mod_calls` and `pileup` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -266,8 +311,64 @@ plot_mod_heatmap <- function(
   divider_linewidth = 0.8,
   fill_name = waiver(),
   fill_breaks = waiver(),
-  caption = NULL
+  caption = NULL,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  # --- what the data preparation left out ---
+  shown <- unique(as.character(data[[ref_col]]))
+  left_out <- get_left_out(data)
+  left_out <- left_out[
+    left_out$kind == "tRNA" |
+      left_out$trna %in% shown |
+      left_out$row %in% shown,
+  ]
+  marked <- intersect(
+    shown,
+    c(left_out$trna, left_out$row)[rep(left_out$kind == "base", 2)]
+  )
+  source <- source_line(
+    describe_source(data, value_col),
+    details = c(
+      if (!is.null(highlight_col)) {
+        paste0(
+          "Dots: ",
+          find_entry(data, highlight_col)$type %||% highlight_col
+        )
+      },
+      "Gray: no data",
+      if (!is.null(color_limits)) {
+        paste("Colors stop at", paste(color_limits, collapse = " and "))
+      }
+    ),
+    data = data,
+    source_note = source_note
+  )
+  caption <- plot_note(
+    source,
+    left_out,
+    caption,
+    marked = length(marked) > 0,
+    show_left_out = show_left_out
+  )
+  if (inherits(fill_name, "waiver")) {
+    fill_name <- name_quantity(data, value_col)
+  }
+  if (any(is_extra_column(data$sprinzl_label))) {
+    letters_shown <- "residue" %in% names(data) && is.null(label_col)
+    caption <- paste(
+      c(
+        caption,
+        paste0(
+          "* on the axis, ",
+          if (letters_shown) "boxed letter" else "box",
+          " in the plot: a base with no Sprinzl number"
+        )
+      ),
+      collapse = "\n"
+    )
+  }
+
   # --- order x-axis by Sprinzl position ---
   if (!is.factor(data$sprinzl_label)) {
     data$sprinzl_label <- order_sprinzl_positions(data$sprinzl_label)
@@ -347,6 +448,46 @@ plot_mod_heatmap <- function(
       legend.title = element_text(size = 8)
     )
 
+  # --- mark tRNAs with bases not shown, and bases with no number ---
+  if (show_left_out && length(marked) > 0) {
+    p <- p +
+      scale_y_discrete(
+        labels = function(x) ifelse(x %in% marked, paste(x, "*"), x)
+      )
+  }
+  if (any(is_extra_column(all_positions))) {
+    extra <- plot_data[
+      is_extra_column(as.character(plot_data$sprinzl_label)) &
+        !is.na(plot_data[[value_col]]),
+    ]
+    # At the size of the numbers, an asterisk is too small to see
+    star <- "*"
+    if (rlang::is_installed("ggtext")) {
+      star <- "<span style='font-size:13pt'>\\*</span>"
+      p <- p +
+        theme(
+          axis.text.x = ggtext::element_markdown(
+            angle = 45,
+            hjust = 1,
+            size = 5
+          )
+        )
+    }
+    p <- p +
+      scale_x_discrete(
+        labels = function(x) ifelse(is_extra_column(x), star, x)
+      ) +
+      geom_tile(data = extra, color = "black", linewidth = 0.4)
+    if ("residue" %in% names(extra) && is.null(label_col)) {
+      p <- p +
+        geom_text(
+          data = extra,
+          aes(label = .data$residue),
+          size = label_size
+        )
+    }
+  }
+
   # --- text labels ---
   if (!is.null(label_col)) {
     plot_data <- dplyr::mutate(
@@ -412,15 +553,7 @@ plot_mod_heatmap <- function(
 
   # --- caption theme ---
   if (!is.null(caption)) {
-    p <- p +
-      theme(
-        plot.caption = element_text(
-          hjust = 0,
-          size = 10,
-          margin = margin(t = 8)
-        ),
-        plot.caption.position = "plot"
-      )
+    p <- p + theme_plot_note()
   }
 
   if (square) {
@@ -451,6 +584,16 @@ plot_mod_heatmap <- function(
 #' @param sig_color Color for significant points. Default `"#D55E00"`.
 #' @param nonsig_color Color for non-significant points. Default
 #'   `"grey60"`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Read counts for each tRNA, charged and uncharged together, compared with
+#' DESeq2. It starts from the `charging.cpm` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -473,9 +616,42 @@ plot_volcano <- function(
   point_size = 1.5,
   label_size = 3,
   sig_color = "#D55E00",
-  nonsig_color = "grey60"
+  nonsig_color = "grey60",
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  source <- source_line(
+    describe_source(data, label = "log2FoldChange", compares = TRUE),
+    details = c(
+      paste("Dashed line: adjusted p-value", padj_cutoff),
+      "Colored: significant tRNAs"
+    ),
+    data = data,
+    source_note = source_note
+  )
   rlang::check_installed("ggrepel", reason = "to label significant points.")
+
+  left_out <- dplyr::bind_rows(
+    find_missing_values(
+      data,
+      "log2FoldChange",
+      data[[lab_col]],
+      "No fold change",
+      kind = "tRNA"
+    ),
+    find_missing_values(
+      data[!is.na(data$log2FoldChange), ],
+      "padj",
+      data[[lab_col]][!is.na(data$log2FoldChange)],
+      "No adjusted p-value",
+      kind = "tRNA"
+    )
+  )
+  data <- dplyr::filter(
+    data,
+    !is.na(.data$log2FoldChange),
+    !is.na(.data$padj)
+  )
 
   p <- ggplot(data, aes(x = .data$log2FoldChange, y = -log10(.data$padj))) +
     geom_point(
@@ -502,14 +678,14 @@ plot_volcano <- function(
       color = "grey40"
     ) +
     labs(
-      x = "log<sub>2</sub> Fold Change",
+      x = "log<sub>2</sub> fold change in abundance",
       y = "\u2212log<sub>10</sub>(p-value)"
     ) +
     cowplot::theme_cowplot() +
     theme(legend.position = "none") +
     theme_markdown_axes()
 
-  p
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot abundance changes versus charging ratio changes.
@@ -535,13 +711,24 @@ plot_volcano <- function(
 #' @param label_size Numeric size for [ggrepel::geom_text_repel()].
 #'   Default `3`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
-#'   point labels via [shorten_trna_names()].
+#'   point labels, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
+#'   would share a label keep more of their name, so each has its own.
 #' @param source_col Optional column name (string) for faceting, e.g.,
 #'   `"source"` to separate host and phage tRNAs. When provided, the
 #'   column must exist in `deseq_res`. Default `NULL`.
 #' @param error_bars Logical; if `TRUE` (default), draw horizontal
 #'   error bars (`lfcSE`) on significant points. Requires an `lfcSE`
 #'   column in `deseq_res`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -569,16 +756,76 @@ plot_abundance_charging <- function(
   label_size = 3,
   shorten = TRUE,
   source_col = NULL,
-  error_bars = TRUE
+  error_bars = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  shown <- list(
+    describe_source(deseq_res, label = "log2FoldChange", compares = TRUE),
+    describe_source(charging_diffs, label = "diff", compares = TRUE)
+  )
+  shown[[2]][1] <- sub(read_counts_type, "charging", shown[[2]][1])
+  if (identical(shown[[1]][-1], shown[[2]][-1])) {
+    shown <- c(paste(shown[[1]][1], "and", shown[[2]][1]), shown[[1]][-1])
+  } else {
+    shown <- vapply(shown, paste, "", collapse = ", ")
+    shown <- paste(shown, collapse = "; ")
+  }
+  source <- source_line(
+    shown,
+    details = c(
+      paste("Colored: adjusted p-value for abundance below", padj_cutoff),
+      if (error_bars) "Bars: 1 standard error of the fold change"
+    ),
+    data = charging_diffs,
+    source_note = source_note
+  )
   rlang::check_installed("ggrepel", reason = "to label significant points.")
 
   data <- dplyr::inner_join(deseq_res, charging_diffs, by = "ref")
+  if (nrow(data) == 0 && nrow(deseq_res) > 0 && nrow(charging_diffs) > 0) {
+    cli_abort(c(
+      "No tRNA name in {.arg deseq_res} matches {.arg charging_diffs}.",
+      i = "{.arg deseq_res} has names like {.val {deseq_res$ref[1]}}.",
+      i = "{.arg charging_diffs} has names like {.val {charging_diffs$ref[1]}}."
+    ))
+  }
+  only <- list(
+    "No charging result" = setdiff(deseq_res$ref, charging_diffs$ref),
+    "No abundance result" = setdiff(charging_diffs$ref, deseq_res$ref)
+  )
+  left_out <- dplyr::bind_rows(
+    new_left_out(
+      kind = rep("tRNA", sum(lengths(only))),
+      trna = unlist(only, use.names = FALSE),
+      item = rep(NA_character_, sum(lengths(only))),
+      why = rep(names(only), lengths(only))
+    ),
+    find_missing_values(
+      data,
+      "log2FoldChange",
+      data$ref,
+      "No fold change",
+      kind = "tRNA"
+    ),
+    find_missing_values(
+      data[!is.na(data$log2FoldChange), ],
+      "diff",
+      data$ref[!is.na(data$log2FoldChange)],
+      "No charging difference",
+      kind = "tRNA"
+    )
+  )
+  data <- dplyr::filter(
+    data,
+    !is.na(.data$log2FoldChange),
+    !is.na(.data$diff)
+  )
 
   if (shorten) {
     data <- dplyr::mutate(
       data,
-      .plot_label = shorten_trna_names(.data[[lab_col]])
+      .plot_label = plot_trna_labels(.data[[lab_col]])
     )
   } else {
     data <- dplyr::mutate(data, .plot_label = .data[[lab_col]])
@@ -666,7 +913,7 @@ plot_abundance_charging <- function(
       facet_wrap(vars(.data[[source_col]]), scales = "free")
   }
 
-  p
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot per-tRNA charging ratio differences.
@@ -684,7 +931,18 @@ plot_abundance_charging <- function(
 #' @param label_col Column name (string) to use for y-axis labels.
 #'   Default `"ref"`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names on
-#'   the y-axis via [shorten_trna_names()].
+#'   the y-axis, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
+#'   would share a label keep more of their name, so each has its own.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -702,12 +960,30 @@ plot_charging_diffs <- function(
   point_size = 2.5,
   source_col = NULL,
   label_col = "ref",
-  shorten = TRUE
+  shorten = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  source <- source_line(
+    describe_source(data, label = "diff", compares = TRUE),
+    details = c(
+      "Charging ratio: charged reads / all reads",
+      "Bars: 1 standard error on each side"
+    ),
+    data = data,
+    source_note = source_note
+  )
+  left_out <- find_missing_values(
+    data,
+    "diff",
+    data[[label_col]],
+    "No charging difference",
+    kind = "tRNA"
+  )
   if (shorten) {
     data <- dplyr::mutate(
       data,
-      .plot_label = shorten_trna_names(.data[[label_col]])
+      .plot_label = plot_trna_labels(.data[[label_col]])
     )
   } else {
     data <- dplyr::mutate(
@@ -715,6 +991,9 @@ plot_charging_diffs <- function(
       .plot_label = .data[[label_col]]
     )
   }
+
+  # Labels are made first, so that they don't depend on what is left out
+  data <- dplyr::filter(data, !is.na(.data$diff))
 
   p <- ggplot(
     data,
@@ -737,7 +1016,7 @@ plot_charging_diffs <- function(
       facet_wrap(vars(.data[[source_col]]), scales = "free_y")
   }
 
-  p
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot per-tRNA charging ratios.
@@ -754,10 +1033,21 @@ plot_charging_diffs <- function(
 #' @param facet_col Optional column name (string) for faceting (e.g.,
 #'   `"strain"`). Default `NULL`.
 #' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
-#'   the panel titles via [shorten_trna_names()].
+#'   panel titles, such as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that
+#'   would share a label keep more of their name, so each has its own.
 #' @param point_size Numeric size for [ggplot2::geom_jitter()]. Default
 #'   `0.8`.
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Charged and uncharged read counts for each tRNA. It starts from the
+#' `charging.cpm` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -776,16 +1066,41 @@ plot_charging_ratios <- function(
   facet_col = NULL,
   shorten = TRUE,
   point_size = 0.8,
-  point_alpha = 0.4
+  point_alpha = 0.4,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  source <- source_line(
+    c(
+      describe_source(data, label = "charging_ratio"),
+      describe_values(data, group_col, group_col) %||% describe_samples(data)
+    ),
+    details = c(
+      "Charging ratio: charged reads / all reads",
+      "Dots: samples"
+    ),
+    data = data,
+    source_note = source_note
+  )
+  left_out <- find_missing_values(
+    data,
+    "charging_ratio",
+    data$ref,
+    "No charging ratio"
+  )
+  if ("sample_id" %in% names(data)) {
+    left_out$item <- as.character(data$sample_id[is.na(data$charging_ratio)])
+  }
   if (shorten) {
     data <- dplyr::mutate(
       data,
-      .plot_label = shorten_trna_names(.data$ref)
+      .plot_label = plot_trna_labels(.data$ref)
     )
   } else {
     data <- dplyr::mutate(data, .plot_label = .data$ref)
   }
+
+  data <- dplyr::filter(data, !is.na(.data$charging_ratio))
 
   p <- ggplot(
     data,
@@ -800,7 +1115,7 @@ plot_charging_ratios <- function(
     facet_wrap(vars(.data$.plot_label), scales = "free_y") +
     labs(
       x = NULL,
-      y = "Charging ratio"
+      y = "Charging ratio (charged / all reads)"
     ) +
     cowplot::theme_cowplot() +
     theme(
@@ -816,7 +1131,7 @@ plot_charging_ratios <- function(
       )
   }
 
-  p
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 #' Plot per-position base-calling error profiles.
@@ -835,6 +1150,16 @@ plot_charging_ratios <- function(
 #'   Default `c(ctl = "#0072B2", inf = "#D55E00")`.
 #' @param ncol Number of columns for [ggplot2::facet_wrap()]. Default
 #'   `1`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Base-calling error at each position, averaged over replicates. It starts from
+#' the `bcerror` files of the pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -853,11 +1178,42 @@ plot_bcerror_profile <- function(
   refs = NULL,
   mods = NULL,
   colors = c(ctl = "#0072B2", inf = "#D55E00"),
-  ncol = 1
+  ncol = 1,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  absent <- setdiff(refs, data$ref)
+  if (length(absent) > 0 && length(absent) == length(unique(refs))) {
+    cli_abort(c(
+      "No tRNA name in {.arg refs} matches {.arg data}.",
+      i = "{.arg refs} has names like {.val {refs[1]}}.",
+      i = "{.arg data} has names like {.val {data$ref[1]}}."
+    ))
+  }
   if (!is.null(refs)) {
     data <- dplyr::filter(data, .data$ref %in% refs)
   }
+
+  no_error <- find_missing_values(
+    data,
+    "mean_error",
+    data$ref,
+    "No error rate"
+  )
+  no_error$item <- paste("position", data$pos[is.na(data$mean_error)])
+  left_out <- dplyr::bind_rows(
+    new_left_out(
+      kind = rep("tRNA", length(absent)),
+      trna = absent,
+      item = rep(NA_character_, length(absent)),
+      why = rep(
+        paste("Not in the data, which has names like", data$ref[1]),
+        length(absent)
+      )
+    ),
+    no_error
+  )
+  data <- dplyr::filter(data, !is.na(.data$mean_error))
 
   p <- ggplot(
     data,
@@ -881,7 +1237,7 @@ plot_bcerror_profile <- function(
       )
   }
 
-  p +
+  p <- p +
     facet_wrap(vars(.data$ref), ncol = ncol, scales = "free_y") +
     scale_color_manual(values = colors) +
     labs(
@@ -890,6 +1246,17 @@ plot_bcerror_profile <- function(
     ) +
     cowplot::theme_minimal_hgrid() +
     theme(legend.position = "top")
+
+  source <- source_line(
+    c(
+      describe_source(data, "mean_error"),
+      describe_samples(data)
+    ),
+    details = if (!is.null(mods)) paste("Dashed lines:", name_mods(mods)),
+    data = data,
+    source_note = source_note
+  )
+  add_plot_note(p, source, left_out, show_left_out)
 }
 
 # Modification landscape helpers -----------------------------------------------
@@ -1019,6 +1386,17 @@ create_sprinzl_axis <- function(data, pos_col, sprinzl_col, mod_col = NULL) {
 #' @param title Plot title. Default `NULL`.
 #' @param heights Numeric vector of relative panel heights. Default
 #'   `NULL` (equal heights).
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Any values with one number per position of a tRNA, usually base-calling
+#' error. It starts from the `bcerror`, `mod_calls` and `pileup` files of the
+#' pipeline. See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A patchwork object combining stacked ggplot panels.
 #'
@@ -1040,12 +1418,23 @@ plot_mod_landscape <- function(
   sprinzl_col = NULL,
   mod_col = NULL,
   title = NULL,
-  heights = NULL
+  heights = NULL,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   rlang::check_installed(
     "patchwork",
     reason = "to stack landscape panels."
   )
+
+  left_out <- purrr::map(metrics, function(metric) {
+    trna <- if ("ref" %in% names(data)) data$ref else rep(NA, nrow(data))
+    rows <- find_missing_values(data, metric, trna, paste("No", metric))
+    rows$item <- paste("position", data[[pos_col]][is.na(data[[metric]])])
+    rows
+  }) |>
+    dplyr::bind_rows()
+  inform_left_out(left_out)
 
   region_layers <- if (!is.null(region_col)) {
     add_region_shading(data, pos_col, region_col)
@@ -1056,6 +1445,12 @@ plot_mod_landscape <- function(
   n_metrics <- length(metrics)
   panels <- vector("list", n_metrics)
 
+  # Panels of one quantity, such as the error rate in two conditions, also need
+  # the name of their column
+  titles <- purrr::map_chr(metrics, \(x) name_quantity(data, x))
+  shared <- titles %in% titles[duplicated(titles)] & titles != metrics
+  titles[shared] <- paste0(metrics[shared], "\n", titles[shared])
+
   for (i in seq_along(metrics)) {
     metric <- metrics[i]
     is_first <- i == 1
@@ -1063,9 +1458,9 @@ plot_mod_landscape <- function(
 
     p <- ggplot(data, aes(x = .data[[pos_col]], y = .data[[metric]])) +
       region_layers +
-      geom_line(linewidth = 0.5) +
-      geom_point(size = 0.8) +
-      labs(y = metric) +
+      geom_line(linewidth = 0.5, na.rm = TRUE) +
+      geom_point(size = 0.8, na.rm = TRUE) +
+      labs(y = titles[i]) +
       cowplot::theme_minimal_hgrid()
 
     if (!is_last) {
@@ -1092,9 +1487,26 @@ plot_mod_landscape <- function(
 
   combined <- patchwork::wrap_plots(panels, ncol = 1, heights = heights)
 
-  if (!is.null(title)) {
+  types <- purrr::map_chr(metrics, \(x) describe_source(data, x)[1])
+  source <- source_line(
+    c(types, describe_samples(data), describe_trnas(data)),
+    details = if (!is.null(mod_col)) {
+      paste0(
+        "Orange positions: ",
+        find_entry(data, mod_col)$type %||% mod_col
+      )
+    },
+    data = data,
+    source_note = source_note
+  )
+  caption <- plot_note(source, left_out, show_left_out = show_left_out)
+  if (!is.null(title) || !is.null(caption)) {
     combined <- combined +
-      patchwork::plot_annotation(title = title)
+      patchwork::plot_annotation(
+        title = title,
+        caption = caption,
+        theme = theme_plot_note()
+      )
   }
 
   combined
@@ -1115,6 +1527,16 @@ plot_mod_landscape <- function(
 #'   `n_nonzero` columns.
 #' @param title Plot title. Default `"PCoA of tRNA rewiring"`.
 #' @param n_label Number of top isodecoders to label. Default `10`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Changes between conditions in the odds ratios of modification calls. It
+#' starts from the `odds_ratios_filtered` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return A ggplot object.
 #'
@@ -1138,11 +1560,25 @@ plot_pcoa_rewiring <- function(
   pcoa_result,
   rewiring_scores,
   title = "PCoA of tRNA rewiring",
-  n_label = 10
+  n_label = 10,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
+  placed <- pcoa_result$coordinates$isodecoder
+  scored <- rewiring_scores$isodecoder
+  only <- list(
+    "No rewiring score" = setdiff(placed, scored),
+    "No PCoA coordinates" = setdiff(scored, placed)
+  )
+  left_out <- new_left_out(
+    kind = rep("tRNA", sum(lengths(only))),
+    trna = unlist(only, use.names = FALSE),
+    item = rep(NA_character_, sum(lengths(only))),
+    why = rep(names(only), lengths(only))
+  )
   rlang::check_installed("ggrepel", reason = "to label top isodecoders.")
 
-  plot_data <- dplyr::left_join(
+  plot_data <- dplyr::inner_join(
     pcoa_result$coordinates,
     rewiring_scores,
     by = "isodecoder"
@@ -1162,7 +1598,7 @@ plot_pcoa_rewiring <- function(
     )
   )
 
-  ggplot(plot_data, aes(x = .data$PC1, y = .data$PC2)) +
+  p <- ggplot(plot_data, aes(x = .data$PC1, y = .data$PC2)) +
     geom_point(
       aes(size = .data$n_nonzero, color = .data$euclidean_magnitude),
       alpha = 0.7
@@ -1191,4 +1627,19 @@ plot_pcoa_rewiring <- function(
     ) +
     cowplot::theme_cowplot() +
     theme(legend.position = "right")
+
+  source <- source_line(
+    describe_source(
+      rewiring_scores,
+      label = "change in log odds ratio",
+      compares = TRUE
+    ),
+    details = paste(
+      "Rewiring magnitude: how much the log odds ratios of a tRNA's",
+      "position pairs change, all pairs together"
+    ),
+    data = rewiring_scores,
+    source_note = source_note
+  )
+  add_plot_note(p, source, left_out, show_left_out)
 }

@@ -1,0 +1,31 @@
+table: dm6_mito_draft_global_coords.tsv.gz
+status: draft; the choice of models is not final
+built: 2026-12-26
+script: data-raw/mito/build_draft.R
+input_fasta: data-raw/mito/dm6.fa
+input_fasta_md5: deec07ea2c62958e52922325da8edfd9
+cmalign: INFERNAL 1.1.5 (Sep 2023)
+trnas: 22
+cca: not in the genes; appended, and labeled 74-76
+corrected by hand (data-raw/sprinzl-corrections.R): mito-tRNA-Leu-TAA
+models: from tRNAscan-SE 2.0.12 (model, md5)
+  TRNAinf-mito-vert-Ala.cm d850e6be4cd4957f7d975fa95ac936df
+  TRNAinf-mito-vert-Arg.cm 8bc3743a49ea2495674a6f06edb423d9
+  TRNAinf-mito-vert-Asn.cm 342ed6f923e4215fae42fd900537264b
+  TRNAinf-mito-vert-Asp.cm 9762e2e84c95e290018182acb77b22a6
+  TRNAinf-mito-vert-Cys.cm 3c06d16d2007464b4ed771ed4267a702
+  TRNAinf-mito-vert-Gln.cm 04464103ab10101fbc931c34a7e4f124
+  TRNAinf-mito-vert-Gly.cm 58fd59dc6dc16becb1d84b8b3ab96618
+  TRNAinf-mito-vert-His.cm 3564fae6ceb442bf67b4d338b98dfb93
+  TRNAinf-mito-vert-Ile.cm dbb19113c67b00d1901820f82b348a58
+  TRNAinf-mito-vert-LeuTAA.cm 7e205bff7026f588233233ac9e404de5
+  TRNAinf-mito-vert-Lys.cm 45e8a708e04ea7c0db04f4933d38e110
+  TRNAinf-mito-vert-Met.cm f6db8e09fed227be9277f03f82d3fc52
+  TRNAinf-mito-vert-Phe.cm d19203855171984e2f76796831de89a7
+  TRNAinf-mito-vert-Pro.cm 0d895eff2ce738d4ad3da561de4249c1
+  TRNAinf-mito-vert-SerTGA.cm 89ca49f236980bedce77db5021130817
+  TRNAinf-mito-vert-Thr.cm f67de95fe8679c65aa797cff326106a5
+  TRNAinf-mito-vert-Trp.cm 8a2858527fd88fcd0c2a987f6587da5e
+  TRNAinf-mito-vert-Tyr.cm d316e3c96bfcd6ccc4ee759058d050b9
+  TRNAinf-mito-vert-Val.cm 73b80b86ff70a0c5a7419a4ac7c12aca
+  TRNAinf.cm 782a8ebd56b9d3124152b62a9861f545

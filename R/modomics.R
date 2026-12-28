@@ -23,17 +23,14 @@
 #'     (e.g., "1-methyladenosine")
 #'   - `mod1`: short modification name (e.g., "m1A")
 #'
-#' @section Alignment warnings:
-#' If a MODOMICS sequence is named-matched to candidate reference
-#' tRNAs but no candidate alignment reaches `min_identity`, a
-#' warning is emitted naming the subtype, anticodon, MODOMICS
-#' sequence length, and best observed identity and coverage. A match
-#' must also cover at least 80% of the MODOMICS sequence, so a short
-#' local fragment cannot assign modifications to the wrong tRNA.
-#' Identical annotations are reported once. This surfaces
-#' silent skips (e.g., for non-canonical tRNAs or curated
-#' references that diverge from MODOMICS) so they are visible
-#' rather than dropped without notice.
+#' @section Modifications left out:
+#' MODOMICS lists one sequence per tRNA. clover gives its modifications to the
+#' most similar tRNA in the FASTA with the same amino acid. The alignment must
+#' cover at least 80% of the MODOMICS sequence, with at least `min_identity`
+#' identical bases. A sequence that matches no tRNA this well is left out, and
+#' a warning names it. This happens, for example, to mitochondrial tRNAs when
+#' the FASTA has only nuclear ones: add the mitochondrial tRNAs to the FASTA to
+#' get their modifications. Identical annotations are reported once.
 #'
 #' @export
 #'
@@ -91,7 +88,7 @@ modomics_mods <- function(fasta, organism, min_identity = 0.7) {
   cli::cli_inform(
     "Found {nrow(result)} modification annotation{?s}."
   )
-  result
+  record_source(result, mods_entry())
 }
 
 #' List organisms with cached MODOMICS data
@@ -131,7 +128,8 @@ build_modomics_entries <- function(modomics_seqs, mod_dict) {
       )
       list(
         subtype = modomics_seqs$subtype[i],
-        anticodon = modomics_seqs$anticodon[i],
+        # Spelled with plain bases, as it is only used in messages
+        anticodon = strip_modifications(modomics_seqs$anticodon[i], mod_dict),
         mods = mods,
         plain_seq = plain_seq
       )
@@ -243,7 +241,7 @@ fetch_modomics_mods <- function(
   cli::cli_inform(
     "Found {nrow(result)} modification annotation{?s}."
   )
-  result
+  record_source(result, mods_entry())
 }
 
 fetch_modomics_modifications <- function(cache_dir = NULL) {
@@ -428,6 +426,7 @@ match_modomics_to_refs <- function(
 ) {
   fasta_names <- names(fasta)
   results <- vector("list", length(modomics_entries))
+  unmatched <- vector("list", length(modomics_entries))
 
   for (i in seq_along(modomics_entries)) {
     entry <- modomics_entries[[i]]
@@ -474,18 +473,11 @@ match_modomics_to_refs <- function(
 
     valid <- identities >= min_identity & coverage >= min_coverage
     if (!any(valid)) {
-      cli::cli_warn(
-        c(
-          "!" = paste0(
-            "No reference matched MODOMICS ",
-            "{.val {entry$subtype}-{entry$anticodon}} ",
-            "(length {nchar(entry$plain_seq)}) at ",
-            "min_identity = {min_identity} and ",
-            "min_coverage = {min_coverage}; best identity was ",
-            "{round(max(identities), 2)} and best coverage was ",
-            "{round(max(coverage), 2)}."
-          )
-        )
+      unmatched[[i]] <- dplyr::tibble(
+        name = paste0(entry$subtype, "-", entry$anticodon),
+        mods = nrow(entry$mods),
+        coverage = max(coverage),
+        identity = max(identities[coverage == max(coverage)])
       )
       next
     }
@@ -503,6 +495,12 @@ match_modomics_to_refs <- function(
     }
   }
 
+  warn_unmatched_modomics(
+    dplyr::bind_rows(unmatched),
+    min_identity,
+    min_coverage
+  )
+
   result <- dplyr::bind_rows(results)
 
   if (nrow(result) == 0) {
@@ -517,6 +515,44 @@ match_modomics_to_refs <- function(
   result |>
     dplyr::select("ref", "pos", "mod_full", "mod1") |>
     dplyr::distinct()
+}
+
+# One warning for every MODOMICS sequence that no reference matched
+warn_unmatched_modomics <- function(unmatched, min_identity, min_coverage) {
+  if (nrow(unmatched) == 0) {
+    return(invisible())
+  }
+  percent <- \(x) paste0(round(100 * x), "%")
+  best <- unmatched |>
+    dplyr::slice_max(
+      .data$coverage,
+      n = 1,
+      with_ties = FALSE,
+      by = "name"
+    )
+  named <- paste0(
+    best$name,
+    " (",
+    percent(best$coverage),
+    " aligned, ",
+    percent(best$identity),
+    " identical)"
+  )
+  shown <- utils::head(named, 10)
+  more <- length(named) - length(shown)
+  listed <- paste0(
+    paste(shown, collapse = ", "),
+    if (more > 0) paste0(", and ", more, " more")
+  )
+  cli::cli_warn(c(
+    "!" = "Left out {nrow(unmatched)} MODOMICS sequence{?s} with
+      {sum(unmatched$mods)} modification{?s}: no tRNA in the FASTA matches.",
+    "*" = "Best match for each: {listed}.",
+    "i" = "A match needs {percent(min_coverage)} of the sequence aligned and
+      {percent(min_identity)} of the aligned bases identical.",
+    "i" = "If these are mitochondrial tRNAs, or tRNAs of another strain, add
+      them to the FASTA to get their modifications."
+  ))
 }
 
 find_aa_candidates <- function(subtype, fasta_names) {

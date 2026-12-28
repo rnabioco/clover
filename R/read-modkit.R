@@ -92,6 +92,10 @@ read_bedmethyl <- function(path, min_cov = 1) {
       percent_mod = .data$percent_mod,
       n_mod = .data$n_mod,
       n_canonical = .data$n_canonical
+    ) |>
+    record_source(
+      list(percent_mod = new_entry("modification calls", "percent modified")),
+      filters = paste("Kept: positions with at least", min_cov, "valid calls")
     )
 }
 
@@ -136,5 +140,11 @@ summarize_mod_calls <- function(path, refs = NULL, min_reads = 1) {
       n_reads = .data$n_reads,
       n_mod = .data$n_mod,
       mod_freq = .data$n_mod / .data$n_reads
+    ) |>
+    record_source(
+      list(
+        mod_freq = new_entry("modification calls", "modification frequency")
+      ),
+      filters = paste("Kept: positions with at least", min_reads, "reads")
     )
 }

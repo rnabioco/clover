@@ -23,6 +23,50 @@ test_that("prep_mod_heatmap joins sprinzl coords and orders labels", {
   expect_equal(result$ref[1], "tRNA-Glu-TTC-1-1")
 })
 
+test_that("prep_mod_heatmap matches tables with T or U anticodons", {
+  data <- tibble::tibble(ref = "tRNA-Glu-TTC-1-1", pos = 1L, delta = 0.1)
+  sprinzl <- function(id) {
+    tibble::tibble(
+      trna_id = id,
+      pos = 1L,
+      sprinzl_label = "1",
+      global_index = 1L
+    )
+  }
+
+  with_t <- prep_mod_heatmap(data, sprinzl_coords = sprinzl("tRNA-Glu-TTC-1-1"))
+  with_u <- prep_mod_heatmap(data, sprinzl_coords = sprinzl("tRNA-Glu-UUC-1-1"))
+  expect_equal(nrow(with_t), 1)
+  expect_equal(with_t, with_u)
+})
+
+test_that("prep_mod_heatmap matches old yeast names that start with nuc-", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_global_coords.tsv.gz")
+  )
+  data <- tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0.1)
+  old <- dplyr::mutate(data, ref = paste0("nuc-", dna_to_rna_anticodon(ref)))
+
+  new_names <- prep_mod_heatmap(data, sprinzl_coords = coords)
+  old_names <- prep_mod_heatmap(old, sprinzl_coords = coords)
+  expect_equal(nrow(old_names), nrow(new_names))
+  expect_setequal(old_names$ref, old$ref)
+
+  # Tables with the old names still work, with either spelling in the data
+  old_coords <- dplyr::mutate(coords, trna_id = paste0("nuc-", trna_id))
+  for (x in list(data, old)) {
+    result <- prep_mod_heatmap(x, sprinzl_coords = old_coords)
+    expect_equal(nrow(result), nrow(new_names))
+  }
+
+  # A mitochondrial name never matches a nuclear tRNA
+  mito <- dplyr::mutate(data, ref = paste0("mito-", ref))
+  both <- suppressWarnings(
+    prep_mod_heatmap(rbind(mito, old), sprinzl_coords = coords)
+  )
+  expect_equal(both$ref, old_names$ref)
+})
+
 test_that("prep_mod_heatmap orders bundled E. coli positions 5' to 3'", {
   bcerror <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
   delta <- compute_bcerror_delta(bcerror$bcerror_summary, delta = wt - tb)
@@ -452,7 +496,7 @@ test_that("plot_mod_heatmap adds caption", {
 
   p <- plot_mod_heatmap(df, caption = "Test caption")
   expect_s3_class(p, "ggplot")
-  expect_identical(p$labels$caption, "Test caption")
+  expect_match(p$labels$caption, "^Test caption\nData: value")
 })
 
 test_that("compute_text_color returns correct colors", {
@@ -569,6 +613,18 @@ test_that("plot_mod_landscape returns a patchwork object", {
   expect_s3_class(p, "patchwork")
 })
 
+test_that("plot_mod_landscape tells panels of the same quantity apart", {
+  df <- data.frame(pos = 1:3, WT = 1:3, KO = 3:1, signal = 1:3) |>
+    set_data_source("base-calling error")
+  p <- plot_mod_landscape(df, metrics = c("WT", "KO"))
+  expect_equal(p[[1]]$labels$y, "WT\nBase-calling error")
+  expect_equal(p[[2]]$labels$y, "KO\nBase-calling error")
+  expect_equal(
+    plot_mod_landscape(df, metrics = "WT")[[1]]$labels$y,
+    "Base-calling error"
+  )
+})
+
 test_that("plot_mod_landscape works with a single metric", {
   df <- data.frame(
     pos = 1:20,
@@ -633,4 +689,43 @@ test_that("plot_pcoa_rewiring returns a ggplot object", {
   pcoa <- perform_pcoa(mat)
   p <- plot_pcoa_rewiring(pcoa, scores)
   expect_s3_class(p, "ggplot")
+})
+
+test_that("plots keep tRNAs with the same short name apart", {
+  refs <- c(
+    "host-tRNA-Leu-CAG-1-1",
+    "host-tRNA-Leu-CAG-1-3",
+    "phage-tRNA-Leu-CAG"
+  )
+  labels <- c("Leu-CAG-1-1", "Leu-CAG-1-3", "phage-Leu-CAG")
+  diffs <- tibble::tibble(ref = refs, diff = c(-0.1, 0, 0.1), se_diff = 0.01)
+
+  p <- plot_charging_diffs(diffs)
+  expect_equal(p$data$.plot_label, labels)
+  expect_length(unique(ggplot2::ggplot_build(p)$data[[2]]$y), 3)
+
+  ratios <- tibble::tibble(
+    ref = rep(refs, each = 4),
+    condition = rep(c("ctl", "inf"), 6),
+    charging_ratio = seq(0.3, 0.8, length.out = 12)
+  )
+  p <- plot_charging_ratios(ratios)
+  expect_length(unique(ggplot2::ggplot_build(p)$data[[1]]$PANEL), 3)
+
+  skip_if_not_installed("ggrepel")
+  deseq <- tibble::tibble(ref = refs, log2FoldChange = 1:3, padj = 0.001)
+  p <- plot_abundance_charging(deseq, diffs)
+  expect_equal(p$data$.plot_label, labels)
+})
+
+test_that("a clustered heatmap draws every E. coli tRNA on its own row", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  data <- tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0.1)
+  heatmap <- prep_mod_heatmap(data, sprinzl_coords = coords)
+  p <- plot_mod_heatmap(heatmap, value_col = "delta", ref_col = "trna_label")
+  tiles <- ggplot2::ggplot_build(p)$data[[1]]
+  expect_length(unique(tiles$y), 87)
+  expect_equal(anyDuplicated(tiles[c("x", "y")]), 0)
 })

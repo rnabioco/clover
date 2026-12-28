@@ -15,7 +15,9 @@ plot_tRNA_structure(
   outline_palette = NULL,
   text_colors = NULL,
   position_markers = TRUE,
-  linkage_palette = c("#0072B2", "#D55E00")
+  linkage_palette = c("#0072B2", "#D55E00"),
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -29,7 +31,7 @@ available tRNAs.}
 \item{modifications}{A tibble with columns \code{pos} (1-based
 position in the tRNA sequence) and \code{mod1} (short modification
 name, e.g., \code{"m1A"}). Output of \code{\link[=modomics_mods]{modomics_mods()}} works
-directly after filtering to the tRNA of interest.}
+directly. If it has a \code{ref} column with tRNA names, see "Gene copies".}
 
 \item{outlines}{A tibble with columns \code{pos} (1-based position)
 and \code{group} (category name for palette lookup). Draws circle
@@ -64,6 +66,12 @@ colors for negative (exclusive) and positive (co-occurring)
 linkage values. Default \code{c("#0072B2", "#D55E00")} (blue for
 exclusive, vermillion for co-occurring). Stroke width encodes
 the magnitude of the value.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 The path to the annotated SVG file (invisibly).
@@ -75,6 +83,32 @@ Modifications are shown as colored filled circles behind
 nucleotide letters; outlines are shown as colored circle borders;
 linkages are drawn as Bezier curve arcs between position pairs.
 }
+\section{Gene copies}{
+
+A drawing shows one gene copy, such as human tRNA-Ala-AGC-1-1, and another
+copy can have more or fewer bases. When \code{modifications} has a \code{ref} column,
+clover moves each modification of another copy to the base with the same
+Sprinzl position on the drawing, and says so in a message. It skips the
+modifications of other tRNAs, such as tRNA-Phe-GAA. It also leaves out, and
+names, a modification when:
+\itemize{
+\item clover has no Sprinzl positions for that gene copy.
+\item the drawing has no base at that Sprinzl position, or a different base.
+}
+
+Rows whose \code{ref} is \code{NA}, and names that don't look like tRNA-Ala-AGC, are
+drawn at \code{pos} as given.
+}
+
+\section{Data shown}{
+
+A drawing that comes with clover. The marks on it are the tables you give:
+known modifications from MODOMICS, or odds ratios of modification calls. It
+starts from the \code{odds_ratios_filtered} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 plot_tRNA_structure("tRNA-Glu-TTC", "Escherichia coli")

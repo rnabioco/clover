@@ -90,6 +90,21 @@ filter_linkages <- function(data, max_p = 0.01, min_obs = 100, min_lor = 1.0) {
       pos1 = .data$pos1,
       pos2 = .data$pos2,
       value = .data$log_odds_ratio
+    ) |>
+    record_source(
+      list(
+        . = new_entry(find_entry(data)$type, compared = single_value(data))
+      ),
+      filters = paste0(
+        "Links: log odds ratio at least ",
+        min_lor,
+        " in size, adjusted p-value below ",
+        max_p,
+        ", at least ",
+        min_obs,
+        " reads"
+      ),
+      from = data
     )
 }
 
@@ -136,6 +151,15 @@ aggregate_or_isodecoder <- function(data, pattern = "-\\d+-\\d+$") {
       total_reads = sum(.data$total_obs, na.rm = TRUE),
       n_copies = dplyr::n(),
       .groups = "drop"
+    ) |>
+    record_source(
+      list(
+        . = new_entry(
+          find_entry(data)$type,
+          compared = single_value(data, c("condition", "sample_id"))
+        )
+      ),
+      from = data
     )
 }
 
@@ -208,6 +232,9 @@ compute_ror_isodecoder <- function(
     by = c("isodecoder", "pos1", "pos2")
   )
 
+  compared <- c(find_entry(data_num)$compared, find_entry(data_den)$compared)
+  compared <- if (length(compared) == 2) paste(compared, collapse = " - ")
+
   joined |>
     dplyr::mutate(
       ror = .data$mean_log_or_num - .data$mean_log_or_den,
@@ -224,6 +251,12 @@ compute_ror_isodecoder <- function(
       ci_lower = .data$ror - 1.96 * .data$ror_se,
       ci_upper = .data$ror + 1.96 * .data$ror_se,
       significant = .data$p_adj < alpha
+    ) |>
+    record_source(
+      list(
+        . = new_entry(find_entry(data_num)$type, compared = compared)
+      ),
+      from = data_num
     )
 }
 
@@ -310,6 +343,15 @@ compute_ror <- function(
     dplyr::mutate(
       log_ror = .data$or_numerator - .data$or_denominator,
       ror = exp(.data$log_ror)
+    ) |>
+    record_source(
+      list(
+        . = new_entry(
+          find_entry(odds_data)$type,
+          compared = paste(numerator, "-", denominator)
+        )
+      ),
+      from = odds_data
     )
 }
 
@@ -390,5 +432,6 @@ compute_odds_ratios <- function(mod_calls_path, refs = NULL, min_reads = 10) {
     }
   }
 
-  dplyr::bind_rows(results)
+  dplyr::bind_rows(results) |>
+    record_source(list(. = new_entry("modification calls")))
 }
