@@ -1,16 +1,25 @@
 # clover 0.2.0.9000 (development version)
 
 * `identity_elements()` corrects 17 rows of the table of determinants, the bases that the enzymes charging each tRNA use to recognize it. 16 rows now give the base published in Giege & Eriani (2023): in bacteria, Gln G10, Met G2-C71, Thr C2-G71, Trp A1-U72 and G73, and Val G20; in eukaryotes, His A73, Pro C73, Trp G1-C72 and A73, and Tyr C1-G72. The 17th, position 20 of eukaryotic tRNA-Arg, now has no base, because human tRNAs have A there and yeast tRNAs have C or U. Plots don't change, because they take their letters from the tRNA sequence (#102).
+
 * `modomics_mods()` and `fetch_modomics_mods()` now give one warning for the MODOMICS sequences that match no tRNA of the same amino acid in the FASTA, instead of one warning each. The warning says how many were left out and names up to 10. The bundled *E. coli* tRNAs gave 104 warnings (#82).
+
 * `modomics_mods()` and `fetch_modomics_mods()` now return the known modifications of initiator tRNAs that the FASTA names `fMet`. With the bundled *E. coli* tRNAs, `host-tRNA-fMet-CAT-1-1` gains 6 modifications and `host-tRNA-fMet-CAT-1-4` gains 5. No other annotation changes (#88).
+
 * The bundled *E. coli* base-calling error files (`*.bcerror.tsv.gz`) number positions from the first base of the tRNA, so they line up with the Sprinzl coordinates and the bundled odds ratios. In clover 0.2.0 and earlier, they counted from the start of the 5' adapter, so every position was 24 too high. If you combined these files with Sprinzl coordinates or known modifications, remake the result; if your script subtracts 24 from `pos`, delete that line first. `read_bcerror()` is unchanged, so your own files from aa-tRNA-seq-pipeline versions before v0.2.0 still include the adapter positions (#41, #62).
+
 * `plot_chord_or()` and `plot_chord_ror()` draw each chord in the color of its own pair, and color U in the nucleotide ring, when you supply `sprinzl_coords`. In clover 0.2.0 and earlier, pairs without a Sprinzl label (such as those with the charging position 999) were dropped but their colors were not, so later chords could take another pair's color and show "co-occurring" as "exclusive" or "gained" as "lost". Remake any chord diagram whose nucleotide ring has blank U positions (#62).
+
 * `plot_bcerror_profile()` gives every condition its own color and a legend entry. In clover 0.2.0 and earlier, the default colors covered only conditions named `ctl` and `inf`, so any others were drawn in the same gray with no legend. Plots of `ctl` and `inf` do not change (#62).
+
 * `plot_volcano()` labels its y axis "adjusted p-value", which is what it plots. In clover 0.2.0 and earlier, the axis said "p-value" although the points were the adjusted p-values in the `padj` column. The points and the cutoff line do not move (#62).
+
 * `plot_abundance_charging()` shows which tRNAs changed in abundance, in charging, in both or in neither, by color and shape, and labels every tRNA with a significant change. Give it the `per_trna` table from `test_charging_diffs()`, which has p-values for charging. With a table from `compute_charging_diffs()`, which has none, a line under the plot says that charging was not tested. In clover 0.2.0, color and labels followed abundance only, so a tRNA whose charging alone changed was a gray, unlabeled "NS" point. The error bars, which show the fold change, no longer have end caps (#94).
+
 * `read_bcerror()`, `read_charging()`, `read_odds_ratios()`, `read_sprinzl_coords()`, `summarize_mod_calls()` and `compute_odds_ratios()` stop when the input file lacks a column they need or has text where numbers belong. The error names the file and the columns. `read_bedmethyl()` stops when the file has fewer than 18 columns separated by tabs. In clover 0.2.0, an odds ratios file from another pipeline loaded with only a warning (#42).
 
 * `read_bcerror()` stops when the file has a column whose name ends in `_resid`, which holds error rates with the rates of unmodified tRNA subtracted. clover 0.2.0 dropped that column and returned the rates before subtraction as `error_rate`, with no message (#42).
+
 * The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.
 
 * `plot_tRNA_structure()` and the functions that use it now show the whole amino acid label. The top of its box was cut off in every drawing.
