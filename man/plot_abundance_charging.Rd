@@ -22,14 +22,16 @@ plot_abundance_charging(
 \code{ref}, \code{log2FoldChange}, and \code{padj} columns. When \code{error_bars} is
 \code{TRUE}, an \code{lfcSE} column is also expected.}
 
-\item{charging_diffs}{A tibble from \code{\link[=compute_charging_diffs]{compute_charging_diffs()}} with
-at least \code{ref} and \code{diff} columns.}
+\item{charging_diffs}{The \code{per_trna} tibble from \code{\link[=test_charging_diffs]{test_charging_diffs()}},
+or a tibble from \code{\link[=compute_charging_diffs]{compute_charging_diffs()}}. Needs \code{ref} and \code{diff}
+columns, and a \code{padj} column to show which charging changes are
+significant.}
 
 \item{lab_col}{Column name (string) used for point labels. Default
 \code{"ref"}.}
 
-\item{padj_cutoff}{Numeric; significance threshold for \code{padj}.
-Default \code{0.05}.}
+\item{padj_cutoff}{Numeric; significance threshold for \code{padj}, used for
+both abundance and charging. Default \code{0.05}.}
 
 \item{max_overlaps}{Maximum number of overlapping labels passed to
 \code{\link[ggrepel:geom_text_repel]{ggrepel::geom_text_repel()}}. Default \code{20}.}
@@ -48,17 +50,24 @@ point labels via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
 column must exist in \code{deseq_res}. Default \code{NULL}.}
 
 \item{error_bars}{Logical; if \code{TRUE} (default), draw horizontal
-error bars (\code{lfcSE}) on significant points. Requires an \code{lfcSE}
-column in \code{deseq_res}.}
+error bars for the abundance change (\code{lfcSE}) on labeled points.
+Requires an \code{lfcSE} column in \code{deseq_res}.}
 }
 \value{
 A ggplot object.
 }
 \description{
 Creates a scatter plot comparing tRNA abundance changes (from DESeq2)
-with charging ratio changes on a single plot. Significant points are
-colored by quadrant and labeled with
+with charging ratio changes on a single plot. The color and shape of a
+point say which of the two changed significantly: abundance, charging,
+both or neither. tRNAs with a significant change are labeled with
 \code{\link[ggrepel:geom_text_repel]{ggrepel::geom_text_repel()}}.
+}
+\details{
+Showing which charging changes are significant takes adjusted p-values,
+which \code{\link[=test_charging_diffs]{test_charging_diffs()}} calculates and \code{\link[=compute_charging_diffs]{compute_charging_diffs()}}
+does not. Without them, the points show abundance changes only, and a line
+under the plot says that charging was not tested.
 }
 \examples{
 deseq_res <- tibble::tibble(
@@ -68,8 +77,8 @@ deseq_res <- tibble::tibble(
 )
 charging_diffs <- tibble::tibble(
   ref = paste0("tRNA-", 1:6),
-  diff = c(0.1, -0.1, 0.05, -0.05, -0.2, 0.15),
-  se_diff = rep(0.03, 6)
+  diff = c(0.1, -0.02, 0.05, -0.3, -0.2, 0.15),
+  padj = c(0.03, 0.7, 0.4, 0.001, 0.01, 0.02)
 )
 plot_abundance_charging(deseq_res, charging_diffs)
 }

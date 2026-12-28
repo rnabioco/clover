@@ -222,6 +222,61 @@ test_that("plot_abundance_charging respects custom padj_cutoff", {
   expect_gt(sig_loose, sig_strict)
 })
 
+test_that("plot_abundance_charging shows which of the two changed", {
+  deseq_res <- tibble::tibble(
+    ref = paste0("tRNA-", 1:4),
+    log2FoldChange = c(2, 0.1, -2, 0.2),
+    lfcSE = 0.3,
+    padj = c(0.001, 0.8, 0.002, NA)
+  )
+  charging_diffs <- tibble::tibble(
+    ref = factor(paste0("tRNA-", 4:1)),
+    diff = c(0.02, -0.3, -0.4, 0.01),
+    padj = c(0.9, 0.01, 0.001, 0.7)
+  )
+  p <- plot_abundance_charging(deseq_res, charging_diffs)
+  expect_equal(p$data$change, c("abundance", "charging", "both", "neither"))
+  expect_equal(p$data$padj, deseq_res$padj)
+  expect_null(p$labels$caption)
+
+  built <- ggplot2::ggplot_build(p)
+  points <- built$data[[4]]
+  expect_equal(length(unique(points$colour)), 4)
+  expect_equal(length(unique(points$shape)), 4)
+  expect_setequal(built$data[[5]]$label, c("1", "2", "3"))
+})
+
+test_that("plot_abundance_charging says when charging was not tested", {
+  deseq_res <- tibble::tibble(
+    ref = paste0("tRNA-", 1:2),
+    log2FoldChange = c(2, 0.1),
+    padj = c(0.001, 0.8)
+  )
+  charging_diffs <- tibble::tibble(
+    ref = paste0("tRNA-", 1:2),
+    diff = c(0.02, -0.4),
+    se_diff = 0.03
+  )
+  p <- plot_abundance_charging(deseq_res, charging_diffs)
+  expect_equal(p$data$change, c("abundance", "neither"))
+  expect_equal(p$labels$caption, "Charging changes were not tested.")
+})
+
+test_that("plot_abundance_charging error bars have no end caps", {
+  deseq_res <- tibble::tibble(
+    ref = paste0("tRNA-", 1:2),
+    log2FoldChange = c(2, -2),
+    lfcSE = 0.3,
+    padj = 0.001
+  )
+  charging_diffs <- tibble::tibble(ref = deseq_res$ref, diff = c(0.2, -0.4))
+  bars <- ggplot2::layer_data(
+    plot_abundance_charging(deseq_res, charging_diffs),
+    3
+  )
+  expect_equal(bars$ymin, bars$ymax)
+})
+
 test_that("plot_charging_diffs returns a ggplot object", {
   df <- tibble::tibble(
     ref = forcats::fct_inorder(paste0("tRNA-", 1:5)),
