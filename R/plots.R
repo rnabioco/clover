@@ -510,7 +510,7 @@ plot_volcano <- function(
     ) +
     labs(
       x = "log<sub>2</sub> Fold Change",
-      y = "\u2212log<sub>10</sub>(p-value)"
+      y = "\u2212log<sub>10</sub>(adjusted p-value)"
     ) +
     cowplot::theme_cowplot() +
     theme(legend.position = "none") +
