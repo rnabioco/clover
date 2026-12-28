@@ -14,3 +14,12 @@
       Error in `compute_bcerror_delta()`:
       ! Level "missing" not found in column condition.
 
+# read_counts is deprecated
+
+    Code
+      . <- read_counts(clover_example("ecoli/counts.tsv"))
+    Condition
+      Warning:
+      `read_counts()` was deprecated in clover 0.3.0.
+      i Please use `readr::read_tsv()` instead.
+

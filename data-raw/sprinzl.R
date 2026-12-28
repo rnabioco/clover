@@ -320,7 +320,7 @@ run_cmalign <- function(fasta_path, cm_path) {
   sto_file
 }
 
-generate_sprinzl_coords <- function(fasta_path, cm_path, trna_prefix = "") {
+generate_sprinzl_coords <- function(fasta_path, cm_path) {
   # Convert FASTA to RNA if needed
   fa <- Biostrings::readDNAStringSet(fasta_path)
   cm_map <- build_cm_mapping()

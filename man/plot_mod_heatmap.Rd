@@ -45,7 +45,8 @@ for the color scale. Default \code{c(-0.25, 0.25)}.}
 
 \item{color_low}{Color for negative values. Default \code{"#0072B2"} (blue).}
 
-\item{color_high}{Color for positive values. Default \code{"#D55E00"} (red).}
+\item{color_high}{Color for positive values. Default \code{"#D55E00"}
+(vermillion).}
 
 \item{na_value}{Color for missing positions. Default \code{"gray80"}.}
 
@@ -61,7 +62,7 @@ tiles (e.g., nucleotide letters). Default \code{NULL} (no labels).}
 \item{highlight_col}{Column name (string) of a logical column; \code{TRUE}
 cells get a dot overlay. Default \code{NULL} (no dots).}
 
-\item{highlight_size}{Dot size for highlighted cells. Default \code{0.8}.}
+\item{highlight_size}{Dot size for highlighted cells. Default \code{0.4}.}
 
 \item{highlight_offset}{Numeric vector of length 2 giving x/y offsets
 from tile center for highlight dots. Default \code{c(-0.35, 0.35)}.}

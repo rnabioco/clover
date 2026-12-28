@@ -346,8 +346,8 @@ identity elements (from Giege & Eriani, 2023) onto the cloverleaf. Strong
 determinants are outlined in red, weak determinants in blue.
 
 This requires Sprinzl coordinates to map element positions onto the tRNA
-sequence. Bundled coordinate files are available for *E. coli* and
-*S. cerevisiae*.
+sequence. Bundled coordinate files are available for *E. coli*,
+*S. cerevisiae*, and phages T4 and T5.
 
 ```{r}
 #| label: identity-single

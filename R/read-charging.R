@@ -10,7 +10,7 @@
 #' @param path Path to a `{sample}.charging.cpm.tsv.gz` file.
 #'
 #' @return A tibble with columns including `ref`, `counts_charged`,
-#'   `counts_uncharged`, `cpm_charged`, `cpm_uncharged`, and `total_count`.
+#'   `counts_uncharged`, `cpm_charged`, and `cpm_uncharged`.
 #'
 #' @export
 #'

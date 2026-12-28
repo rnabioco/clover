@@ -3,7 +3,8 @@
 #' Clean odds ratio data.
 #'
 #' Prepare odds ratio data for downstream analysis by capping infinite
-#' log odds ratio values and optionally removing adapter positions.
+#' log odds ratio values. Current pipeline output has no infinite values,
+#' so this only changes values in older files.
 #'
 #' @param data A tibble of odds ratio data with columns `ref`,
 #'   `odds_ratio`, and `log_odds_ratio`.
@@ -157,8 +158,10 @@ aggregate_or_isodecoder <- function(data, pattern = "-\\d+-\\d+$") {
 #'
 #' @return A tibble with columns: `isodecoder`, `pos1`, `pos2`,
 #'   `mean_log_or_num`, `mean_log_or_den`, `se_num`, `se_den`, `ror`,
-#'   `ror_se`, `z_score`, `p_value`, `p_adj`, `ci_lower`, `ci_upper`,
-#'   and `significant`.
+#'   `log_ror`, `ror_se`, `z_score`, `p_value`, `p_adj`, `ci_lower`,
+#'   `ci_upper`, and `significant`. `ror` is already a difference of log
+#'   odds ratios; `log_ror` holds the same value under the name that
+#'   [plot_chord_ror()] uses.
 #'
 #' @export
 #'
@@ -213,6 +216,7 @@ compute_ror_isodecoder <- function(
         .data$ror < -ror_cap ~ -ror_cap,
         .default = .data$ror
       ),
+      log_ror = .data$ror,
       ror_se = sqrt(.data$se_num^2 + .data$se_den^2),
       z_score = .data$ror / .data$ror_se,
       p_value = 2 * stats::pnorm(-abs(.data$z_score)),
@@ -224,6 +228,13 @@ compute_ror_isodecoder <- function(
 }
 
 #' Compute ratio of odds ratios between conditions.
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use [compute_ror_isodecoder()] instead. It keeps tRNAs apart, while
+#' `compute_ror()` averages the same position pair across tRNAs.
 #'
 #' Compare modification co-occurrence between two conditions by computing
 #' the ratio of odds ratios (ROR). Replicates within each condition are
@@ -241,7 +252,8 @@ compute_ror_isodecoder <- function(
 #'   Default `mean`.
 #'
 #' @return A tibble with columns: `pos1`, `pos2`, `or_numerator`,
-#'   `or_denominator`, `ror`, and `log_ror`.
+#'   `or_denominator`, `ror`, and `log_ror`. `or_numerator` and
+#'   `or_denominator` are mean log odds ratios.
 #'
 #' @export
 #'
@@ -263,6 +275,11 @@ compute_ror <- function(
   min_obs = 100,
   agg_fun = mean
 ) {
+  lifecycle::deprecate_warn(
+    "0.3.0",
+    "compute_ror()",
+    "compute_ror_isodecoder()"
+  )
   # Filter by minimum observations
   filtered <- odds_data |>
     dplyr::filter(.data$total_obs >= min_obs)

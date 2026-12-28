@@ -11,6 +11,23 @@
 * `read_bcerror()`, `read_charging()`, `read_odds_ratios()`, `read_sprinzl_coords()`, `summarize_mod_calls()` and `compute_odds_ratios()` stop when the input file lacks a column they need or has text where numbers belong. The error names the file and the columns. `read_bedmethyl()` stops when the file has fewer than 18 columns separated by tabs. In clover 0.2.0, an odds ratios file from another pipeline loaded with only a warning (#42).
 
 * `read_bcerror()` stops when the file has a column whose name ends in `_resid`, which holds error rates with the rates of unmodified tRNA subtracted. clover 0.2.0 dropped that column and returned the rates before subtraction as `error_rate`, with no message (#42).
+* The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.
+
+* `plot_tRNA_structure()` and the functions that use it now show the whole amino acid label. The top of its box was cut off in every drawing.
+
+* `build_or_network()` and `plot_arc_diagram()` are deprecated and will be removed in a future release. Use `plot_chord_or()` or `plot_chord_ror()` instead.
+
+* `calc_fold_change()`, `cohens_d()`, `propagate_error_diff()` and `propagate_error_ratio()` are deprecated and will be removed in a future release. No other clover function uses them.
+
+* `compute_ror()` is deprecated and will be removed in a future release. Use `compute_ror_isodecoder()` instead, which keeps tRNAs apart rather than averaging a position pair across them.
+
+* `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
+
+* `prep_mod_heatmap()` and `order_sprinzl_positions()` now put positions in the order they occur from 5' to 3'. Heatmaps of tRNAs with different lengths could show insertions such as `20a` after `22`, and both functions scrambled the variable arm (`e` positions). Heatmap columns and chord diagram sectors move for *E. coli*, T4 and T5; values do not change (#40).
+
+* `read_counts()` and `read_mod_annotations()` are deprecated and will be removed in a future release. Use `read_charging()` for per-tRNA counts, `modomics_mods()` for known modifications, or `readr::read_tsv()` for your own tables.
+
+* `trna_regions()` is deprecated and will be removed in a future release. Use the `region` column of `read_sprinzl_coords()` instead.
 
 # clover 0.2.0
 
