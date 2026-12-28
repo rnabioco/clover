@@ -88,6 +88,7 @@
 <div class="section level3">
 <h3 id="data-model">Data Model<a class="anchor" aria-label="anchor" href="#data-model"></a></h3>
 <p><code><a href="reference/create_clover.html">create_clover()</a></code> returns a <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">SummarizedExperiment::SummarizedExperiment</a></code> with: - <code>counts</code>: the only assay, reads per tRNA and sample - <code>colData</code>: the sample table - <code>metadata</code>: separate tables for charging, base-calling error rates and odds ratios, plus the pipeline configuration and the reference sequences</p>
+<p>Modification annotations come separately from <code><a href="reference/modomics_mods.html">modomics_mods()</a></code>.</p>
 </div>
 </div>
 <div class="section level2">
@@ -99,7 +100,7 @@
 <li>
 <strong>Testing</strong>: testthat (edition 3)</li>
 <li>
-<strong>Vignettes</strong>: Quarto and knitr</li>
+<strong>Vignettes</strong>: R Markdown with knitr</li>
 <li>
 <strong>Website</strong>: pkgdown with rbitemplate</li>
 <li>
@@ -107,20 +108,21 @@
 </ul></div>
 <div class="section level3">
 <h3 id="key-commands">Key Commands<a class="anchor" aria-label="anchor" href="#key-commands"></a></h3>
-<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># Install dependencies</span></span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="ex">pak::pak</span><span class="er">(</span><span class="st">"rnabioco/clover"</span><span class="kw">)</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a><span class="co"># Build documentation</span></span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a><span class="fu">devtools::document()</span></span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a><span class="co"># Run tests</span></span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a><span class="fu">devtools::test()</span></span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a><span class="co"># Check package</span></span>
-<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a><span class="fu">devtools::check()</span></span>
-<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a><span class="co"># Build pkgdown site</span></span>
-<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a><span class="fu">pkgdown::build_site()</span></span></code></pre></div>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Install dependencies</span></span>
+<span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"rnabioco/clover"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Build documentation</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">document</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Run tests</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">test</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Check package</span></span>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">check</span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Build pkgdown site</span></span>
+<span><span class="fu">pkgdown</span><span class="fu">::</span><span class="fu"><a href="https://pkgdown.r-lib.org/reference/build_site.html" class="external-link">build_site</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="branch-strategy">Branch Strategy<a class="anchor" aria-label="anchor" href="#branch-strategy"></a></h3>
@@ -135,7 +137,8 @@
 <h3 id="r-conventions">R Conventions<a class="anchor" aria-label="anchor" href="#r-conventions"></a></h3>
 <ul><li>Use tidyverse style (dplyr, tidyr, ggplot2)</li>
 <li>roxygen2 for all exported functions</li>
-<li>S4 classes extend Bioconductor base classes</li>
+<li>No S4 classes of our own; use Bioconductor’s <code>SummarizedExperiment</code>
+</li>
 <li>Pipe-friendly function design</li>
 </ul></div>
 <div class="section level3">
@@ -162,15 +165,7 @@
 </div>
 <div class="section level2">
 <h2 id="dependencies">Dependencies<a class="anchor" aria-label="anchor" href="#dependencies"></a></h2>
-<div class="section level3">
-<h3 id="bioconductor">Bioconductor<a class="anchor" aria-label="anchor" href="#bioconductor"></a></h3>
-<ul><li>SummarizedExperiment</li>
-<li>Biostrings</li>
-</ul></div>
-<div class="section level3">
-<h3 id="tidyverse">Tidyverse<a class="anchor" aria-label="anchor" href="#tidyverse"></a></h3>
-<ul><li>dplyr, tidyr, readr, ggplot2, forcats</li>
-</ul></div>
+<p><code>DESCRIPTION</code> is the list. The package builds on SummarizedExperiment, S4Vectors and Biostrings from Bioconductor, and on the tidyverse.</p>
 </div>
 <div class="section level2">
 <h2 id="testing">Testing<a class="anchor" aria-label="anchor" href="#testing"></a></h2>
@@ -182,9 +177,11 @@
 <div class="section level2">
 <h2 id="file-structure">File Structure<a class="anchor" aria-label="anchor" href="#file-structure"></a></h2>
 <pre><code>R/                  # Source code
+src/                # C++ code (cpp11)
 man/                # Generated documentation (do not edit)
 tests/testthat/     # Unit tests
-vignettes/          # Quarto vignettes
+vignettes/          # R Markdown vignettes
+data-raw/           # Scripts that build bundled data
 inst/extdata/       # Example data files
 pkgdown/            # Website configuration</code></pre>
 </div>

@@ -192,7 +192,7 @@ testing.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ror</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compute_ror_isodecoder.html">compute_ror_isodecoder</a></span><span class="op">(</span><span class="va">or_inf</span>, <span class="va">or_ctl</span><span class="op">)</span></span>
 <span><span class="va">ror</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 944 × 15</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 944 × 16</span></span></span>
 <span><span class="co">#&gt;    isodecoder pos1  pos2  mean_log_or_num  se_num mean_log_or_den se_den     ror</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> host-tRNA… 1     2               2.62   0.468            2.04  <span style="color: #BB0000;">NA</span>      0.575 </span></span>
@@ -206,8 +206,9 @@ testing.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> host-tRNA… 26    30              1.43   0.269            1.90  <span style="color: #BB0000;">NA</span>     -<span style="color: #BB0000;">0.468</span> </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> host-tRNA… 3     4               4.09   0.222            4.19  <span style="color: #BB0000;">NA</span>     -<span style="color: #BB0000;">0.099</span><span style="color: #BB0000; text-decoration: underline;">6</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 934 more rows</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 7 more variables: ror_se &lt;dbl&gt;, z_score &lt;dbl&gt;, p_value &lt;dbl&gt;, p_adj &lt;dbl&gt;,</span></span></span>
-<span><span class="co">#&gt; <span style="color: #949494;">#   ci_lower &lt;dbl&gt;, ci_upper &lt;dbl&gt;, significant &lt;lgl&gt;</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 8 more variables: log_ror &lt;dbl&gt;, ror_se &lt;dbl&gt;, z_score &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   p_value &lt;dbl&gt;, p_adj &lt;dbl&gt;, ci_lower &lt;dbl&gt;, ci_upper &lt;dbl&gt;,</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;">#   significant &lt;lgl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="rewiring-scores-and-dimensionality-reduction">Rewiring scores and dimensionality reduction<a class="anchor" aria-label="anchor" href="#rewiring-scores-and-dimensionality-reduction"></a>
@@ -296,16 +297,16 @@ conditions.
 <span><span class="co">#&gt; [13] tools_4.6.2         parallel_4.6.2      tibble_3.3.1       </span></span>
 <span><span class="co">#&gt; [16] pkgconfig_2.0.3     Matrix_1.7-6        RColorBrewer_1.1-3 </span></span>
 <span><span class="co">#&gt; [19] S7_1.0.1            desc_1.4.3          lifecycle_1.0.5    </span></span>
-<span><span class="co">#&gt; [22] stringr_1.6.0       compiler_4.6.2      farver_2.1.2       </span></span>
-<span><span class="co">#&gt; [25] Biostrings_2.82.0   textshaping_1.1.0   htmltools_0.5.9    </span></span>
-<span><span class="co">#&gt; [28] sass_0.5.0          yaml_2.3.12         pkgdown_2.2.1      </span></span>
-<span><span class="co">#&gt; [31] pillar_1.11.1       crayon_1.5.3        jquerylib_0.1.4    </span></span>
-<span><span class="co">#&gt; [34] tidyr_1.3.2         DelayedArray_0.40.0 cachem_1.1.0       </span></span>
+<span><span class="co">#&gt; [22] compiler_4.6.2      farver_2.1.2        stringr_1.6.0      </span></span>
+<span><span class="co">#&gt; [25] textshaping_1.1.0   Biostrings_2.82.0   htmltools_0.5.9    </span></span>
+<span><span class="co">#&gt; [28] sass_0.5.0          yaml_2.3.12         pillar_1.11.1      </span></span>
+<span><span class="co">#&gt; [31] pkgdown_2.2.1       crayon_1.5.3        jquerylib_0.1.4    </span></span>
+<span><span class="co">#&gt; [34] tidyr_1.3.2         DelayedArray_0.40.1 cachem_1.1.0       </span></span>
 <span><span class="co">#&gt; [37] abind_1.4-8         tidyselect_1.2.1    digest_0.6.39      </span></span>
 <span><span class="co">#&gt; [40] stringi_1.8.9       purrr_1.3.0         labeling_0.4.3     </span></span>
 <span><span class="co">#&gt; [43] cowplot_1.2.0       fastmap_1.2.0       grid_4.6.2         </span></span>
 <span><span class="co">#&gt; [46] colorspace_2.1-4    cli_3.6.6           SparseArray_1.14.0 </span></span>
-<span><span class="co">#&gt; [49] magrittr_2.0.5      S4Arrays_1.14.3     utf8_1.2.6         </span></span>
+<span><span class="co">#&gt; [49] magrittr_2.0.5      S4Arrays_1.14.4     utf8_1.2.6         </span></span>
 <span><span class="co">#&gt; [52] readr_2.2.0         withr_3.0.3         scales_1.4.0       </span></span>
 <span><span class="co">#&gt; [55] bit64_4.8.6         rmarkdown_2.33      XVector_0.54.0     </span></span>
 <span><span class="co">#&gt; [58] bit_4.6.0           otel_0.3.0          ragg_1.6.0         </span></span>

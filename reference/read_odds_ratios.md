@@ -2,7 +2,8 @@
 
 Read a per-position-pair odds ratio file produced by the tRNA sequencing
 pipeline. These files contain pairwise modification co-occurrence
-statistics.
+statistics. The function stops if the file lacks the tRNA name or one of
+the other columns listed under Value.
 
 ## Usage
 

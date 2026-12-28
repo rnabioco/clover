@@ -1,7 +1,11 @@
 # Order Sprinzl position labels.
 
-Create an ordered factor from Sprinzl position labels. Handles numeric
-positions and lettered insertions (e.g., "20a", "20A", "47:e1").
+Create an ordered factor from Sprinzl position labels, in the order the
+positions occur along a tRNA from 5' to 3'. Lettered insertions follow
+their number (e.g., "20", "20a", "20b", "21"). Variable arm positions
+sit between 45 and 46 as "e11" to "e17", "e1" to "e5", then "e27" to
+"e21": the 3' strand of the arm counts down so that paired positions
+share a last digit.
 
 ## Usage
 
@@ -17,7 +21,7 @@ order_sprinzl_positions(labels)
 
 ## Value
 
-A factor with levels ordered by position number then suffix.
+A factor with levels ordered from 5' to 3'.
 
 ## Examples
 
@@ -25,4 +29,7 @@ A factor with levels ordered by position number then suffix.
 order_sprinzl_positions(c("20a", "20", "1", "21"))
 #> [1] 20a 20  1   21 
 #> Levels: 1 20 20a 21
+order_sprinzl_positions(c("46", "e21", "e22", "e1", "e11", "45"))
+#> [1] 46  e21 e22 e1  e11 45 
+#> Levels: 45 e11 e1 e22 e21 46
 ```

@@ -1,8 +1,8 @@
 # Tabulate top DESeq2 differential expression results.
 
-Create a formatted gt table of the top significant tRNAs from
+Create a formatted gt table of the tRNAs with the smallest p-values in
 [`tidy_deseq_results()`](https://rnabioco.github.io/clover/reference/tidy_deseq_results.md)
-output, sorted by p-value.
+output, whether or not they are significant.
 
 ## Usage
 

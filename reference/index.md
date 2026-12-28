@@ -10,12 +10,8 @@
   : Read a charging CPM file.
 - [`read_charging_multi()`](https://rnabioco.github.io/clover/reference/read_charging_multi.md)
   : Read charging CPM files for multiple samples.
-- [`read_counts()`](https://rnabioco.github.io/clover/reference/read_counts.md)
-  : Read a counts TSV file.
 - [`read_fasta()`](https://rnabioco.github.io/clover/reference/read_fasta.md)
   : Read FASTA reference
-- [`read_mod_annotations()`](https://rnabioco.github.io/clover/reference/read_mod_annotations.md)
-  : Read modifications file
 - [`read_odds_ratios()`](https://rnabioco.github.io/clover/reference/read_odds_ratios.md)
   : Read an odds ratios file.
 - [`read_odds_ratios_multi()`](https://rnabioco.github.io/clover/reference/read_odds_ratios_multi.md)
@@ -25,7 +21,7 @@
 - [`read_pipeline_results()`](https://rnabioco.github.io/clover/reference/read_pipeline_results.md)
   : Read pipeline results for all samples.
 - [`read_sprinzl_coords()`](https://rnabioco.github.io/clover/reference/read_sprinzl_coords.md)
-  : Read Sprinzl coordinates from a global coordinates TSV file.
+  : Read Sprinzl coordinates from a TSV file.
 
 ## Create
 
@@ -58,8 +54,6 @@
   : Compute pairwise modification co-occurrence odds ratios.
 - [`summarize_mod_calls()`](https://rnabioco.github.io/clover/reference/summarize_mod_calls.md)
   : Summarize per-position modification frequency from modkit extract
-- [`compute_ror()`](https://rnabioco.github.io/clover/reference/compute_ror.md)
-  : Compute ratio of odds ratios between conditions.
 - [`compute_ror_isodecoder()`](https://rnabioco.github.io/clover/reference/compute_ror_isodecoder.md)
   : Compute relative odds ratio at isodecoder level.
 - [`perform_pcoa()`](https://rnabioco.github.io/clover/reference/perform_pcoa.md)
@@ -113,13 +107,6 @@
 - [`plot_volcano()`](https://rnabioco.github.io/clover/reference/plot_volcano.md)
   : Plot a volcano plot of differential expression results.
 
-## Network
-
-- [`build_or_network()`](https://rnabioco.github.io/clover/reference/build_or_network.md)
-  : Build a network from odds ratio data.
-- [`plot_arc_diagram()`](https://rnabioco.github.io/clover/reference/plot_arc_diagram.md)
-  : Plot a network as an arc diagram.
-
 ## Structure
 
 - [`default_mod_palette()`](https://rnabioco.github.io/clover/reference/default_mod_palette.md)
@@ -162,17 +149,6 @@
 - [`tertiary_contacts()`](https://rnabioco.github.io/clover/reference/tertiary_contacts.md)
   : Retrieve canonical tRNA tertiary contacts
 
-## Statistics
-
-- [`calc_fold_change()`](https://rnabioco.github.io/clover/reference/calc_fold_change.md)
-  : Calculate log2 fold change with pseudocount.
-- [`cohens_d()`](https://rnabioco.github.io/clover/reference/cohens_d.md)
-  : Calculate Cohen's d effect size.
-- [`propagate_error_diff()`](https://rnabioco.github.io/clover/reference/propagate_error_diff.md)
-  : Propagate standard error for a difference.
-- [`propagate_error_ratio()`](https://rnabioco.github.io/clover/reference/propagate_error_ratio.md)
-  : Propagate standard error for a ratio.
-
 ## Utilities
 
 - [`aa_colors()`](https://rnabioco.github.io/clover/reference/aa_colors.md)
@@ -180,7 +156,7 @@
 - [`charging_colors()`](https://rnabioco.github.io/clover/reference/charging_colors.md)
   : Charging status color palette.
 - [`clover_example()`](https://rnabioco.github.io/clover/reference/clover_example.md)
-  : Provide working directory for clover example files.
+  : Get the path to a clover example file.
 - [`diff_sprinzl()`](https://rnabioco.github.io/clover/reference/diff_sprinzl.md)
   : Compare a query tRNA to a reference by Sprinzl label.
 - [`dna_to_rna_anticodon()`](https://rnabioco.github.io/clover/reference/dna_to_rna_anticodon.md)
@@ -191,5 +167,26 @@
   : List pipeline output files for each sample.
 - [`order_sprinzl_positions()`](https://rnabioco.github.io/clover/reference/order_sprinzl_positions.md)
   : Order Sprinzl position labels.
+
+## Deprecated
+
+- [`build_or_network()`](https://rnabioco.github.io/clover/reference/build_or_network.md)
+  **\[deprecated\]** : Build a network from odds ratio data.
+- [`calc_fold_change()`](https://rnabioco.github.io/clover/reference/calc_fold_change.md)
+  **\[deprecated\]** : Calculate log2 fold change with pseudocount.
+- [`cohens_d()`](https://rnabioco.github.io/clover/reference/cohens_d.md)
+  **\[deprecated\]** : Calculate Cohen's d effect size.
+- [`compute_ror()`](https://rnabioco.github.io/clover/reference/compute_ror.md)
+  **\[deprecated\]** : Compute ratio of odds ratios between conditions.
+- [`plot_arc_diagram()`](https://rnabioco.github.io/clover/reference/plot_arc_diagram.md)
+  **\[deprecated\]** : Plot a network as an arc diagram.
+- [`propagate_error_diff()`](https://rnabioco.github.io/clover/reference/propagate_error_diff.md)
+  **\[deprecated\]** : Propagate standard error for a difference.
+- [`propagate_error_ratio()`](https://rnabioco.github.io/clover/reference/propagate_error_ratio.md)
+  **\[deprecated\]** : Propagate standard error for a ratio.
+- [`read_counts()`](https://rnabioco.github.io/clover/reference/read_counts.md)
+  **\[deprecated\]** : Read a counts TSV file.
+- [`read_mod_annotations()`](https://rnabioco.github.io/clover/reference/read_mod_annotations.md)
+  **\[deprecated\]** : Read modifications file
 - [`trna_regions()`](https://rnabioco.github.io/clover/reference/trna_regions.md)
-  : tRNA structural regions.
+  **\[deprecated\]** : tRNA structural regions.

@@ -1,5 +1,13 @@
 # tRNA structural regions.
 
+**\[deprecated\]**
+
+This function is deprecated and will be removed in a future release. Use
+the `region` column of
+[`read_sprinzl_coords()`](https://rnabioco.github.io/clover/reference/read_sprinzl_coords.md)
+instead. The boundaries here differ from those tables, and position 44
+is in two regions.
+
 Return a named list mapping canonical tRNA structural region names to
 integer vectors of Sprinzl position numbers.
 
@@ -17,6 +25,8 @@ A named list of integer vectors.
 
 ``` r
 trna_regions()
+#> Warning: `trna_regions()` was deprecated in clover 0.3.0.
+#> ℹ Use the `region` column of `read_sprinzl_coords()` instead.
 #> $acceptor_stem
 #>  [1]  1  2  3  4  5  6  7 66 67 68 69 70 71 72
 #> 

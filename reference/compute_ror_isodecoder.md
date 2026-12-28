@@ -46,8 +46,12 @@ compute_ror_isodecoder(
 ## Value
 
 A tibble with columns: `isodecoder`, `pos1`, `pos2`, `mean_log_or_num`,
-`mean_log_or_den`, `se_num`, `se_den`, `ror`, `ror_se`, `z_score`,
-`p_value`, `p_adj`, `ci_lower`, `ci_upper`, and `significant`.
+`mean_log_or_den`, `se_num`, `se_den`, `ror`, `log_ror`, `ror_se`,
+`z_score`, `p_value`, `p_adj`, `ci_lower`, `ci_upper`, and
+`significant`. `ror` is already a difference of log odds ratios;
+`log_ror` holds the same value under the name that
+[`plot_chord_ror()`](https://rnabioco.github.io/clover/reference/plot_chord_ror.md)
+uses.
 
 ## Examples
 
@@ -67,11 +71,12 @@ den <- tibble::tibble(
   total_reads = c(400, 250), n_copies = c(2, 2)
 )
 compute_ror_isodecoder(num, den)
-#> # A tibble: 2 × 15
+#> # A tibble: 2 × 16
 #>   isodecoder    pos1  pos2 mean_log_or_num se_num mean_log_or_den se_den   ror
 #>   <chr>        <dbl> <dbl>           <dbl>  <dbl>           <dbl>  <dbl> <dbl>
 #> 1 tRNA-Ala-AGC    20    34             1.1    0.2            0.4    0.15  0.7 
 #> 2 tRNA-Ala-AGC    34    58             0.4    0.3            0.18   0.25  0.22
-#> # ℹ 7 more variables: ror_se <dbl>, z_score <dbl>, p_value <dbl>, p_adj <dbl>,
-#> #   ci_lower <dbl>, ci_upper <dbl>, significant <lgl>
+#> # ℹ 8 more variables: log_ror <dbl>, ror_se <dbl>, z_score <dbl>,
+#> #   p_value <dbl>, p_adj <dbl>, ci_lower <dbl>, ci_upper <dbl>,
+#> #   significant <lgl>
 ```

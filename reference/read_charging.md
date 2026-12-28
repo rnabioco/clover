@@ -2,7 +2,8 @@
 
 Read a per-tRNA charging CPM file produced by the tRNA sequencing
 pipeline. These files contain counts and CPM values for charged and
-uncharged reads.
+uncharged reads. The function stops if the file lacks the columns
+`tRNA`, `counts_charged` or `counts_uncharged`.
 
 ## Usage
 
@@ -19,7 +20,7 @@ read_charging(path)
 ## Value
 
 A tibble with columns including `ref`, `counts_charged`,
-`counts_uncharged`, `cpm_charged`, `cpm_uncharged`, and `total_count`.
+`counts_uncharged`, `cpm_charged`, and `cpm_uncharged`.
 
 ## Examples
 

@@ -1,8 +1,9 @@
 # Plot abundance changes versus charging ratio changes.
 
 Creates a scatter plot comparing tRNA abundance changes (from DESeq2)
-with charging ratio changes on a single plot. Significant points are
-colored by quadrant and labeled with
+with charging ratio changes on a single plot. The color and shape of a
+point say which of the two changed significantly: abundance, charging,
+both or neither. tRNAs with a significant change are labeled with
 [`ggrepel::geom_text_repel()`](https://ggrepel.slowkow.com/reference/geom_text_repel.html).
 
 ## Usage
@@ -33,9 +34,12 @@ plot_abundance_charging(
 
 - charging_diffs:
 
-  A tibble from
-  [`compute_charging_diffs()`](https://rnabioco.github.io/clover/reference/compute_charging_diffs.md)
-  with at least `ref` and `diff` columns.
+  The `per_trna` tibble from
+  [`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md),
+  or a tibble from
+  [`compute_charging_diffs()`](https://rnabioco.github.io/clover/reference/compute_charging_diffs.md).
+  Needs `ref` and `diff` columns, and a `padj` column to show which
+  charging changes are significant.
 
 - lab_col:
 
@@ -43,7 +47,8 @@ plot_abundance_charging(
 
 - padj_cutoff:
 
-  Numeric; significance threshold for `padj`. Default `0.05`.
+  Numeric; significance threshold for `padj`, used for both abundance
+  and charging. Default `0.05`.
 
 - max_overlaps:
 
@@ -76,12 +81,23 @@ plot_abundance_charging(
 
 - error_bars:
 
-  Logical; if `TRUE` (default), draw horizontal error bars (`lfcSE`) on
-  significant points. Requires an `lfcSE` column in `deseq_res`.
+  Logical; if `TRUE` (default), draw horizontal error bars for the
+  abundance change (`lfcSE`) on labeled points. Requires an `lfcSE`
+  column in `deseq_res`.
 
 ## Value
 
 A ggplot object.
+
+## Details
+
+Showing which charging changes are significant takes adjusted p-values,
+which
+[`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md)
+calculates and
+[`compute_charging_diffs()`](https://rnabioco.github.io/clover/reference/compute_charging_diffs.md)
+does not. Without them, the points show abundance changes only, and a
+line under the plot says that charging was not tested.
 
 ## Examples
 
@@ -93,8 +109,8 @@ deseq_res <- tibble::tibble(
 )
 charging_diffs <- tibble::tibble(
   ref = paste0("tRNA-", 1:6),
-  diff = c(0.1, -0.1, 0.05, -0.05, -0.2, 0.15),
-  se_diff = rep(0.03, 6)
+  diff = c(0.1, -0.02, 0.05, -0.3, -0.2, 0.15),
+  padj = c(0.03, 0.7, 0.4, 0.001, 0.01, 0.02)
 )
 plot_abundance_charging(deseq_res, charging_diffs)
 ```

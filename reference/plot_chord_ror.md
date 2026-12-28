@@ -26,8 +26,10 @@ plot_chord_ror(
 - ror_data:
 
   A tibble from
-  [`compute_ror()`](https://rnabioco.github.io/clover/reference/compute_ror.md)
-  with columns `pos1`, `pos2`, and `log_ror`.
+  [`compute_ror_isodecoder()`](https://rnabioco.github.io/clover/reference/compute_ror_isodecoder.md)
+  with columns `pos1`, `pos2`, and `log_ror`. Filter it to one
+  isodecoder first, as positions from different tRNAs are otherwise
+  drawn together.
 
 - ror_cutoff:
 
@@ -53,7 +55,7 @@ plot_chord_ror(
 - mods:
 
   An optional tibble of modification annotations (e.g., from
-  [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md))
+  [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md))
   with columns `pos` and `mod1`. When provided along with
   `sprinzl_coords`, modification positions are highlighted as an
   annotation ring.
@@ -79,12 +81,13 @@ results <- read_pipeline_results(
   clover_example("ecoli/config.yaml"),
   types = "odds_ratios"
 )
-or_data <- results$odds_ratios
-or_data$condition <- ifelse(
-  grepl("ctl", or_data$sample_id), "ctl", "inf"
+or_data <- clean_odds_ratios(results$odds_ratios)
+is_ctl <- grepl("ctl", or_data$sample_id)
+ror <- compute_ror_isodecoder(
+  aggregate_or_isodecoder(or_data[!is_ctl, ]),
+  aggregate_or_isodecoder(or_data[is_ctl, ])
 )
-ror <- compute_ror(or_data, numerator = "inf", denominator = "ctl")
-plot_chord_ror(ror)
+plot_chord_ror(ror[grepl("Glu-TTC", ror$isodecoder), ])
 
 # }
 ```

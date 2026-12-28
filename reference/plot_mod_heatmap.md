@@ -63,7 +63,7 @@ plot_mod_heatmap(
 
 - color_high:
 
-  Color for positive values. Default `"#D55E00"` (red).
+  Color for positive values. Default `"#D55E00"` (vermillion).
 
 - na_value:
 
@@ -93,7 +93,7 @@ plot_mod_heatmap(
 
 - highlight_size:
 
-  Dot size for highlighted cells. Default `0.8`.
+  Dot size for highlighted cells. Default `0.4`.
 
 - highlight_offset:
 

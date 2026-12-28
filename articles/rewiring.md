@@ -123,7 +123,7 @@ z-score significance testing.
 
 ror <- compute_ror_isodecoder(or_inf, or_ctl)
 ror
-#> # A tibble: 944 × 15
+#> # A tibble: 944 × 16
 #>    isodecoder pos1  pos2  mean_log_or_num  se_num mean_log_or_den se_den     ror
 #>    <chr>      <chr> <chr>           <dbl>   <dbl>           <dbl>  <dbl>   <dbl>
 #>  1 host-tRNA… 1     2               2.62   0.468            2.04  NA      0.575 
@@ -137,8 +137,9 @@ ror
 #>  9 host-tRNA… 26    30              1.43   0.269            1.90  NA     -0.468 
 #> 10 host-tRNA… 3     4               4.09   0.222            4.19  NA     -0.0996
 #> # ℹ 934 more rows
-#> # ℹ 7 more variables: ror_se <dbl>, z_score <dbl>, p_value <dbl>, p_adj <dbl>,
-#> #   ci_lower <dbl>, ci_upper <dbl>, significant <lgl>
+#> # ℹ 8 more variables: log_ror <dbl>, ror_se <dbl>, z_score <dbl>,
+#> #   p_value <dbl>, p_adj <dbl>, ci_lower <dbl>, ci_upper <dbl>,
+#> #   significant <lgl>
 ```
 
 ## Rewiring scores and dimensionality reduction
@@ -236,16 +237,16 @@ sessionInfo()
 #> [13] tools_4.6.2         parallel_4.6.2      tibble_3.3.1       
 #> [16] pkgconfig_2.0.3     Matrix_1.7-6        RColorBrewer_1.1-3 
 #> [19] S7_1.0.1            desc_1.4.3          lifecycle_1.0.5    
-#> [22] stringr_1.6.0       compiler_4.6.2      farver_2.1.2       
-#> [25] Biostrings_2.82.0   textshaping_1.1.0   htmltools_0.5.9    
-#> [28] sass_0.5.0          yaml_2.3.12         pkgdown_2.2.1      
-#> [31] pillar_1.11.1       crayon_1.5.3        jquerylib_0.1.4    
-#> [34] tidyr_1.3.2         DelayedArray_0.40.0 cachem_1.1.0       
+#> [22] compiler_4.6.2      farver_2.1.2        stringr_1.6.0      
+#> [25] textshaping_1.1.0   Biostrings_2.82.0   htmltools_0.5.9    
+#> [28] sass_0.5.0          yaml_2.3.12         pillar_1.11.1      
+#> [31] pkgdown_2.2.1       crayon_1.5.3        jquerylib_0.1.4    
+#> [34] tidyr_1.3.2         DelayedArray_0.40.1 cachem_1.1.0       
 #> [37] abind_1.4-8         tidyselect_1.2.1    digest_0.6.39      
 #> [40] stringi_1.8.9       purrr_1.3.0         labeling_0.4.3     
 #> [43] cowplot_1.2.0       fastmap_1.2.0       grid_4.6.2         
 #> [46] colorspace_2.1-4    cli_3.6.6           SparseArray_1.14.0 
-#> [49] magrittr_2.0.5      S4Arrays_1.14.3     utf8_1.2.6         
+#> [49] magrittr_2.0.5      S4Arrays_1.14.4     utf8_1.2.6         
 #> [52] readr_2.2.0         withr_3.0.3         scales_1.4.0       
 #> [55] bit64_4.8.6         rmarkdown_2.33      XVector_0.54.0     
 #> [58] bit_4.6.0           otel_0.3.0          ragg_1.6.0         

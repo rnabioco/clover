@@ -1,6 +1,6 @@
-# Provide working directory for clover example files.
+# Get the path to a clover example file.
 
-Provide working directory for clover example files.
+Get the path to a clover example file.
 
 ## Usage
 
@@ -12,7 +12,7 @@ clover_example(path)
 
 - path:
 
-  path to file
+  path to the file, relative to `inst/extdata`
 
 ## Value
 

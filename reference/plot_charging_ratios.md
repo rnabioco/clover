@@ -1,7 +1,7 @@
 # Plot per-tRNA charging ratios.
 
 Create a box-and-jitter plot of raw charging ratios grouped by
-condition. Expects the tibble stored in `metadata(se)$charging_ratios`.
+condition.
 
 ## Usage
 
@@ -21,7 +21,9 @@ plot_charging_ratios(
 - data:
 
   A tibble with at least `ref`, `charging_ratio`, and the column named
-  by `group_col`.
+  by `group_col`. Compute `charging_ratio` from
+  [`read_charging()`](https://rnabioco.github.io/clover/reference/read_charging.md)
+  output as `counts_charged / (counts_charged + counts_uncharged)`.
 
 - group_col:
 
@@ -35,7 +37,8 @@ plot_charging_ratios(
 
 - shorten:
 
-  Logical; if `TRUE` (default), shorten tRNA names on the y-axis via
+  Logical; if `TRUE` (default), shorten tRNA names in the panel titles
+  via
   [`shorten_trna_names()`](https://rnabioco.github.io/clover/reference/shorten_trna_names.md).
 
 - point_size:

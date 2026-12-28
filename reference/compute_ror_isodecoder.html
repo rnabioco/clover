@@ -103,8 +103,10 @@ Default <code>0.05</code>.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with columns: <code>isodecoder</code>, <code>pos1</code>, <code>pos2</code>,
 <code>mean_log_or_num</code>, <code>mean_log_or_den</code>, <code>se_num</code>, <code>se_den</code>, <code>ror</code>,
-<code>ror_se</code>, <code>z_score</code>, <code>p_value</code>, <code>p_adj</code>, <code>ci_lower</code>, <code>ci_upper</code>,
-and <code>significant</code>.</p>
+<code>log_ror</code>, <code>ror_se</code>, <code>z_score</code>, <code>p_value</code>, <code>p_adj</code>, <code>ci_lower</code>,
+<code>ci_upper</code>, and <code>significant</code>. <code>ror</code> is already a difference of log
+odds ratios; <code>log_ror</code> holds the same value under the name that
+<code><a href="plot_chord_ror.html">plot_chord_ror()</a></code> uses.</p>
     </div>
 
     <div class="section level2">
@@ -124,13 +126,14 @@ and <code>significant</code>.</p>
 <span class="r-in"><span>  total_reads <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">400</span>, <span class="fl">250</span><span class="op">)</span>, n_copies <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">compute_ror_isodecoder</span><span class="op">(</span><span class="va">num</span>, <span class="va">den</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 15</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 16</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   isodecoder    pos1  pos2 mean_log_or_num se_num mean_log_or_den se_den   ror</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> tRNA-Ala-AGC    20    34             1.1    0.2            0.4    0.15  0.7 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> tRNA-Ala-AGC    34    58             0.4    0.3            0.18   0.25  0.22</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 more variables: ror_se &lt;dbl&gt;, z_score &lt;dbl&gt;, p_value &lt;dbl&gt;, p_adj &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ci_lower &lt;dbl&gt;, ci_upper &lt;dbl&gt;, significant &lt;lgl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 8 more variables: log_ror &lt;dbl&gt;, ror_se &lt;dbl&gt;, z_score &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   p_value &lt;dbl&gt;, p_adj &lt;dbl&gt;, ci_lower &lt;dbl&gt;, ci_upper &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   significant &lt;lgl&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

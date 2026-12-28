@@ -50,235 +50,39 @@ A tibble with columns:
 
 ``` r
 # \donttest{
-fa <- clover_example("ecoli/validated.fa.gz")
+fa <- clover_example("ecoli/trna_only.fa.gz")
 mods <- fetch_modomics_mods(fa, "Escherichia coli")
 #> Fetching MODOMICS modification dictionary.
 #> Fetching MODOMICS tRNA sequences for "Escherichia coli".
 #> Processing 182 MODOMICS sequences.
 #> Matching MODOMICS sequences to reference FASTA.
-#> Warning: ! No reference matched MODOMICS "Ini-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Ini-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Val-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.09.
-#> Warning: ! No reference matched MODOMICS "Thr-UʆU" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Thr-UʆU" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Tyr-AUA" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Tyr-AUA" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Phe-#AA" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.
-#> Warning: ! No reference matched MODOMICS "Phe-#AA" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.
-#> Warning: ! No reference matched MODOMICS "Phe-GAA" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.
-#> Warning: ! No reference matched MODOMICS "Lys-UUU" (length 74) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.08.
-#> Warning: ! No reference matched MODOMICS "Trp-CCA" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.09.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Arg-ICG" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.27.
-#> Warning: ! No reference matched MODOMICS "Arg-ICG" (length 72) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.
-#> Warning: ! No reference matched MODOMICS "Phe-#AA" (length 74) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.
-#> Warning: ! No reference matched MODOMICS "Phe-#AA" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Phe-#AA" (length 74) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.
-#> Warning: ! No reference matched MODOMICS "Phe-#AA" (length 74) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.
-#> Warning: ! No reference matched MODOMICS "Sec-UCA" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 74) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 74) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.
-#> Warning: ! No reference matched MODOMICS "Ile-*AP" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Met-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Met-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Glu-UUC" (length 77) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.93 and best coverage was 0.19.
-#> Warning: ! No reference matched MODOMICS "Glu-UUC" (length 78) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.93 and best coverage was 0.19.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Met-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Gly-CCC" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Gly-CCC" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Gly-CCC" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Gly-CCC" (length 73) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 75) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Warning: ! No reference matched MODOMICS "Ile-CAU" (length 76) at min_identity = 0.7 and
-#>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.
-#> Found 328 modification annotations.
+#> Warning: ! Left out 102 MODOMICS sequences with 561 modifications: no tRNA of the same
+#>   amino acid in the FASTA matches.
+#> • Best match for each: Val-CAU (13% aligned, 100% identical), Thr-UGU (15%
+#>   aligned, 100% identical), Ile-CAU (25% aligned, 100% identical), Tyr-AUA (14%
+#>   aligned, 91% identical), Phe-GAA (25% aligned, 89% identical), Lys-UUU (8%
+#>   aligned, 100% identical), Trp-CCA (8% aligned, 100% identical), Arg-ACG (28%
+#>   aligned, 100% identical), Sec-UCA (15% aligned, 100% identical), Ile-AAU (28%
+#>   aligned, 100% identical), and 3 more.
+#> ℹ A match needs 80% of the sequence aligned and 70% of the aligned bases
+#>   identical.
+#> ℹ The FASTA may lack these tRNAs, such as mitochondrial ones, or MODOMICS may
+#>   list them under another amino acid.
+#> Found 339 modification annotations.
 mods
-#> # A tibble: 328 × 4
+#> # A tibble: 339 × 4
 #>    ref                     pos mod_full                 mod1 
 #>    <chr>                 <int> <chr>                    <chr>
-#>  1 host-tRNA-Ala-TGC-1-1    41 dihydrouridine           D    
-#>  2 host-tRNA-Ala-TGC-1-1    58 uridine 5-oxyacetic acid cmo5U
-#>  3 host-tRNA-Ala-TGC-1-1    70 7-methylguanosine        m7G  
-#>  4 host-tRNA-Ala-TGC-1-1    78 5-methyluridine          m5U  
-#>  5 host-tRNA-Ala-TGC-1-1    79 pseudouridine            Y    
-#>  6 host-tRNA-Ala-GGC-1-1    41 dihydrouridine           D    
-#>  7 host-tRNA-Ala-GGC-1-1    70 7-methylguanosine        m7G  
-#>  8 host-tRNA-Ala-GGC-1-1    78 5-methyluridine          m5U  
-#>  9 host-tRNA-Ala-GGC-1-1    79 pseudouridine            Y    
-#> 10 host-tRNA-Arg-ACG-1-1    32 4-thiouridine            s4U  
-#> # ℹ 318 more rows
+#>  1 host-tRNA-Ala-TGC-1-1    17 dihydrouridine           D    
+#>  2 host-tRNA-Ala-TGC-1-1    34 uridine 5-oxyacetic acid cmo5U
+#>  3 host-tRNA-Ala-TGC-1-1    46 7-methylguanosine        m7G  
+#>  4 host-tRNA-Ala-TGC-1-1    54 5-methyluridine          m5U  
+#>  5 host-tRNA-Ala-TGC-1-1    55 pseudouridine            Y    
+#>  6 host-tRNA-Ala-GGC-1-1    17 dihydrouridine           D    
+#>  7 host-tRNA-Ala-GGC-1-1    46 7-methylguanosine        m7G  
+#>  8 host-tRNA-Ala-GGC-1-1    54 5-methyluridine          m5U  
+#>  9 host-tRNA-Ala-GGC-1-1    55 pseudouridine            Y    
+#> 10 host-tRNA-Arg-ACG-1-1     8 4-thiouridine            s4U  
+#> # ℹ 329 more rows
 # }
 ```

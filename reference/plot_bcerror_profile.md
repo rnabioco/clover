@@ -32,12 +32,13 @@ plot_bcerror_profile(
 
   Optional tibble with `ref` and `pos` columns marking modification
   positions (e.g., from
-  [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md)).
+  [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)).
 
 - colors:
 
   Named character vector of colors for conditions. Default
-  `c(ctl = "#0072B2", inf = "#D55E00")`.
+  `c(ctl = "#0072B2", inf = "#D55E00")`. Conditions without a named
+  color get one from a colorblind-friendly palette.
 
 - ncol:
 

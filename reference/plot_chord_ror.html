@@ -81,8 +81,9 @@ odds ratios (ROR). Chords are colored by direction: gained dependencies
 
 
 <dl><dt id="arg-ror-data">ror_data<a class="anchor" aria-label="anchor" href="#arg-ror-data"></a></dt>
-<dd><p>A tibble from <code><a href="compute_ror.html">compute_ror()</a></code> with columns <code>pos1</code>, <code>pos2</code>,
-and <code>log_ror</code>.</p></dd>
+<dd><p>A tibble from <code><a href="compute_ror_isodecoder.html">compute_ror_isodecoder()</a></code> with columns
+<code>pos1</code>, <code>pos2</code>, and <code>log_ror</code>. Filter it to one isodecoder first, as
+positions from different tRNAs are otherwise drawn together.</p></dd>
 
 
 <dt id="arg-ror-cutoff">ror_cutoff<a class="anchor" aria-label="anchor" href="#arg-ror-cutoff"></a></dt>
@@ -107,7 +108,7 @@ to order sectors and color by structural region.</p></dd>
 
 <dt id="arg-mods">mods<a class="anchor" aria-label="anchor" href="#arg-mods"></a></dt>
 <dd><p>An optional tibble of modification annotations (e.g., from
-<code><a href="fetch_modomics_mods.html">fetch_modomics_mods()</a></code>) with columns <code>pos</code> and <code>mod1</code>. When provided
+<code><a href="modomics_mods.html">modomics_mods()</a></code>) with columns <code>pos</code> and <code>mod1</code>. When provided
 along with <code>sprinzl_coords</code>, modification positions are highlighted
 as an annotation ring.</p></dd>
 
@@ -133,12 +134,13 @@ base graphics plot.</p>
 <span class="r-in"><span>  <span class="fu"><a href="clover_example.html">clover_example</a></span><span class="op">(</span><span class="st">"ecoli/config.yaml"</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>  types <span class="op">=</span> <span class="st">"odds_ratios"</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">or_data</span> <span class="op">&lt;-</span> <span class="va">results</span><span class="op">$</span><span class="va">odds_ratios</span></span></span>
-<span class="r-in"><span><span class="va">or_data</span><span class="op">$</span><span class="va">condition</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"ctl"</span>, <span class="va">or_data</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span>, <span class="st">"ctl"</span>, <span class="st">"inf"</span></span></span>
+<span class="r-in"><span><span class="va">or_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="clean_odds_ratios.html">clean_odds_ratios</a></span><span class="op">(</span><span class="va">results</span><span class="op">$</span><span class="va">odds_ratios</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">is_ctl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"ctl"</span>, <span class="va">or_data</span><span class="op">$</span><span class="va">sample_id</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">ror</span> <span class="op">&lt;-</span> <span class="fu"><a href="compute_ror_isodecoder.html">compute_ror_isodecoder</a></span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="aggregate_or_isodecoder.html">aggregate_or_isodecoder</a></span><span class="op">(</span><span class="va">or_data</span><span class="op">[</span><span class="op">!</span><span class="va">is_ctl</span>, <span class="op">]</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  <span class="fu"><a href="aggregate_or_isodecoder.html">aggregate_or_isodecoder</a></span><span class="op">(</span><span class="va">or_data</span><span class="op">[</span><span class="va">is_ctl</span>, <span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">ror</span> <span class="op">&lt;-</span> <span class="fu"><a href="compute_ror.html">compute_ror</a></span><span class="op">(</span><span class="va">or_data</span>, numerator <span class="op">=</span> <span class="st">"inf"</span>, denominator <span class="op">=</span> <span class="st">"ctl"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu">plot_chord_ror</span><span class="op">(</span><span class="va">ror</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">plot_chord_ror</span><span class="op">(</span><span class="va">ror</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"Glu-TTC"</span>, <span class="va">ror</span><span class="op">$</span><span class="va">isodecoder</span><span class="op">)</span>, <span class="op">]</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="plot_chord_ror-1.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

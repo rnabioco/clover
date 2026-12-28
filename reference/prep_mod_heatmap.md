@@ -1,8 +1,9 @@
 # Prepare data for [`plot_mod_heatmap()`](https://rnabioco.github.io/clover/reference/plot_mod_heatmap.md).
 
 Join Sprinzl coordinates to a bcerror delta tibble, optionally annotate
-known modifications, order positions by canonical Sprinzl index, and
-shorten tRNA names for display.
+known modifications, order positions from 5' to 3' with
+[`order_sprinzl_positions()`](https://rnabioco.github.io/clover/reference/order_sprinzl_positions.md),
+and shorten tRNA names for display.
 
 ## Usage
 
@@ -38,8 +39,7 @@ prep_mod_heatmap(
 
   A tibble of Sprinzl coordinates from
   [`read_sprinzl_coords()`](https://rnabioco.github.io/clover/reference/read_sprinzl_coords.md),
-  with at least `trna_id`, `pos`, `sprinzl_label`, and `global_index`
-  columns.
+  with at least `trna_id`, `pos`, and `sprinzl_label` columns.
 
 - mods:
 

@@ -1,5 +1,13 @@
 # Build a network from odds ratio data.
 
+**\[deprecated\]**
+
+This function is deprecated and will be removed in a future release. Use
+[`plot_chord_or()`](https://rnabioco.github.io/clover/reference/plot_chord_or.md)
+or
+[`plot_chord_ror()`](https://rnabioco.github.io/clover/reference/plot_chord_ror.md)
+to draw linked positions instead.
+
 Construct a tidygraph network from pairwise odds ratio or ROR data. Each
 node is a position (or isodecoder) and each edge represents a
 significant co-occurrence relationship. Requires the tidygraph and
@@ -42,6 +50,8 @@ df <- tibble::tibble(
   ror = c(1.5, -0.8, 0.3)
 )
 build_or_network(df)
+#> Warning: `build_or_network()` was deprecated in clover 0.3.0.
+#> ℹ Please use `plot_chord_ror()` instead.
 #> # A tbl_graph: 3 nodes and 3 edges
 #> #
 #> # An undirected simple graph with 1 component

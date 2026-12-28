@@ -1,5 +1,12 @@
 # Compute ratio of odds ratios between conditions.
 
+**\[deprecated\]**
+
+This function is deprecated and will be removed in a future release. Use
+[`compute_ror_isodecoder()`](https://rnabioco.github.io/clover/reference/compute_ror_isodecoder.md)
+instead. It keeps tRNAs apart, while `compute_ror()` averages the same
+position pair across tRNAs.
+
 Compare modification co-occurrence between two conditions by computing
 the ratio of odds ratios (ROR). Replicates within each condition are
 aggregated using the specified function.
@@ -47,7 +54,8 @@ compute_ror(
 ## Value
 
 A tibble with columns: `pos1`, `pos2`, `or_numerator`, `or_denominator`,
-`ror`, and `log_ror`.
+`ror`, and `log_ror`. `or_numerator` and `or_denominator` are mean log
+odds ratios.
 
 ## Examples
 
@@ -61,6 +69,8 @@ or_data$condition <- ifelse(
   grepl("ctl", or_data$sample_id), "ctl", "inf"
 )
 compute_ror(or_data, numerator = "inf", denominator = "ctl")
+#> Warning: `compute_ror()` was deprecated in clover 0.3.0.
+#> ℹ Please use `compute_ror_isodecoder()` instead.
 #> # A tibble: 525 × 6
 #>    pos1  pos2  or_numerator or_denominator log_ror   ror
 #>    <chr> <chr>        <dbl>          <dbl>   <dbl> <dbl>

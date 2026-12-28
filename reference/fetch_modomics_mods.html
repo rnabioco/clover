@@ -107,236 +107,40 @@ sequence. Default <code>0.7</code>.</p></dd>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="clover_example.html">clover_example</a></span><span class="op">(</span><span class="st">"ecoli/validated.fa.gz"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fa</span> <span class="op">&lt;-</span> <span class="fu"><a href="clover_example.html">clover_example</a></span><span class="op">(</span><span class="st">"ecoli/trna_only.fa.gz"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">mods</span> <span class="op">&lt;-</span> <span class="fu">fetch_modomics_mods</span><span class="op">(</span><span class="va">fa</span>, <span class="st">"Escherichia coli"</span><span class="op">)</span></span></span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fetching MODOMICS modification dictionary.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Fetching MODOMICS tRNA sequences for <span style="color: #0000BB;">"Escherichia coli"</span>.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Processing 182 MODOMICS sequences.</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> Matching MODOMICS sequences to reference FASTA.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ini-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ini-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Val-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.09.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Thr-UʆU"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Thr-UʆU"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Tyr-AUA"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Tyr-AUA"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-#AA"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-#AA"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-GAA"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Lys-UUU"</span> (length 74) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.08.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Trp-CCA"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.09.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Arg-ICG"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.27.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Arg-ICG"</span> (length 72) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-#AA"</span> (length 74) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-#AA"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-#AA"</span> (length 74) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Phe-#AA"</span> (length 74) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.89 and best coverage was 0.24.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Sec-UCA"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 74) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 74) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.28.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-*AP"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.12.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Met-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Met-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Glu-UUC"</span> (length 77) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.93 and best coverage was 0.19.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Glu-UUC"</span> (length 78) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.93 and best coverage was 0.19.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Met-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 0.91 and best coverage was 0.14.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Gly-CCC"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Gly-CCC"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Gly-CCC"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Gly-CCC"</span> (length 73) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.15.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 75) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> No reference matched MODOMICS <span style="color: #0000BB;">"Ile-CAU"</span> (length 76) at min_identity = 0.7 and</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   min_coverage = 0.8; best identity was 1 and best coverage was 0.25.</span>
-<span class="r-msg co"><span class="r-pr">#&gt;</span> Found 328 modification annotations.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span><span style="color: #BBBB00;">!</span> Left out 102 MODOMICS sequences with 561 modifications: no tRNA of the same</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   amino acid in the FASTA matches.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> Best match for each: Val-CAU (13% aligned, 100% identical), Thr-UGU (15%</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   aligned, 100% identical), Ile-CAU (25% aligned, 100% identical), Tyr-AUA (14%</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   aligned, 91% identical), Phe-GAA (25% aligned, 89% identical), Lys-UUU (8%</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   aligned, 100% identical), Trp-CCA (8% aligned, 100% identical), Arg-ACG (28%</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   aligned, 100% identical), Sec-UCA (15% aligned, 100% identical), Ile-AAU (28%</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   aligned, 100% identical), and 3 more.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> A match needs 80% of the sequence aligned and 70% of the aligned bases</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   identical.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">ℹ</span> The FASTA may lack these tRNAs, such as mitochondrial ones, or MODOMICS may</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span>   list them under another amino acid.</span>
+<span class="r-msg co"><span class="r-pr">#&gt;</span> Found 339 modification annotations.</span>
 <span class="r-in"><span><span class="va">mods</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 328 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 339 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    ref                     pos mod_full                 mod1 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-TGC-1-1    41 dihydrouridine           D    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-TGC-1-1    58 uridine 5-oxyacetic acid cmo5U</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-TGC-1-1    70 7-methylguanosine        m7G  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-TGC-1-1    78 5-methyluridine          m5U  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-1    79 pseudouridine            Y    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Ala-GGC-1-1    41 dihydrouridine           D    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Ala-GGC-1-1    70 7-methylguanosine        m7G  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Ala-GGC-1-1    78 5-methyluridine          m5U  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Ala-GGC-1-1    79 pseudouridine            Y    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Arg-ACG-1-1    32 4-thiouridine            s4U  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 318 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-TGC-1-1    17 dihydrouridine           D    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-TGC-1-1    34 uridine 5-oxyacetic acid cmo5U</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-TGC-1-1    46 7-methylguanosine        m7G  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-TGC-1-1    54 5-methyluridine          m5U  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-1    55 pseudouridine            Y    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Ala-GGC-1-1    17 dihydrouridine           D    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Ala-GGC-1-1    46 7-methylguanosine        m7G  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Ala-GGC-1-1    54 5-methyluridine          m5U  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Ala-GGC-1-1    55 pseudouridine            Y    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Arg-ACG-1-1     8 4-thiouridine            s4U  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 329 more rows</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

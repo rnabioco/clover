@@ -654,46 +654,29 @@ sessionInfo()
 #> [1] dplyr_1.2.1       clover_0.2.0.9000
 #> 
 #> loaded via a namespace (and not attached):
-#>  [1] SummarizedExperiment_1.44.1 gtable_0.3.6               
-#>  [3] xfun_0.64                   bslib_0.12.0               
-#>  [5] ggplot2_4.0.5               htmlwidgets_1.6.4          
-#>  [7] Biobase_2.74.1              lattice_0.23-1             
-#>  [9] tzdb_0.5.0                  vctrs_0.7.4                
-#> [11] tools_4.6.2                 generics_0.1.4             
-#> [13] parallel_4.6.2              stats4_4.6.2               
-#> [15] tibble_3.3.1                pkgconfig_2.0.3            
-#> [17] Matrix_1.7-6                RColorBrewer_1.1-3         
-#> [19] S7_1.0.1                    desc_1.4.3                 
-#> [21] S4Vectors_0.52.2            lifecycle_1.0.5            
-#> [23] stringr_1.6.0               compiler_4.6.2             
-#> [25] farver_2.1.2                Biostrings_2.82.0          
-#> [27] textshaping_1.1.0           Seqinfo_1.4.0              
-#> [29] litedown_1.1                htmltools_0.5.9            
-#> [31] sass_0.5.0                  yaml_2.3.12                
-#> [33] pkgdown_2.2.1               pillar_1.11.1              
-#> [35] crayon_1.5.3                jquerylib_0.1.4            
-#> [37] tidyr_1.3.2                 DelayedArray_0.40.0        
-#> [39] cachem_1.1.0                abind_1.4-8                
-#> [41] tidyselect_1.2.1            digest_0.6.39              
-#> [43] stringi_1.8.9               purrr_1.3.0                
-#> [45] labeling_0.4.3              cowplot_1.2.0              
-#> [47] fastmap_1.2.0               grid_4.6.2                 
-#> [49] cli_3.6.6                   SparseArray_1.14.0         
-#> [51] magrittr_2.0.5              patchwork_1.3.2            
-#> [53] S4Arrays_1.14.3             utf8_1.2.6                 
-#> [55] readr_2.2.0                 withr_3.0.3                
-#> [57] scales_1.4.0                bit64_4.8.6                
-#> [59] pwalign_1.10.0              rmarkdown_2.33             
-#> [61] XVector_0.54.0              matrixStats_1.6.0          
-#> [63] ggtext_0.2.0                bit_4.6.0                  
-#> [65] otel_0.3.0                  ragg_1.6.0                 
-#> [67] hms_1.1.4                   evaluate_1.0.5             
-#> [69] knitr_1.53                  GenomicRanges_1.66.0       
-#> [71] IRanges_2.48.0              markdown_2.1               
-#> [73] rlang_1.3.0                 Rcpp_1.1.2                 
-#> [75] gridtext_0.1.6              glue_1.8.1                 
-#> [77] xml2_1.6.0                  BiocGenerics_0.60.1        
-#> [79] vroom_1.7.1                 jsonlite_2.1.0             
-#> [81] R6_2.6.1                    MatrixGenerics_1.26.0      
-#> [83] systemfonts_1.3.6           fs_2.1.0
+#>  [1] gtable_0.3.6        xfun_0.64           bslib_0.12.0       
+#>  [4] ggplot2_4.0.5       htmlwidgets_1.6.4   tzdb_0.5.0         
+#>  [7] vctrs_0.7.4         tools_4.6.2         generics_0.1.4     
+#> [10] stats4_4.6.2        parallel_4.6.2      tibble_3.3.1       
+#> [13] pkgconfig_2.0.3     RColorBrewer_1.1-3  S7_1.0.1           
+#> [16] desc_1.4.3          S4Vectors_0.52.2    lifecycle_1.0.5    
+#> [19] compiler_4.6.2      farver_2.1.2        stringr_1.6.0      
+#> [22] textshaping_1.1.0   Biostrings_2.82.0   Seqinfo_1.4.0      
+#> [25] litedown_1.1        htmltools_0.5.9     sass_0.5.0         
+#> [28] yaml_2.3.12         pillar_1.11.1       pkgdown_2.2.1      
+#> [31] crayon_1.5.3        jquerylib_0.1.4     tidyr_1.3.2        
+#> [34] cachem_1.1.0        tidyselect_1.2.1    digest_0.6.39      
+#> [37] stringi_1.8.9       purrr_1.3.0         labeling_0.4.3     
+#> [40] cowplot_1.2.0       fastmap_1.2.0       grid_4.6.2         
+#> [43] cli_3.6.6           magrittr_2.0.5      patchwork_1.3.2    
+#> [46] utf8_1.2.6          readr_2.2.0         withr_3.0.3        
+#> [49] scales_1.4.0        bit64_4.8.6         rmarkdown_2.33     
+#> [52] pwalign_1.10.0      XVector_0.54.0      bit_4.6.0          
+#> [55] otel_0.3.0          ggtext_0.2.0        ragg_1.6.0         
+#> [58] hms_1.1.4           evaluate_1.0.5      knitr_1.53         
+#> [61] IRanges_2.48.0      markdown_2.1        rlang_1.3.0        
+#> [64] gridtext_0.1.6      Rcpp_1.1.2          glue_1.8.1         
+#> [67] xml2_1.6.0          BiocGenerics_0.60.1 vroom_1.7.1        
+#> [70] jsonlite_2.1.0      R6_2.6.1            systemfonts_1.3.6  
+#> [73] fs_2.1.0
 ```

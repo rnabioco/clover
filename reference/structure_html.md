@@ -32,7 +32,7 @@ object.
 svg <- plot_tRNA_structure("tRNA-Glu-TTC", "Escherichia coli")
 structure_html(svg)
 #> <div style="text-align: center;"><?xml version="1.0" encoding="UTF-8"?>
-#> <svg xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.0" id="svg2403" xml:space="preserve" viewBox="0 0 157.727 191.837">
+#> <svg xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.0" id="svg2403" xml:space="preserve" viewBox="0 -2.72469918983037 157.727 194.56169918983">
 #> <text x="0" y="8.616" id="text1000">
 #>   <tspan x="0" y="8.616" fill="#000000" font-variant="normal" font-weight="normal" font-style="normal" font-family="Helvetica, Arial, sans-serif" font-size="9" id="tspan1001">tRNA-Glu-TTC</tspan>
 #> </text>

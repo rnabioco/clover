@@ -1,5 +1,14 @@
 # Read a counts TSV file.
 
+**\[deprecated\]**
+
+This function is deprecated and will be removed in a future release. The
+pipeline no longer writes a counts file. Use
+[`read_charging()`](https://rnabioco.github.io/clover/reference/read_charging.md)
+for its per-tRNA counts, or
+[`readr::read_tsv()`](https://readr.tidyverse.org/reference/read_delim.html)
+for your own table.
+
 Read a per-tRNA counts file produced by the tRNA sequencing pipeline.
 
 ## Usage
@@ -22,6 +31,8 @@ A tibble.
 
 ``` r
 read_counts(clover_example("ecoli/counts.tsv"))
+#> Warning: `read_counts()` was deprecated in clover 0.3.0.
+#> ℹ Please use `readr::read_tsv()` instead.
 #> # A tibble: 3 × 2
 #>   ref                   count
 #>   <chr>                 <dbl>

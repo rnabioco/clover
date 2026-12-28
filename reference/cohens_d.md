@@ -1,5 +1,10 @@
 # Calculate Cohen's d effect size.
 
+**\[deprecated\]**
+
+This function is deprecated and will be removed in a future release. No
+other clover function uses it.
+
 Compute the standardized mean difference between two groups using the
 pooled standard deviation.
 
@@ -27,5 +32,6 @@ A single numeric value for the effect size.
 
 ``` r
 cohens_d(rnorm(20, mean = 5), rnorm(20, mean = 3))
+#> Warning: `cohens_d()` was deprecated in clover 0.3.0.
 #> [1] 1.58177
 ```

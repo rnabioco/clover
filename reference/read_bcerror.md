@@ -25,7 +25,9 @@ Columns returned:
 
 - `ref`: reference tRNA name
 
-- `pos`: position in reference (1-based)
+- `pos`: position in reference (1-based). Files from
+  aa-tRNA-seq-pipeline v0.2.0 or later count from the first tRNA
+  nucleotide; older files include the 5' adapter
 
 - `cov`: coverage (spanning reads)
 
@@ -41,6 +43,11 @@ Columns returned:
 
 - `mean_qual`: mean base quality at position
 
+The function stops if the file lacks a column it needs. It also stops if
+the file has a column whose name ends in `_resid`. Such files hold error
+rates with the rates of unmodified (in vitro transcribed) tRNA
+subtracted, and `error_rate` would be the rate before that subtraction.
+
 ## Examples
 
 ``` r
@@ -48,19 +55,19 @@ bcerr_path <- clover_example(
   "ecoli/summary/tables/wt-15-ctl-01/wt-15-ctl-01.bcerror.tsv.gz"
 )
 read_bcerror(bcerr_path)
-#> # A tibble: 1,404 × 12
-#>    ref        pos   cov a_freq t_freq g_freq c_freq   mis   ins   del error_rate
-#>    <chr>    <int> <dbl>  <dbl>  <dbl>  <dbl>  <dbl> <dbl> <dbl> <dbl>      <dbl>
-#>  1 host-tR…     1     0    0        0   0      0     0        0     0       0   
-#>  2 host-tR…     2     0    0        0   0      0     0        0     0       0   
-#>  3 host-tR…     3     0    0        0   0      0     0        0     0       0   
-#>  4 host-tR…     4     1    1        0   0      0     0        0     0       0   
-#>  5 host-tR…     5     1    1        0   0      0     0        0     0       0   
-#>  6 host-tR…     6     1    0        0   1      0     0        0     0       0   
-#>  7 host-tR…     7     1    1        0   0      0     0        0     0       0   
-#>  8 host-tR…     8     2    0.5      0   0.5    0     0.5      0     0       0.5 
-#>  9 host-tR…     9     4    0        0   0.25   0.75  0.25     0     0       0.25
-#> 10 host-tR…    10     6    1        0   0      0     0        0     0       0   
-#> # ℹ 1,394 more rows
-#> # ℹ 1 more variable: mean_qual <dbl>
+#> # A tibble: 764 × 12
+#>    ref         pos   cov  a_freq  t_freq  g_freq  c_freq     mis     ins     del
+#>    <chr>     <int> <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>   <dbl>
+#>  1 host-tRN…     1  1259 0.00718 7.98e-4 9.92e-1 0       0.00798 9.58e-3 0.00477
+#>  2 host-tRN…     2  1275 0.00943 2.36e-3 9.82e-1 6.28e-3 0.0181  7.86e-4 0.00157
+#>  3 host-tRN…     3  1285 0.991   2.34e-3 3.90e-3 2.34e-3 0.00702 1.01e-2 0.00233
+#>  4 host-tRN…     4  1292 0.00855 0       9.90e-1 1.56e-3 0.0101  0       0.00464
+#>  5 host-tRN…     5  1293 0.00699 1.32e-2 1.55e-3 9.78e-1 0.0217  0       0.00387
+#>  6 host-tRN…     6  1310 0.164   3.08e-3 8.32e-1 7.70e-4 0.168   6.16e-3 0.00840
+#>  7 host-tRN…     7  1318 0.00382 7.65e-4 9.95e-1 0       0.00459 5.35e-3 0.00759
+#>  8 host-tRN…     8  1324 0.00382 9.89e-1 7.63e-4 6.87e-3 0.0115  1.53e-3 0.0106 
+#>  9 host-tRN…     9  1331 0.959   6.12e-3 3.37e-2 1.53e-3 0.0406  3.06e-3 0.0180 
+#> 10 host-tRN…    10  1332 0.00378 4.54e-3 9.89e-1 3.03e-3 0.0106  2.27e-3 0.00751
+#> # ℹ 754 more rows
+#> # ℹ 2 more variables: error_rate <dbl>, mean_qual <dbl>
 ```
