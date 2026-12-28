@@ -367,3 +367,52 @@ test_that(".add_chord_legend renders without error", {
     )
   )
 })
+
+test_that("setup_chord_sectors matches T residues to the U color", {
+  sprinzl <- tibble::tibble(
+    trna_id = "tRNA-Ala-1",
+    pos = 1:4,
+    sprinzl_label = c("1", "2", "3", "4"),
+    global_index = 1:4,
+    region = "acceptor-stem",
+    residue = c("A", "C", "G", "T")
+  )
+  chord_df <- data.frame(from = "1", to = "4", value = 1)
+  setup <- setup_chord_sectors(chord_df, sprinzl)
+  expect_equal(unname(setup$residues), c("A", "C", "G", "U"))
+  expect_in(setup$residues, names(nucleotide_colors()))
+})
+
+test_that("chords keep their color when unlabeled pairs are dropped", {
+  skip_if_not_installed("circlize")
+
+  sprinzl <- tibble::tibble(
+    trna_id = "tRNA-Ala-1",
+    pos = 1:4,
+    sprinzl_label = c("1", "2", "3", "4"),
+    global_index = 1:4,
+    region = "acceptor-stem",
+    residue = c("A", "C", "G", "T")
+  )
+  # The first pair has no Sprinzl label, so it is dropped
+  odds_data <- tibble::tibble(
+    pos1 = c(1, 1, 2),
+    pos2 = c(999, 3, 4),
+    log_odds_ratio = c(2, -2, 2),
+    p_value = 0.001,
+    total_obs = 200
+  )
+
+  seen <- NULL
+  original <- build_color_matrix
+  local_mocked_bindings(
+    build_color_matrix = function(chord_df, chord_colors, ...) {
+      seen <<- stats::setNames(chord_colors, chord_df$from)
+      original(chord_df, chord_colors, ...)
+    }
+  )
+  pdf(nullfile())
+  on.exit(dev.off(), add = TRUE)
+  plot_chord_or(odds_data, sprinzl_coords = sprinzl)
+  expect_equal(seen, c("1" = "#0072B2", "2" = "#D55E00"))
+})
