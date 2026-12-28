@@ -35,8 +35,8 @@ figure can start with one row per anticodon and a group can then be opened
 with \code{\link[dplyr:filter]{dplyr::filter()}}.
 }
 \details{
-Nuclear, mitochondrial, host and phage tRNAs are never put in one group:
-\verb{mito-} and \verb{phage-} stay in the group's name.
+Nuclear, mitochondrial, chloroplast, host and phage tRNAs are never put in
+one group: \verb{mito-}, \verb{cp-} and \verb{phage-} stay in the group's name.
 }
 \section{How well reads separate similar tRNAs}{
 It is not known how reliably nanopore reads align to the right one of

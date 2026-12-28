@@ -315,3 +315,35 @@ test_that("every plot says what it shows and leaves out", {
     )
   }
 })
+
+test_that("heatmaps stop when no tRNA has Sprinzl numbers", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_mito_global_coords.tsv.gz")
+  )
+  data <- tibble::tibble(ref = "mito-tRNA-Ser-GCT", pos = 1:5, delta = 1)
+  expect_snapshot(error = TRUE, {
+    prep_group_heatmap(data, coords)
+    prep_mod_heatmap(data, sprinzl_coords = coords)
+  })
+})
+
+test_that("the note under a heatmap explains boxed letters", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  data <- coords |>
+    dplyr::filter(trna_id == "tRNA-SeC-TCA-1-1") |>
+    dplyr::transmute(ref = trna_id, pos, delta = 0.1)
+  heatmap <- prep_mod_heatmap(data, sprinzl_coords = coords)
+
+  note <- "* on the axis, boxed letter in the plot: a base with no Sprinzl number"
+  caption <- plot_mod_heatmap(heatmap, value_col = "delta")$labels$caption
+  expect_match(caption, note, fixed = TRUE)
+  # With labels of the user's own, the box has no letter
+  caption <- plot_mod_heatmap(
+    heatmap,
+    value_col = "delta",
+    label_col = "ref"
+  )$labels$caption
+  expect_match(caption, "* on the axis, box in the plot:", fixed = TRUE)
+})

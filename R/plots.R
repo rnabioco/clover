@@ -355,8 +355,16 @@ plot_mod_heatmap <- function(
     fill_name <- name_quantity(data, value_col)
   }
   if (any(is_extra_column(data$sprinzl_label))) {
+    letters_shown <- "residue" %in% names(data) && is.null(label_col)
     caption <- paste(
-      c(caption, "* on the axis: a base with no Sprinzl number"),
+      c(
+        caption,
+        paste0(
+          "* on the axis, ",
+          if (letters_shown) "boxed letter" else "box",
+          " in the plot: a base with no Sprinzl number"
+        )
+      ),
       collapse = "\n"
     )
   }
@@ -1437,6 +1445,12 @@ plot_mod_landscape <- function(
   n_metrics <- length(metrics)
   panels <- vector("list", n_metrics)
 
+  # Panels of one quantity, such as the error rate in two conditions, also need
+  # the name of their column
+  titles <- purrr::map_chr(metrics, \(x) name_quantity(data, x))
+  shared <- titles %in% titles[duplicated(titles)] & titles != metrics
+  titles[shared] <- paste0(metrics[shared], "\n", titles[shared])
+
   for (i in seq_along(metrics)) {
     metric <- metrics[i]
     is_first <- i == 1
@@ -1446,7 +1460,7 @@ plot_mod_landscape <- function(
       region_layers +
       geom_line(linewidth = 0.5, na.rm = TRUE) +
       geom_point(size = 0.8, na.rm = TRUE) +
-      labs(y = name_quantity(data, metric)) +
+      labs(y = titles[i]) +
       cowplot::theme_minimal_hgrid()
 
     if (!is_last) {

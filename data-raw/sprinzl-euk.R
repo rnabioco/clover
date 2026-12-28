@@ -83,8 +83,9 @@ write_provenance <- function(
 # added here.
 #
 # encoded_cca lists the exceptions: genes whose sequence already includes the
-# 74-76 tail. A trailing CCA alone does not show that, so check_3p_end() stops
-# the build when a tRNA has more bases after 65 than 66-76 can hold.
+# 74-76 tail. A trailing CCA alone does not show that, so check_3p_end()
+# in data-raw/sprinzl-functions.R stops the build when a tRNA has more bases
+# after 65 than 66-76 can hold.
 encoded_cca <- "tRNA-Lys-CTT-11-1" # human
 prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
   fa <- Biostrings::readRNAStringSet(fasta_path)
@@ -100,25 +101,6 @@ prepare_gtrnadb_fasta <- function(fasta_path, output_path) {
     "Wrote {length(dna)} nuclear tRNA{?s} to {output_path}."
   )
   output_path
-}
-
-# Positions 66-76 hold 11 bases. More than that after 65, in a tRNA that ends in
-# CCACCA, means a second CCA. Without that ending the bases are an insertion, as
-# in mouse tRNA-Lys-CTT-13-1, and are left without a number.
-check_3p_end <- function(coords) {
-  n_after <- coords |>
-    dplyr::summarise(
-      n = max(seq_index) - seq_index[match("65", sprinzl_label)],
-      doubled = endsWith(paste(residue, collapse = ""), "CCACCA"),
-      .by = trna_id
-    )
-  bad <- n_after$trna_id[which(n_after$n > 11 & n_after$doubled)]
-  if (length(bad) > 0) {
-    cli::cli_abort(
-      "More than 11 bases after position 65, so CCA may be doubled: {.val {bad}}."
-    )
-  }
-  coords
 }
 
 gtrnadb_url <- "https://gtrnadb.ucsc.edu/genomes/eukaryota"

@@ -1,5 +1,7 @@
 # Draft Sprinzl tables for yeast and fly mitochondrial tRNAs
 #
+# build_draft() also works for chloroplast tRNAs, with genome = "cp".
+#
 # Drafts for review: the model choices below are suggestions that nobody has
 # approved yet. The tables are bundled with "draft" in their names, and the
 # existing yeast table, sacCer_mito_global_coords.tsv.gz, is not replaced.
@@ -43,9 +45,11 @@ unnumbered <- function(seq, id) {
   )
 }
 
-build_one <- function(seq, name, model, models_dir) {
-  # The genes don't encode CCA, which is added after transcription
-  seq <- paste0(seq, "CCA")
+build_one <- function(seq, name, model, models_dir, encoded_cca) {
+  # CCA is added after transcription, so most genes don't include it
+  if (!name %in% encoded_cca) {
+    seq <- paste0(seq, "CCA")
+  }
   if (is.na(model)) {
     return(unnumbered(seq, name))
   }
@@ -70,22 +74,34 @@ build_one <- function(seq, name, model, models_dir) {
   coords
 }
 
-build_draft <- function(fasta, organism, pick_model, models_dir) {
+# genome: "mito" or "cp", used in the table's name.
+# encoded_cca: names of tRNAs whose gene already includes the 74-76 tail. The
+# build stops if one that isn't listed ends up with two.
+build_draft <- function(
+  fasta,
+  organism,
+  pick_model,
+  models_dir,
+  genome = "mito",
+  encoded_cca = character()
+) {
   fa <- Biostrings::readDNAStringSet(fasta)
   names(fa) <- sub(" .*", "", names(fa))
   parts <- strsplit(names(fa), "-")
   model <- vapply(parts, \(p) pick_model(p[3], p[4]), character(1))
 
   tables <- Map(
-    \(seq, name, model) build_one(seq, name, model, models_dir),
+    \(seq, name, model) build_one(seq, name, model, models_dir, encoded_cca),
     as.character(fa),
     names(fa),
     model
   )
-  fixes <- sprinzl_corrections[[paste0(organism, "_mito")]]
-  coords <- correct_sprinzl(dplyr::bind_rows(tables), fixes)
+  fixes <- sprinzl_corrections[[paste0(organism, "_", genome)]]
+  coords <- dplyr::bind_rows(tables) |>
+    check_3p_end() |>
+    correct_sprinzl(fixes)
   tables <- split(coords, factor(coords$trna_id, names(fa)))
-  file <- paste0(organism, "_mito_draft_global_coords")
+  file <- paste0(organism, "_", genome, "_draft_global_coords")
   table_path <- file.path("inst/extdata/sprinzl", paste0(file, ".tsv.gz"))
   readr::write_tsv(coords, table_path)
 
@@ -104,7 +120,14 @@ build_draft <- function(fasta, organism, pick_model, models_dir) {
         sub("^#\\s*", "", system2("cmalign", "-h", stdout = TRUE)[2])
       ),
       paste("trnas:", length(fa)),
-      "cca: not in the genes; appended, and labeled 74-76",
+      if (length(encoded_cca) == 0) {
+        "cca: not in the genes; appended, and labeled 74-76"
+      } else {
+        paste(
+          "cca: labeled 74-76; appended, except where the gene includes it:",
+          paste(encoded_cca, collapse = ", ")
+        )
+      },
       paste(
         "corrected by hand (data-raw/sprinzl-corrections.R):",
         paste(names(fixes), collapse = ", ")
@@ -128,7 +151,7 @@ build_draft <- function(fasta, organism, pick_model, models_dir) {
     tables,
     model
   ))
-  path <- file.path(out_dir, paste0(organism, "_mito_models.tsv"))
+  path <- file.path(out_dir, paste0(organism, "_", genome, "_models.tsv"))
   write.table(used, path, sep = "\t", quote = FALSE, row.names = FALSE)
   coords
 }

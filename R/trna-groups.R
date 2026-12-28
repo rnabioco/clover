@@ -7,8 +7,8 @@
 #' figure can start with one row per anticodon and a group can then be opened
 #' with [dplyr::filter()].
 #'
-#' Nuclear, mitochondrial, host and phage tRNAs are never put in one group:
-#' `mito-` and `phage-` stay in the group's name.
+#' Nuclear, mitochondrial, chloroplast, host and phage tRNAs are never put in
+#' one group: `mito-`, `cp-` and `phage-` stay in the group's name.
 #'
 #' @param data A data frame with a `ref` column, such as results from
 #'   [read_pipeline_results()], [compute_charging_diffs()] or

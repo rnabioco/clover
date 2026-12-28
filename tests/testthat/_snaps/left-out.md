@@ -36,3 +36,18 @@
       i `data` has names like "Escherichia_coli_tRNA-Ile-GAU-1-1".
       i `sprinzl_coords` has names like "tRNA-Ile-GAT-1-1".
 
+# heatmaps stop when no tRNA has Sprinzl numbers
+
+    Code
+      prep_group_heatmap(data, coords)
+    Condition
+      Error in `prep_group_heatmap()`:
+      ! No tRNA in `data` has Sprinzl numbers in `sprinzl_coords`.
+      i `sprinzl_coords` lists "mito-tRNA-Ser-GCT" without numbers, so there are no positions to plot.
+    Code
+      prep_mod_heatmap(data, sprinzl_coords = coords)
+    Condition
+      Error in `prep_mod_heatmap()`:
+      ! No tRNA in `data` has Sprinzl numbers in `sprinzl_coords`.
+      i `sprinzl_coords` lists "mito-tRNA-Ser-GCT" without numbers, so there are no positions to plot.
+

@@ -27,12 +27,32 @@ Read a coordinate file and return a tibble with standardized column
 names. These files map each position of each tRNA to its Sprinzl
 numbering, structural region, and alignment column.
 }
-\details{
-The bundled \emph{E. coli}, T4 and T5 files are made by
-\code{data-raw/sprinzl.R}, which aligns tRNAs to a tRNAscan-SE covariance
-model with Infernal. The bundled yeast files come from
-\href{https://github.com/lkwhite/tRNAs-in-space}{tRNAs-in-space}.
+\section{Bundled files}{
+
+Open a file with \code{clover_example("sprinzl/<file>_global_coords.tsv.gz")}.\tabular{lll}{
+   File \tab tRNAs \tab Status \cr
+   \code{ecoliK12} \tab \emph{E. coli} \tab  \cr
+   \code{phageT4}, \code{phageT5} \tab T4 and T5 phage \tab  \cr
+   \code{hg38} \tab 432 human nuclear \tab  \cr
+   \code{sacCer} \tab 275 budding yeast nuclear \tab  \cr
+   \code{dm6} \tab 290 fly nuclear \tab  \cr
+   \code{hg38_mito} \tab 22 human mitochondrial \tab draft \cr
+   \code{sacCer_mito_draft} \tab 24 budding yeast mitochondrial \tab draft \cr
+   \code{dm6_mito_draft} \tab 22 fly mitochondrial \tab draft \cr
+   \code{sacCer_mito} \tab 18 budding yeast mitochondrial \tab older \cr
 }
+
+
+All but the last are made by aligning each tRNA to a tRNAscan-SE covariance
+model with Infernal. Nuclear sequences come from GtRNAdb. Positions in the
+draft files may change, because the choice of models is not final.
+
+For yeast mitochondrial tRNAs, use \code{sacCer_mito_draft}. The older file comes
+from \href{https://github.com/lkwhite/tRNAs-in-space}{tRNAs-in-space}. It lacks
+the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
+of its positions are shifted by a base or two.
+}
+
 \examples{
 path <- clover_example("sprinzl/sacCer_global_coords.tsv.gz")
 coords <- read_sprinzl_coords(path)

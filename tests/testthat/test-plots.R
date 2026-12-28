@@ -613,6 +613,18 @@ test_that("plot_mod_landscape returns a patchwork object", {
   expect_s3_class(p, "patchwork")
 })
 
+test_that("plot_mod_landscape tells panels of the same quantity apart", {
+  df <- data.frame(pos = 1:3, WT = 1:3, KO = 3:1, signal = 1:3) |>
+    set_data_source("base-calling error")
+  p <- plot_mod_landscape(df, metrics = c("WT", "KO"))
+  expect_equal(p[[1]]$labels$y, "WT\nBase-calling error")
+  expect_equal(p[[2]]$labels$y, "KO\nBase-calling error")
+  expect_equal(
+    plot_mod_landscape(df, metrics = "WT")[[1]]$labels$y,
+    "Base-calling error"
+  )
+})
+
 test_that("plot_mod_landscape works with a single metric", {
   df <- data.frame(
     pos = 1:20,

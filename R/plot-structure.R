@@ -821,9 +821,12 @@ place_mods_on_copy <- function(modifications, nucs, trna, organism) {
     return(modifications)
   }
 
-  # "host-tRNA-Ala-TGC-1-1" becomes "tRNA-Ala-UGC-1-1". Mitochondrial tRNAs,
-  # and phage tRNAs on a host drawing, keep their prefix.
-  keep <- if (organism == "T4_phage") "mito" else "mito|phage"
+  # "host-tRNA-Ala-TGC-1-1" becomes "tRNA-Ala-UGC-1-1". Organelle tRNAs, and
+  # phage tRNAs on a host drawing, keep their prefix.
+  keep <- organelle_marks()
+  if (organism != "T4_phage") {
+    keep <- paste0(keep, "|phage")
+  }
   ref <- as.character(modifications$ref)
   id <- anticodon_to_rna(sub(
     paste0("^(?!(", keep, ")-).*?(?=tRNA-)"),

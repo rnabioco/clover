@@ -31,7 +31,10 @@ named by entry for some or all entries. Supply both or neither.}
 Give one string for the whole reference, or a vector named by entry.
 \code{organism} can also be named by genome, for example
 \code{c(host = "Escherichia coli", phage = "T4 phage")}. A genome given in the
-entry's name is kept.}
+entry's name is kept. Names give it with \verb{nuc-}, \verb{mito-} or \verb{mt-}, \verb{cp-}
+for chloroplasts, \verb{host-} or \verb{phage-}. For names without one of these, such
+as \code{tRNA-Ala-TGC-1-1}, give \code{genome} too, for example
+\code{genome = "nuclear"}.}
 }
 \value{
 A tibble with one row per FASTA entry, in FASTA order:
@@ -40,9 +43,10 @@ A tibble with one row per FASTA entry, in FASTA order:
 \item \code{name}: the tRNA the entry represents. In older references with a
 second, \code{-uncharged} entry for each tRNA, both share a name. \verb{host-}, \verb{nuc-}, a genome build such as \verb{hg38-},
 \code{-adapted} and \code{-uncharged} are removed, the anticodon is written with
-T, and \verb{mito-} and \verb{phage-} are kept
+T, and \verb{mito-}, \verb{cp-} and \verb{phage-} are kept
 \item \code{organism}
-\item \code{genome}: \code{"nuclear"}, \code{"mitochondrial"}, \code{"host"} or \code{"phage"}
+\item \code{genome}: \code{"nuclear"}, \code{"mitochondrial"}, \code{"chloroplast"}, \code{"host"} or
+\code{"phage"}
 \item \code{amino_acid}, \code{anticodon}
 \item \code{reference}: \code{NA} when each tRNA has one entry. In older references
 with two, \code{"uncharged"} for the entries named \code{-uncharged} and
