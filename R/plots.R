@@ -838,7 +838,8 @@ plot_charging_ratios <- function(
 #' @param mods Optional tibble with `ref` and `pos` columns marking
 #'   modification positions (e.g., from [fetch_modomics_mods()]).
 #' @param colors Named character vector of colors for conditions.
-#'   Default `c(ctl = "#0072B2", inf = "#D55E00")`.
+#'   Default `c(ctl = "#0072B2", inf = "#D55E00")`. Conditions without a
+#'   named color get one from a colorblind-friendly palette.
 #' @param ncol Number of columns for [ggplot2::facet_wrap()]. Default
 #'   `1`.
 #'
@@ -864,6 +865,7 @@ plot_bcerror_profile <- function(
   if (!is.null(refs)) {
     data <- dplyr::filter(data, .data$ref %in% refs)
   }
+  colors <- fill_condition_colors(colors, data$condition)
 
   p <- ggplot(
     data,
@@ -896,6 +898,30 @@ plot_bcerror_profile <- function(
     ) +
     cowplot::theme_minimal_hgrid() +
     theme(legend.position = "top")
+}
+
+# Give each condition that has no named color an unused Okabe-Ito color.
+fill_condition_colors <- function(colors, conditions) {
+  if (is.null(names(colors))) {
+    return(colors)
+  }
+  conditions <- unique(as.character(stats::na.omit(conditions)))
+  missing <- setdiff(conditions, names(colors))
+  okabe_ito <- c(
+    "#0072B2",
+    "#D55E00",
+    "#009E73",
+    "#CC79A7",
+    "#E69F00",
+    "#56B4E9",
+    "#F0E442",
+    "#000000"
+  )
+  unused <- setdiff(okabe_ito, colors[names(colors) %in% conditions])
+  if (length(missing) > length(unused)) {
+    unused <- grDevices::hcl.colors(length(missing), "Dark 3")
+  }
+  c(colors, stats::setNames(unused[seq_along(missing)], missing))
 }
 
 # Modification landscape helpers -----------------------------------------------
