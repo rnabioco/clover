@@ -1,5 +1,9 @@
 # clover 0.2.0.9000 (development version)
 
+* `read_bcerror()`, `read_charging()`, `read_odds_ratios()`, `read_sprinzl_coords()`, `summarize_mod_calls()` and `compute_odds_ratios()` stop when the input file lacks a column they need or has text where numbers belong. The error names the file and the columns. `read_bedmethyl()` stops when the file has fewer than 18 columns separated by tabs. In clover 0.2.0, an odds ratios file from another pipeline loaded with only a warning (#42).
+
+* `read_bcerror()` stops when the file has a column whose name ends in `_resid`, which holds error rates with the rates of unmodified tRNA subtracted. clover 0.2.0 dropped that column and returned the rates before subtraction as `error_rate`, with no message (#42).
+
 # clover 0.2.0
 
 * A new article, "How clover numbers tRNA positions", explains how the bundled *E. coli* and T4 Sprinzl coordinates are made, which positions can be compared with confidence, and where the method does not fit (#40).

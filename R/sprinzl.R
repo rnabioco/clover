@@ -23,10 +23,17 @@
 #' coords <- read_sprinzl_coords(path)
 #' coords
 read_sprinzl_coords <- function(path) {
-  readr::read_tsv(
+  read_checked_tsv(
     path,
-    col_types = readr::cols(sprinzl_label = readr::col_character()),
-    show_col_types = FALSE
+    c(
+      trna_id = "c",
+      seq_index = "d",
+      sprinzl_label = "c",
+      global_index = "d",
+      region = "c",
+      residue = "c"
+    ),
+    file_type = "a Sprinzl coordinates file"
   ) |>
     dplyr::rename("pos" = "seq_index") |>
     dplyr::select(

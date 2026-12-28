@@ -4,6 +4,8 @@
 #'
 #' Read a per-tRNA charging CPM file produced by the tRNA sequencing pipeline.
 #' These files contain counts and CPM values for charged and uncharged reads.
+#' The function stops if the file lacks the columns `tRNA`, `counts_charged` or
+#' `counts_uncharged`.
 #'
 #' @param path Path to a `{sample}.charging.cpm.tsv.gz` file.
 #'
@@ -18,7 +20,18 @@
 #' )
 #' read_charging(path)
 read_charging <- function(path) {
-  readr::read_tsv(path, show_col_types = FALSE) |>
+  read_checked_tsv(
+    path,
+    c(
+      tRNA = "c",
+      counts_charged = "d",
+      counts_uncharged = "d",
+      cpm_charged = "d",
+      cpm_uncharged = "d"
+    ),
+    file_type = "a charging file from aa-tRNA-seq-pipeline",
+    required = c("tRNA", "counts_charged", "counts_uncharged")
+  ) |>
     dplyr::rename("ref" = "tRNA")
 }
 
@@ -26,6 +39,8 @@ read_charging <- function(path) {
 #'
 #' Read a per-position-pair odds ratio file produced by the tRNA sequencing
 #' pipeline. These files contain pairwise modification co-occurrence statistics.
+#' The function stops if the file lacks the tRNA name or one of the other
+#' columns listed under Value.
 #'
 #' @param path Path to a `{sample}.odds_ratios_filtered.tsv.gz` file.
 #'
@@ -40,25 +55,41 @@ read_charging <- function(path) {
 #' )
 #' read_odds_ratios(path)
 read_odds_ratios <- function(path) {
-  col_types <- readr::cols(
-    tRNA = readr::col_character(),
-    pos1 = readr::col_character(),
-    pos2 = readr::col_character(),
-    n00 = readr::col_double(),
-    n01 = readr::col_double(),
-    n10 = readr::col_double(),
-    n11 = readr::col_double(),
-    total_obs = readr::col_double(),
-    odds_ratio = readr::col_double(),
-    log_odds_ratio = readr::col_double(),
-    se_log_or = readr::col_double(),
-    ci_lower = readr::col_double(),
-    ci_upper = readr::col_double(),
-    fisher_or = readr::col_double(),
-    p_value = readr::col_double(),
-    p_adjusted = readr::col_double()
+  # Tables from compute_odds_ratios() name the tRNA column `ref`
+  header <- read_header(path)
+  name_col <- if ("ref" %in% header && !"tRNA" %in% header) "ref" else "tRNA"
+  types <- c(
+    stats::setNames("c", name_col),
+    pos1 = "c",
+    pos2 = "c",
+    n00 = "d",
+    n01 = "d",
+    n10 = "d",
+    n11 = "d",
+    total_obs = "d",
+    odds_ratio = "d",
+    log_odds_ratio = "d",
+    se_log_or = "d",
+    ci_lower = "d",
+    ci_upper = "d",
+    fisher_or = "d",
+    p_value = "d",
+    p_adjusted = "d"
   )
-  d <- readr::read_tsv(path, col_types = col_types)
+  d <- read_checked_tsv(
+    path,
+    types,
+    file_type = "an odds ratios file from aa-tRNA-seq-pipeline",
+    required = c(
+      name_col,
+      "pos1",
+      "pos2",
+      "odds_ratio",
+      "log_odds_ratio",
+      "p_value",
+      "total_obs"
+    )
+  )
   if ("tRNA" %in% names(d)) {
     d <- dplyr::rename(d, "ref" = "tRNA")
   }
