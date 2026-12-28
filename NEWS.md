@@ -8,6 +8,9 @@
 * `plot_bcerror_profile()` gives every condition its own color and a legend entry. In clover 0.2.0 and earlier, the default colors covered only conditions named `ctl` and `inf`, so any others were drawn in the same gray with no legend. Plots of `ctl` and `inf` do not change (#62).
 * `plot_volcano()` labels its y axis "adjusted p-value", which is what it plots. In clover 0.2.0 and earlier, the axis said "p-value" although the points were the adjusted p-values in the `padj` column. The points and the cutoff line do not move (#62).
 * `plot_abundance_charging()` shows which tRNAs changed in abundance, in charging, in both or in neither, by color and shape, and labels every tRNA with a significant change. Give it the `per_trna` table from `test_charging_diffs()`, which has p-values for charging. With a table from `compute_charging_diffs()`, which has none, a line under the plot says that charging was not tested. In clover 0.2.0, color and labels followed abundance only, so a tRNA whose charging alone changed was a gray, unlabeled "NS" point. The error bars, which show the fold change, no longer have end caps (#94).
+* `read_bcerror()`, `read_charging()`, `read_odds_ratios()`, `read_sprinzl_coords()`, `summarize_mod_calls()` and `compute_odds_ratios()` stop when the input file lacks a column they need or has text where numbers belong. The error names the file and the columns. `read_bedmethyl()` stops when the file has fewer than 18 columns separated by tabs. In clover 0.2.0, an odds ratios file from another pipeline loaded with only a warning (#42).
+
+* `read_bcerror()` stops when the file has a column whose name ends in `_resid`, which holds error rates with the rates of unmodified tRNA subtracted. clover 0.2.0 dropped that column and returned the rates before subtraction as `error_rate`, with no message (#42).
 
 # clover 0.2.0
 
