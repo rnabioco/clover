@@ -240,9 +240,15 @@ plot_note <- function(
 }
 
 # Report what a plot leaves out, then add the text under it
-add_plot_note <- function(p, source, left_out, show_left_out = TRUE) {
+add_plot_note <- function(
+  p,
+  source,
+  left_out,
+  show_left_out = TRUE,
+  caption = NULL
+) {
   inform_left_out(left_out)
-  note <- plot_note(source, left_out, show_left_out = show_left_out)
+  note <- plot_note(source, left_out, caption, show_left_out = show_left_out)
   p + labs(caption = note) + theme_plot_note()
 }
 

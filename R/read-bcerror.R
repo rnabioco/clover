@@ -40,6 +40,11 @@ read_counts <- function(path) {
 #' - `error_rate`: total base-calling error (mis + ins + del)
 #' - `mean_qual`: mean base quality at position
 #'
+#' The function stops if the file lacks a column it needs. It also stops if the
+#' file has a column whose name ends in `_resid`. Such files hold error rates
+#' with the rates of unmodified (in vitro transcribed) tRNA subtracted, and
+#' `error_rate` would be the rate before that subtraction.
+#'
 #' @param bcerr_path Path to bcerror file.
 #'
 #' @return A tibble.
@@ -52,7 +57,35 @@ read_counts <- function(path) {
 #' )
 #' read_bcerror(bcerr_path)
 read_bcerror <- function(bcerr_path) {
-  raw_tbl <- readr::read_tsv(bcerr_path, show_col_types = FALSE)
+  resid_cols <- grep("_resid$", read_header(bcerr_path), value = TRUE)
+  if (length(resid_cols) > 0) {
+    cli_abort(c(
+      "{.file {bcerr_path}} has error rates from another pipeline, with
+       background subtracted.",
+      "x" = "clover would drop {.field {resid_cols}} and return the rates before
+             subtraction as {.field error_rate}.",
+      "i" = "Use the {.file .bcerror.tsv.gz} file from aa-tRNA-seq-pipeline."
+    ))
+  }
+
+  raw_tbl <- read_checked_tsv(
+    bcerr_path,
+    c(
+      Reference = "c",
+      Position = "d",
+      Spanning_Reads = "d",
+      A_Freq = "d",
+      T_Freq = "d",
+      G_Freq = "d",
+      C_Freq = "d",
+      MismatchFreq = "d",
+      InsertionFreq = "d",
+      DeletionFreq = "d",
+      BCErrorFreq = "d",
+      MeanQual = "d"
+    ),
+    file_type = "a bcerror file from aa-tRNA-seq-pipeline"
+  )
 
   raw_tbl |>
     dplyr::rename(

@@ -16,6 +16,8 @@ A tibble with columns including \code{ref}, \code{pos1}, \code{pos2},
 \description{
 Read a per-position-pair odds ratio file produced by the tRNA sequencing
 pipeline. These files contain pairwise modification co-occurrence statistics.
+The function stops if the file lacks the tRNA name or one of the other
+columns listed under Value.
 }
 \examples{
 path <- clover_example(

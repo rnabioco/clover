@@ -36,18 +36,19 @@ mitochondrial tRNAs in the right. Small points are samples and large points
 are means. A row with points in one panel only means that the other genome
 has no such tRNA, or too few reads.
 }
-\section{What abundance means here}{
-The library captures tRNAs with a mature 3' end, so abundance is the share
-of that pool, not of all tRNA in the cell. It is also relative: if nuclear
-tRNAs go up, mitochondrial ones go down even when their number is unchanged.
-}
-
 \section{Data shown}{
 
 Charged and uncharged read counts for each tRNA. It starts from the
 \code{charging.cpm} files of the pipeline. See
 \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
 for every file and calculation.
+}
+
+\section{What abundance means here}{
+
+The library captures tRNAs with a mature 3' end, so abundance is the share
+of that pool, not of all tRNA in the cell. It is also relative: if nuclear
+tRNAs go up, mitochondrial ones go down even when their number is unchanged.
 }
 
 \examples{

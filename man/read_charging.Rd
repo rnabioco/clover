@@ -16,6 +16,8 @@ A tibble with columns including \code{ref}, \code{counts_charged},
 \description{
 Read a per-tRNA charging CPM file produced by the tRNA sequencing pipeline.
 These files contain counts and CPM values for charged and uncharged reads.
+The function stops if the file lacks the columns \code{tRNA}, \code{counts_charged} or
+\code{counts_uncharged}.
 }
 \examples{
 path <- clover_example(

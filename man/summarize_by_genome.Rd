@@ -25,10 +25,10 @@ nuclear and mitochondrial tRNA reads in the sample.}
 \item{level}{How far to group. See \code{\link[=add_trna_groups]{add_trna_groups()}}.}
 
 \item{min_count}{Leave out a group in a sample with fewer reads than this.
-Default \verb{50}.}
+Default \code{50}.}
 
 \item{entries}{Only matters for older references, which have a second,
-\verb{-uncharged} entry for each tRNA. The default follows the
+\code{-uncharged} entry for each tRNA. The default follows the
 rest of clover: \code{"charged"} for charging, as in
 \code{\link[=compute_charging_diffs]{compute_charging_diffs()}}, and \code{"all"} for abundance. Many reads can sit
 on the uncharged entries, so check how the choice affects your data.}
@@ -46,12 +46,14 @@ it matters whether a change happens in one set, the other or both.
 tRNAs, and \code{\link[=plot_by_genome]{plot_by_genome()}} draws them side by side.
 }
 \section{What abundance means here}{
+
 The library captures tRNAs with a mature 3' end, so abundance is the share
 of that pool, not of all tRNA in the cell. It is also relative: if nuclear
 tRNAs go up, mitochondrial ones go down even when their number is unchanged.
 }
 
 \section{How well reads separate similar tRNAs}{
+
 It is not known how reliably nanopore reads align to the right one of
 several nearly identical references. Read differences between members of a
 group with care. Use \code{\link[=find_similar_trnas]{find_similar_trnas()}} to list tRNAs that are close to

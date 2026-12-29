@@ -21,7 +21,7 @@ find_split_groups(
 The default is 0.05 for charging ratios and 0.5 for log2 fold changes.}
 
 \item{min_se}{A change must also be at least this many standard errors from
-zero. Default \verb{2}.}
+zero. Default \code{2}.}
 }
 \value{
 A tibble with one row per group:
@@ -43,6 +43,7 @@ unchanged. \code{find_split_groups()} finds those groups from the changes of the
 single tRNAs.
 }
 \section{How well reads separate similar tRNAs}{
+
 It is not known how reliably nanopore reads align to the right one of
 several nearly identical references. Read differences between members of a
 group with care. Use \code{\link[=find_similar_trnas]{find_similar_trnas()}} to list tRNAs that are close to

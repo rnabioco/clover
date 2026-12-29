@@ -38,13 +38,13 @@ organisms, falls back to \code{\link[=fetch_modomics_mods]{fetch_modomics_mods()
 }
 \section{Modifications left out}{
 
-MODOMICS lists one sequence per tRNA. clover gives its modifications to the
+clover gives the modifications of each MODOMICS sequence to the
 most similar tRNA in the FASTA with the same amino acid. The alignment must
 cover at least 80\% of the MODOMICS sequence, with at least \code{min_identity}
-identical bases. A sequence that matches no tRNA this well is left out, and
-a warning names it. This happens, for example, to mitochondrial tRNAs when
-the FASTA has only nuclear ones: add the mitochondrial tRNAs to the FASTA to
-get their modifications. Identical annotations are reported once.
+identical bases. Sequences that match no tRNA this well are left out, and
+one warning says how many and names up to 10. This happens when the FASTA
+lacks the tRNA, for example a mitochondrial one, or when MODOMICS lists a
+sequence under another amino acid. Identical annotations are reported once.
 }
 
 \examples{

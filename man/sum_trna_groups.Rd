@@ -26,10 +26,11 @@ group in \code{ref}, so it can go straight into \code{\link[=compute_charging_di
 \code{\link[=abundance_count_matrix]{abundance_count_matrix()}} or \code{\link[=charging_count_matrix]{charging_count_matrix()}}.
 }
 \details{
-Older references have a second, \verb{-uncharged} entry for each tRNA. Its counts
+Older references have a second, \code{-uncharged} entry for each tRNA. Its counts
 stay separate, as they are for single tRNAs.
 }
 \section{How well reads separate similar tRNAs}{
+
 It is not known how reliably nanopore reads align to the right one of
 several nearly identical references. Read differences between members of a
 group with care. Use \code{\link[=find_similar_trnas]{find_similar_trnas()}} to list tRNAs that are close to

@@ -26,6 +26,7 @@ made without them, or after a step that drops the record, such as
 \code{\link[dplyr:summarise]{dplyr::summarise()}}.
 }
 \section{The line under a plot}{
+
 The \code{source_note} argument of each plot sets how much the line says:
 \code{"short"} names the data and the conditions, samples or tRNAs, \code{"full"} adds
 cutoffs, what the marks mean and software versions, and \code{"none"} leaves the

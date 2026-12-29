@@ -75,6 +75,53 @@ test_that("Ala G3-U70 wobble pair is present for Bacteria", {
   expect_true(g3$universal)
 })
 
+test_that("determinants name bases that the bundled tRNAs have", {
+  absent <- function(organism, file) {
+    coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
+    aa <- sub("^(nuc-)?tRNA-([A-Za-z]+).*", "\\2", coords$trna_id)
+    aa <- sub("^(f|i)Met$", "Met", aa)
+    base <- chartr("T", "U", coords$residue)
+
+    dets <- identity_elements(organism, type = "determinant")
+    # The bundled tables have no label for G-1 of tRNA-His
+    dets <- dets[!is.na(dets$nucleotide) & dets$sprinzl_pos > 0, ]
+    key <- paste(dets$amino_acid, dets$sprinzl_pos)
+    known <- key %in% paste(aa, coords$sprinzl_label)
+    found <- paste(key, dets$nucleotide) %in%
+      paste(aa, coords$sprinzl_label, base)
+    paste(key, dets$nucleotide)[known & !found]
+  }
+
+  # These match Table 1 of Giege & Eriani (2023), but E. coli has the pair
+  # the other way round (#102)
+  unsettled <- c("Arg 2 G", "Arg 71 C", "Phe 10 C", "Phe 25 G")
+  ecoli <- absent("Escherichia coli", "ecoliK12_global_coords.tsv.gz")
+  expect_setequal(ecoli, unsettled)
+
+  yeast <- absent("Saccharomyces cerevisiae", "sacCer_global_coords.tsv.gz")
+  expect_equal(yeast, character())
+})
+
+test_that("corrected determinants have the published bases", {
+  bases <- function(organism, amino_acid, positions) {
+    dets <- identity_elements(organism, amino_acid, type = "determinant")
+    dets$nucleotide[match(positions, dets$sprinzl_pos)]
+  }
+
+  expect_equal(bases("Escherichia coli", "Gln", 10), "G")
+  expect_equal(bases("Escherichia coli", "Met", c(2, 71)), c("G", "C"))
+  expect_equal(bases("Escherichia coli", "Thr", c(2, 71)), c("C", "G"))
+  expect_equal(bases("Escherichia coli", "Trp", c(1, 72, 73)), c("A", "U", "G"))
+  expect_equal(bases("Escherichia coli", "Val", 20), "G")
+
+  expect_equal(bases("Homo sapiens", "His", 73), "A")
+  expect_equal(bases("Homo sapiens", "Pro", 73), "C")
+  expect_equal(bases("Homo sapiens", "Trp", c(1, 72, 73)), c("G", "C", "A"))
+  expect_equal(bases("Homo sapiens", "Tyr", c(1, 72)), c("C", "G"))
+  # A in human, C or U in yeast
+  expect_equal(bases("Homo sapiens", "Arg", 20), NA_character_)
+})
+
 test_that("identity_elements errors for unsupported organism", {
   expect_snapshot(
     identity_elements("Mus musculus"),

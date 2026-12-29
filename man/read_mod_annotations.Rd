@@ -17,7 +17,7 @@ A tibble.
 
 This function is deprecated and will be removed in a future release.
 Use \code{\link[=modomics_mods]{modomics_mods()}} for known modifications, or
-\code{\link[readr:read_delim]{readr::read_tsv()}} for your own table.
+\code{\link[readr:read_tsv]{readr::read_tsv()}} for your own table.
 
 Read a TSV file with 4 columns: \code{ref}, \code{pos}, \code{mod_full}, \code{mod1}.
 }

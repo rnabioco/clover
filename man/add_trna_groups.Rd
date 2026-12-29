@@ -17,11 +17,11 @@ there is one. Otherwise the tRNA is read from \code{ref}.}
 
 \item{level}{How far to group:
 \itemize{
-\item \code{"anticodon"} (default): \verb{tRNA-Ala-AGC}
-\item \code{"isodecoder"}: \verb{tRNA-Ala-AGC-1}, genes with the same number after the
+\item \code{"anticodon"} (default): \code{tRNA-Ala-AGC}
+\item \code{"isodecoder"}: \code{tRNA-Ala-AGC-1}, genes with the same number after the
 anticodon. In GtRNAdb names these usually share a mature sequence.
-\item \code{"amino_acid"}: \verb{tRNA-Ala}
-\item \code{"gene"}: \verb{tRNA-Ala-AGC-1-1}, no grouping
+\item \code{"amino_acid"}: \code{tRNA-Ala}
+\item \code{"gene"}: \code{tRNA-Ala-AGC-1-1}, no grouping
 }}
 }
 \value{
@@ -39,6 +39,7 @@ Nuclear, mitochondrial, chloroplast, host and phage tRNAs are never put in
 one group: \verb{mito-}, \verb{cp-} and \verb{phage-} stay in the group's name.
 }
 \section{How well reads separate similar tRNAs}{
+
 It is not known how reliably nanopore reads align to the right one of
 several nearly identical references. Read differences between members of a
 group with care. Use \code{\link[=find_similar_trnas]{find_similar_trnas()}} to list tRNAs that are close to

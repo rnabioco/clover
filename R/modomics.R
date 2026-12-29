@@ -24,13 +24,13 @@
 #'   - `mod1`: short modification name (e.g., "m1A")
 #'
 #' @section Modifications left out:
-#' MODOMICS lists one sequence per tRNA. clover gives its modifications to the
+#' clover gives the modifications of each MODOMICS sequence to the
 #' most similar tRNA in the FASTA with the same amino acid. The alignment must
 #' cover at least 80% of the MODOMICS sequence, with at least `min_identity`
-#' identical bases. A sequence that matches no tRNA this well is left out, and
-#' a warning names it. This happens, for example, to mitochondrial tRNAs when
-#' the FASTA has only nuclear ones: add the mitochondrial tRNAs to the FASTA to
-#' get their modifications. Identical annotations are reported once.
+#' identical bases. Sequences that match no tRNA this well are left out, and
+#' one warning says how many and names up to 10. This happens when the FASTA
+#' lacks the tRNA, for example a mitochondrial one, or when MODOMICS lists a
+#' sequence under another amino acid. Identical annotations are reported once.
 #'
 #' @export
 #'
@@ -546,19 +546,20 @@ warn_unmatched_modomics <- function(unmatched, min_identity, min_coverage) {
   )
   cli::cli_warn(c(
     "!" = "Left out {nrow(unmatched)} MODOMICS sequence{?s} with
-      {sum(unmatched$mods)} modification{?s}: no tRNA in the FASTA matches.",
+      {sum(unmatched$mods)} modification{?s}: no tRNA of the same amino acid
+      in the FASTA matches.",
     "*" = "Best match for each: {listed}.",
     "i" = "A match needs {percent(min_coverage)} of the sequence aligned and
       {percent(min_identity)} of the aligned bases identical.",
-    "i" = "If these are mitochondrial tRNAs, or tRNAs of another strain, add
-      them to the FASTA to get their modifications."
+    "i" = "The FASTA may lack these tRNAs, such as mitochondrial ones, or
+      MODOMICS may list them under another amino acid."
   ))
 }
 
 find_aa_candidates <- function(subtype, fasta_names) {
   patterns <- subtype
   if (subtype == "Ini") {
-    patterns <- c("Ini", "iMet", "Met")
+    patterns <- c("Ini", "iMet", "fMet", "Met")
   }
 
   candidate_idx <- integer(0)

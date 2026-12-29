@@ -16,7 +16,7 @@ prep_group_heatmap(
 \arguments{
 \item{data}{A data frame with \code{ref}, \code{pos} and a value column, such as the
 output of \code{\link[=compute_bcerror_delta]{compute_bcerror_delta()}}, with one row per tRNA and position.
-Rows for \verb{-uncharged} entries are left out.}
+Rows for \code{-uncharged} entries are left out.}
 
 \item{sprinzl_coords}{Sprinzl coordinates from \code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}},
 including the \code{residue} column. To show nuclear and mitochondrial tRNAs
@@ -59,6 +59,7 @@ another level, for \code{\link[=plot_mod_heatmap]{plot_mod_heatmap()}}. It also 
 tRNAs in a group are not alike.
 }
 \section{How a group's value is computed}{
+
 The value is the mean over the tRNAs that have the position, whichever base
 they have. A tRNA that lacks the position is left out, not counted as zero.
 If only some tRNAs carry the modified base, the mean is therefore smaller
@@ -80,6 +81,7 @@ which tRNA is abundant would look like a change in modification.
 }
 
 \section{How well reads separate similar tRNAs}{
+
 It is not known how reliably nanopore reads align to the right one of
 several nearly identical references. Read differences between members of a
 group with care. Use \code{\link[=find_similar_trnas]{find_similar_trnas()}} to list tRNAs that are close to

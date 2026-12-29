@@ -104,8 +104,7 @@ drawn at \code{pos} as given.
 
 A drawing that comes with clover. The marks on it are the tables you give:
 known modifications from MODOMICS, or odds ratios of modification calls. It
-starts from the \code{odds_ratios_filtered} files of the pipeline. See
-\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+starts from the \code{odds_ratios_filtered} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
 for every file and calculation.
 }
 

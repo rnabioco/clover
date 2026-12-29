@@ -13,14 +13,14 @@ find_similar_trnas(
 }
 \arguments{
 \item{fasta}{The alignment reference: a path to a FASTA file or a
-\link[Biostrings:XStringSet-class]{Biostrings::DNAStringSet}.}
+\link[Biostrings:DNAStringSet]{Biostrings::DNAStringSet}.}
 
 \item{reference_table}{Its table, from \code{\link[=create_reference_table]{create_reference_table()}} or
 \code{\link[=read_reference_table]{read_reference_table()}}, or a path to a saved one. It says where the tRNA
 is in each entry.}
 
 \item{max_bases}{Largest number of bases that may differ. A changed, a
-missing and an extra base each count as one. Default \verb{2}.}
+missing and an extra base each count as one. Default \code{2}.}
 
 \item{different_anticodon}{If \code{TRUE} (default), list only pairs with
 different anticodons. If \code{FALSE}, list all pairs. With \code{max_bases = 0},

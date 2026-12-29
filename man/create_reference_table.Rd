@@ -14,11 +14,11 @@ create_reference_table(
 )
 }
 \arguments{
-\item{fasta}{Path to a FASTA file, or a \link[Biostrings:XStringSet-class]{Biostrings::DNAStringSet}. As in
+\item{fasta}{Path to a FASTA file, or a \link[Biostrings:DNAStringSet]{Biostrings::DNAStringSet}. As in
 an aligner, an entry's name ends at the first space.}
 
 \item{sequences}{tRNA sequences without adapters, used to find the tRNA in
-each entry: a path to a FASTA file, a \link[Biostrings:XStringSet-class]{Biostrings::DNAStringSet} or a
+each entry: a path to a FASTA file, a \link[Biostrings:DNAStringSet]{Biostrings::DNAStringSet} or a
 character vector. The default, \code{NULL}, uses the tRNAs in clover's bundled
 Sprinzl tables. Supply your own for an organism that clover does not
 bundle.}
@@ -66,7 +66,7 @@ with, including one without adapters.
 }
 \details{
 Anything that cannot be worked out is left as \code{NA} and reported in a
-warning. Correct the table where needed, save it with \code{\link[readr:write_delim]{readr::write_tsv()}},
+warning. Correct the table where needed, save it with \code{\link[readr:write_tsv]{readr::write_tsv()}},
 and keep it with the FASTA. Load it again with \code{\link[=read_reference_table]{read_reference_table()}}.
 }
 \section{Where the tRNA starts and ends}{

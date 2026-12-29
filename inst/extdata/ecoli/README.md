@@ -27,9 +27,10 @@ example `host-tRNA-Ala-GGC-1-1` and `host-tRNA-Ala-GGC-1-1-uncharged`. The
 suffix names the adapter in the reference sequence. Both entries can hold
 charged and uncharged reads.
 
-- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates. These
-  files come from an older pipeline version, so `Position` counts from the
-  start of the 5' adapter. Subtract 24 to get the position in the tRNA (#41)
+- `{sample}.bcerror.tsv.gz` -- per-position base-calling error rates.
+  `Position` is 1-based and counts from the first tRNA nucleotide, without
+  adapters. `data-raw/ecoli-bcerror.R` converted these files from adapted
+  reference positions (24 nt before the tRNA, 40 nt after).
 - `{sample}.charging.cpm.tsv.gz` -- charging counts per million
 - `{sample}.odds_ratios_filtered.tsv.gz` -- pairwise modification co-occurrence (BH-filtered)
 - `{sample}.align_stats.tsv.gz` -- alignment statistics
@@ -74,3 +75,9 @@ The bcerror and odds ratio files were created by filtering the full output to
 a few tRNAs. The `bcerror_summary.rds` was created by reading the full bcerror
 TSVs for 10 tRNAs, filtering to charged species, and summarizing mean
 error rates per position per condition across the 3 replicates.
+
+The bcerror files were converted to tRNA-only positions on 2026-12-26 by
+`data-raw/ecoli-bcerror.R`, from the files in commit 184caa1. The adapter
+lengths were checked against `validated.fa.gz` (MD5
+26918a989b490ca6c870d4cbeef809cc) and `trna_only.fa.gz` (MD5
+19b0b523401b4e85794efdd77ec5e090). Error rates were not recomputed from reads.

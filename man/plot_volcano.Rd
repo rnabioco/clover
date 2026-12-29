@@ -58,8 +58,7 @@ Creates a volcano plot from the tibble returned by
 \section{Data shown}{
 
 Read counts for each tRNA, charged and uncharged together, compared with
-DESeq2. It starts from the \code{charging.cpm} files of the pipeline. See
-\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+DESeq2. It starts from the \code{charging.cpm} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
 for every file and calculation.
 }
 

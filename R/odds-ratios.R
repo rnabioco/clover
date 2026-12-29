@@ -379,7 +379,7 @@ compute_ror <- function(
 #' path <- clover_example("ecoli/mod_calls.tsv.gz")
 #' compute_odds_ratios(path)
 compute_odds_ratios <- function(mod_calls_path, refs = NULL, min_reads = 10) {
-  mc <- readr::read_tsv(mod_calls_path, show_col_types = FALSE) |>
+  mc <- read_mod_calls(mod_calls_path) |>
     dplyr::filter(.data$within_alignment == TRUE)
 
   if (!is.null(refs)) {

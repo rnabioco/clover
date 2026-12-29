@@ -36,6 +36,34 @@ test_that("read_bcerror works with new pipeline format", {
   expect_equal(length(unique(bcerr$ref)), 10)
 })
 
+test_that("bundled bcerror positions are tRNA-only", {
+  trna <- as.character(read_fasta(clover_example("ecoli/trna_only.fa.gz")))
+  paths <- list.files(
+    clover_example("ecoli/summary/tables"),
+    pattern = "bcerror\\.tsv\\.gz$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  expect_length(paths, 6)
+
+  for (path in paths) {
+    bcerr <- read_bcerror(path)
+    seqs <- trna[sub("-uncharged$", "", bcerr$ref)]
+
+    ends <- tapply(bcerr$pos, bcerr$ref, max)
+    lengths <- tapply(nchar(seqs), bcerr$ref, max)
+    expect_equal(ends, lengths, info = basename(path))
+    expect_equal(min(bcerr$pos), 1L, info = basename(path))
+
+    # The most frequent base call should be the reference base
+    freqs <- as.matrix(bcerr[c("a_freq", "c_freq", "g_freq", "t_freq")])
+    called <- c("A", "C", "G", "T")[max.col(freqs, ties.method = "first")]
+    agree <- called == substr(seqs, bcerr$pos, bcerr$pos)
+    charged <- bcerr$cov > 0 & !grepl("-uncharged$", bcerr$ref)
+    expect_gt(mean(agree[charged]), 0.95)
+  }
+})
+
 test_that("compute_bcerror_delta computes lhs - rhs", {
   df <- tidyr::expand_grid(
     ref = c("tRNA-Ala", "tRNA-Gly"),

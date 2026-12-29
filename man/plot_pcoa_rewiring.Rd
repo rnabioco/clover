@@ -44,8 +44,7 @@ comparisons and colored by Euclidean rewiring magnitude. The top
 \section{Data shown}{
 
 Changes between conditions in the odds ratios of modification calls. It
-starts from the \code{odds_ratios_filtered} files of the pipeline. See
-\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+starts from the \code{odds_ratios_filtered} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
 for every file and calculation.
 }
 

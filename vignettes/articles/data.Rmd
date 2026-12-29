@@ -47,7 +47,7 @@ By default the pipeline asks dorado to call m5C, m6A, inosine, pseudouridine and
 | Which tRNAs change in abundance? | `charging.cpm` | Charged + uncharged reads, compared with DESeq2: `run_deseq()`, `tidy_deseq_results()` | `plot_volcano()` |
 | How well is each tRNA charged? | `charging.cpm` | You divide charged reads by all reads in each sample | `plot_charging_ratios()` |
 | Which tRNAs change in charging? | `charging.cpm` | Charged / all reads in each sample, averaged by condition, then subtracted: `compute_charging_diffs()` | `plot_charging_diffs()` |
-| Do abundance and charging change together? | `charging.cpm` | `tidy_deseq_results()` and `compute_charging_diffs()` | `plot_abundance_charging()` |
+| Do abundance and charging change together? | `charging.cpm` | `tidy_deseq_results()` and `test_charging_diffs()` | `plot_abundance_charging()` |
 | Do nuclear and mitochondrial tRNAs differ? | `charging.cpm` | Charging or share of reads for each group of tRNAs: `summarize_by_genome()` | `plot_by_genome()` |
 | Where does base-calling error change? | `bcerror` | You average the replicates. clover subtracts the conditions and adds Sprinzl positions: `compute_bcerror_delta()`, `prep_mod_heatmap()` | `plot_bcerror_profile()`, `plot_mod_landscape()`, `plot_mod_heatmap()` |
 | Where do modification calls change? | `mod_calls` or `pileup` | Modified / all reads at each position, then the same subtraction | `plot_mod_heatmap()` |

@@ -78,8 +78,7 @@ ratio.
 \section{Data shown}{
 
 Odds ratios of modification calls on single reads, for one tRNA and sample.
-It starts from the \code{odds_ratios_filtered} files of the pipeline. See
-\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+It starts from the \code{odds_ratios_filtered} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
 for every file and calculation.
 }
 

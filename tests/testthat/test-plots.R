@@ -191,6 +191,19 @@ test_that("plot_volcano returns a ggplot object", {
   expect_s3_class(p, "ggplot")
 })
 
+test_that("plot_volcano labels the adjusted p-values it plots", {
+  res <- tibble::tibble(
+    ref = c("tRNA-1", "tRNA-2"),
+    log2FoldChange = c(1, -1),
+    pvalue = c(0.001, 0.01),
+    padj = c(0.01, 0.1),
+    significant = c(TRUE, FALSE)
+  )
+  p <- plot_volcano(res)
+  expect_equal(ggplot2::layer_data(p, 1)$y, -log10(res$padj))
+  expect_match(p$labels$y, "adjusted p-value", fixed = TRUE)
+})
+
 test_that("plot_volcano works with custom lab_col", {
   res <- tibble::tibble(
     gene = paste0("gene-", 1:5),
@@ -269,6 +282,61 @@ test_that("plot_abundance_charging respects custom padj_cutoff", {
   )
   sig_loose <- sum(p_loose$data$significant)
   expect_gt(sig_loose, sig_strict)
+})
+
+test_that("plot_abundance_charging shows which of the two changed", {
+  deseq_res <- tibble::tibble(
+    ref = paste0("tRNA-", 1:4),
+    log2FoldChange = c(2, 0.1, -2, 0.2),
+    lfcSE = 0.3,
+    padj = c(0.001, 0.8, 0.002, NA)
+  )
+  charging_diffs <- tibble::tibble(
+    ref = factor(paste0("tRNA-", 4:1)),
+    diff = c(0.02, -0.3, -0.4, 0.01),
+    padj = c(0.9, 0.01, 0.001, 0.7)
+  )
+  p <- plot_abundance_charging(deseq_res, charging_diffs)
+  expect_equal(p$data$change, c("abundance", "charging", "both", "neither"))
+  expect_equal(p$data$padj, deseq_res$padj)
+  expect_no_match(p$labels$caption, "not tested")
+
+  built <- ggplot2::ggplot_build(p)
+  points <- built$data[[4]]
+  expect_equal(length(unique(points$colour)), 4)
+  expect_equal(length(unique(points$shape)), 4)
+  expect_setequal(built$data[[5]]$label, c("1", "2", "3"))
+})
+
+test_that("plot_abundance_charging says when charging was not tested", {
+  deseq_res <- tibble::tibble(
+    ref = paste0("tRNA-", 1:2),
+    log2FoldChange = c(2, 0.1),
+    padj = c(0.001, 0.8)
+  )
+  charging_diffs <- tibble::tibble(
+    ref = paste0("tRNA-", 1:2),
+    diff = c(0.02, -0.4),
+    se_diff = 0.03
+  )
+  p <- plot_abundance_charging(deseq_res, charging_diffs)
+  expect_equal(p$data$change, c("abundance", "neither"))
+  expect_match(p$labels$caption, "^Charging changes were not tested.\nData: ")
+})
+
+test_that("plot_abundance_charging error bars have no end caps", {
+  deseq_res <- tibble::tibble(
+    ref = paste0("tRNA-", 1:2),
+    log2FoldChange = c(2, -2),
+    lfcSE = 0.3,
+    padj = 0.001
+  )
+  charging_diffs <- tibble::tibble(ref = deseq_res$ref, diff = c(0.2, -0.4))
+  bars <- ggplot2::layer_data(
+    plot_abundance_charging(deseq_res, charging_diffs),
+    3
+  )
+  expect_equal(bars$ymin, bars$ymax)
 })
 
 test_that("plot_charging_diffs returns a ggplot object", {
@@ -395,6 +463,30 @@ test_that("plot_bcerror_profile returns a ggplot object", {
   df$mean_error <- runif(nrow(df), 0, 0.3)
   p <- plot_bcerror_profile(df)
   expect_s3_class(p, "ggplot")
+})
+
+test_that("plot_bcerror_profile colors conditions not named ctl and inf", {
+  df <- tidyr::expand_grid(
+    ref = "tRNA-Ala",
+    pos = 1:3,
+    condition = c("wt", "tb")
+  )
+  df$mean_error <- 0.1
+
+  drawn <- ggplot2::layer_data(plot_bcerror_profile(df), 1)$colour
+  expect_setequal(drawn, c("#0072B2", "#D55E00"))
+})
+
+test_that("fill_condition_colors keeps named colors and fills the rest", {
+  defaults <- c(ctl = "#0072B2", inf = "#D55E00")
+  expect_equal(fill_condition_colors(defaults, c("ctl", "inf")), defaults)
+  expect_equal(
+    fill_condition_colors(defaults, c("ctl", "mut"))[["mut"]],
+    "#D55E00"
+  )
+  expect_equal(fill_condition_colors(c("red", "blue"), "wt"), c("red", "blue"))
+  many <- fill_condition_colors(defaults, paste0("c", 1:12))
+  expect_equal(anyDuplicated(many[paste0("c", 1:12)]), 0L)
 })
 
 test_that("plot_bcerror_profile filters by refs", {

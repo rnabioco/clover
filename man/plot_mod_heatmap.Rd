@@ -94,9 +94,6 @@ scale. Default \code{waiver()} (ggplot2 default).}
 many tRNAs and bases \code{\link[=prep_mod_heatmap]{prep_mod_heatmap()}} or \code{\link[=prep_group_heatmap]{prep_group_heatmap()}} left
 out, and put \code{*} beside each tRNA with bases left out. Nothing is added
 when nothing was left out.}
-
-\item{source_note}{How much the line under the plot says about the data:
-\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.

@@ -31,6 +31,11 @@ nucleotide; older files include the 5' adapter
 \item \code{error_rate}: total base-calling error (mis + ins + del)
 \item \code{mean_qual}: mean base quality at position
 }
+
+The function stops if the file lacks a column it needs. It also stops if the
+file has a column whose name ends in \verb{_resid}. Such files hold error rates
+with the rates of unmodified (in vitro transcribed) tRNA subtracted, and
+\code{error_rate} would be the rate before that subtraction.
 }
 \examples{
 bcerr_path <- clover_example(
