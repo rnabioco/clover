@@ -271,6 +271,8 @@ prep_mod_heatmap <- function(
 #'   many tRNAs and bases [prep_mod_heatmap()] or [prep_group_heatmap()] left
 #'   out, and put `*` beside each tRNA with bases left out. Nothing is added
 #'   when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
 #'
 #' @section Data shown:
 #' Any value with one number per tRNA and position, usually a difference in
