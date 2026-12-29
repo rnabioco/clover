@@ -2,7 +2,8 @@
 #'
 #' Read per-position modification percentages from a bedMethyl file
 #' produced by `modkit pileup`. The 18-column bedMethyl format includes
-#' per-position counts and percentages for each modification type.
+#' per-position counts and percentages for each modification type. The function
+#' stops if the file has fewer than 18 columns separated by tabs.
 #'
 #' bedMethyl counts positions from 0. `pos` is converted to count from 1, like
 #' [read_bcerror()], [modomics_mods()] and the Sprinzl coordinates, so it can be
@@ -42,6 +43,19 @@ read_bedmethyl <- function(path, min_cov = 1) {
     "n_diff",
     "n_nocall"
   )
+
+  lines <- readr::read_lines(path, n_max = 100, progress = FALSE)
+  first <- grep("^#|^$", lines, value = TRUE, invert = TRUE)[1]
+  n_cols <- length(strsplit(first, "\t", fixed = TRUE)[[1]])
+  if (!is.na(first) && n_cols < length(bedmethyl_cols)) {
+    cli_abort(c(
+      "{.file {path}} isn't a bedMethyl file that clover can read.",
+      "x" = "It has {n_cols} column{?s} separated by tabs, and clover needs
+             {length(bedmethyl_cols)}.",
+      "i" = "Use the output of {.code modkit pileup}. Some versions of modkit
+             separate the last columns with spaces; replace those with tabs."
+    ))
+  }
 
   raw <- readr::read_tsv(
     path,
@@ -115,7 +129,7 @@ read_bedmethyl <- function(path, min_cov = 1) {
 #' path <- clover_example("ecoli/mod_calls.tsv.gz")
 #' summarize_mod_calls(path)
 summarize_mod_calls <- function(path, refs = NULL, min_reads = 1) {
-  mc <- readr::read_tsv(path, show_col_types = FALSE) |>
+  mc <- read_mod_calls(path) |>
     dplyr::filter(.data$within_alignment == TRUE)
 
   if (!is.null(refs)) {

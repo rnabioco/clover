@@ -10,6 +10,13 @@ trna_regions()
 A named list of integer vectors.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release.
+Use the \code{region} column of \code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}} instead. The
+boundaries here differ from those tables, and position 44 is in two
+regions.
+
 Return a named list mapping canonical tRNA structural region names
 to integer vectors of Sprinzl position numbers.
 }

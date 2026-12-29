@@ -1,18 +1,25 @@
 # Sprinzl coordinate functions ------------------------------------------------
 
-#' Read Sprinzl coordinates from a global coordinates TSV file.
+#' Read Sprinzl coordinates from a TSV file.
 #'
-#' Read a tRNAs-in-space global coordinates file and return a tibble with
-#' standardized column names. These files map each position of each tRNA
-#' to its Sprinzl numbering, structural region, and global alignment index.
+#' Read a coordinate file and return a tibble with standardized column
+#' names. These files map each position of each tRNA to its Sprinzl
+#' numbering, structural region, and alignment column.
 #'
-#' @param path Path to a global coordinates TSV file (may be gzipped).
+#' The bundled *E. coli*, T4 and T5 files are made by
+#' `data-raw/sprinzl.R`, which aligns tRNAs to a tRNAscan-SE covariance
+#' model with Infernal. The bundled yeast files come from
+#' [tRNAs-in-space](https://github.com/lkwhite/tRNAs-in-space).
+#'
+#' @param path Path to a coordinate TSV file (may be gzipped).
 #'
 #' @return A tibble with columns:
 #'   - `trna_id`: tRNA identifier (e.g., `nuc-tRNA-Ala-AGC-1-1`)
 #'   - `pos`: 1-based position in tRNA body
-#'   - `sprinzl_label`: Sprinzl position (character: "1", "20a", "47:e1", etc.)
-#'   - `global_index`: cross-tRNA universal alignment position
+#'   - `sprinzl_label`: Sprinzl position (character: "1", "20a", "e11", etc.)
+#'   - `global_index`: alignment column. The same Sprinzl label can have
+#'     different values in different tRNAs, so compare tRNAs by
+#'     `sprinzl_label` instead
 #'   - `region`: structural region (acceptor-stem, D-stem, D-loop, etc.)
 #'   - `residue`: reference nucleotide
 #'
@@ -23,10 +30,17 @@
 #' coords <- read_sprinzl_coords(path)
 #' coords
 read_sprinzl_coords <- function(path) {
-  readr::read_tsv(
+  read_checked_tsv(
     path,
-    col_types = readr::cols(sprinzl_label = readr::col_character()),
-    show_col_types = FALSE
+    c(
+      trna_id = "c",
+      seq_index = "d",
+      sprinzl_label = "c",
+      global_index = "d",
+      region = "c",
+      residue = "c"
+    ),
+    file_type = "a Sprinzl coordinates file"
   ) |>
     dplyr::rename("pos" = "seq_index") |>
     dplyr::select(
@@ -41,48 +55,56 @@ read_sprinzl_coords <- function(path) {
 
 #' Order Sprinzl position labels.
 #'
-#' Create an ordered factor from Sprinzl position labels. Handles numeric
-#' positions and lettered insertions (e.g., "20a", "20A", "47:e1").
+#' Create an ordered factor from Sprinzl position labels, in the order the
+#' positions occur along a tRNA from 5' to 3'. Lettered insertions follow
+#' their number (e.g., "20", "20a", "20b", "21"). Variable arm positions sit
+#' between 45 and 46 as "e11" to "e17", "e1" to "e5", then "e27" to "e21":
+#' the 3' strand of the arm counts down so that paired positions share a last
+#' digit.
 #'
 #' @param labels Character vector of Sprinzl labels.
 #'
-#' @return A factor with levels ordered by position number then suffix.
+#' @return A factor with levels ordered from 5' to 3'.
 #'
 #' @export
 #'
 #' @examples
 #' order_sprinzl_positions(c("20a", "20", "1", "21"))
+#' order_sprinzl_positions(c("46", "e21", "e22", "e1", "e11", "45"))
 order_sprinzl_positions <- function(labels) {
-  ordering <- tibble::tibble(label = unique(labels)) |>
-    dplyr::filter(!is.na(.data$label), .data$label != "") |>
-    dplyr::mutate(
-      # Variable arm extra positions (e.g., e11, e1, e21) go between 45-46
-      .is_var_extra = stringr::str_detect(.data$label, "^e\\d+$"),
-      base_num = dplyr::case_when(
-        .data$.is_var_extra ~ 45,
-        .default = as.numeric(stringr::str_extract(.data$label, "^\\d+"))
-      ),
-      suffix = stringr::str_extract(.data$label, "[a-zA-Z]$|:e\\d+$"),
-      suffix_order = dplyr::case_when(
-        .data$.is_var_extra ~
-          500 + as.numeric(stringr::str_extract(.data$label, "\\d+$")),
-        is.na(.data$suffix) ~ 0,
-        stringr::str_detect(.data$suffix, "^[a-z]$") ~
-          match(.data$suffix, letters),
-        stringr::str_detect(.data$suffix, "^[A-Z]$") ~
-          match(.data$suffix, LETTERS),
-        stringr::str_detect(.data$suffix, "^:e") ~
-          100 + as.numeric(stringr::str_extract(.data$suffix, "\\d+$")),
-        .default = 0
-      ),
-      sort_key = .data$base_num + .data$suffix_order / 1000
-    ) |>
-    dplyr::arrange(.data$sort_key)
+  positions <- unique(labels[!is.na(labels) & labels != ""])
 
-  factor(labels, levels = ordering$label)
+  arm <- c(paste0("e", 11:17), paste0("e", 1:5), paste0("e", 27:21))
+  in_arm <- match(positions, arm)
+
+  number <- as.numeric(stringr::str_extract(positions, "^-?\\d+"))
+  number[!is.na(in_arm)] <- 45
+
+  letter <- match(
+    tolower(stringr::str_extract(positions, "(?<=\\d)[A-Za-z]$")),
+    letters
+  )
+  # Older files can write variable arm positions as "47:e1"
+  colon <- as.numeric(stringr::str_extract(positions, "(?<=:e)\\d+$"))
+
+  position_order <- order(
+    number,
+    dplyr::coalesce(in_arm, 0L),
+    dplyr::coalesce(letter, 0L),
+    dplyr::coalesce(colon, 0)
+  )
+  factor(labels, levels = positions[position_order])
 }
 
 #' tRNA structural regions.
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' Use the `region` column of [read_sprinzl_coords()] instead. The
+#' boundaries here differ from those tables, and position 44 is in two
+#' regions.
 #'
 #' Return a named list mapping canonical tRNA structural region names
 #' to integer vectors of Sprinzl position numbers.
@@ -94,6 +116,11 @@ order_sprinzl_positions <- function(labels) {
 #' @examples
 #' trna_regions()
 trna_regions <- function() {
+  lifecycle::deprecate_warn(
+    "0.3.0",
+    "trna_regions()",
+    details = "Use the `region` column of `read_sprinzl_coords()` instead."
+  )
   list(
     acceptor_stem = c(1L:7L, 66L:72L),
     d_arm = 8L:25L,

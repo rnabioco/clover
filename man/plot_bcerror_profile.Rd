@@ -20,10 +20,11 @@ plot_bcerror_profile(
 \code{data$ref}). If \code{NULL} (default), all tRNAs are plotted.}
 
 \item{mods}{Optional tibble with \code{ref} and \code{pos} columns marking
-modification positions (e.g., from \code{\link[=fetch_modomics_mods]{fetch_modomics_mods()}}).}
+modification positions (e.g., from \code{\link[=modomics_mods]{modomics_mods()}}).}
 
 \item{colors}{Named character vector of colors for conditions.
-Default \code{c(ctl = "#0072B2", inf = "#D55E00")}.}
+Default \code{c(ctl = "#0072B2", inf = "#D55E00")}. Conditions without a
+named color get one from a colorblind-friendly palette.}
 
 \item{ncol}{Number of columns for \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Default
 \code{1}.}

@@ -214,6 +214,46 @@ test_that("match_modomics_to_refs rejects short local fragments", {
   expect_equal(nrow(result), 0)
 })
 
+test_that("one warning names every MODOMICS sequence left out", {
+  skip_if_not_installed("pwalign")
+
+  entry <- function(anticodon) {
+    list(
+      subtype = "Ala",
+      anticodon = anticodon,
+      mods = dplyr::tibble(pos = 4L, mod_full = "dihydrouridine", mod1 = "D"),
+      plain_seq = "GGGGGGGGGGGGGGGGGGGGAUAUAUAUAUAUAUAUAUAU"
+    )
+  }
+  ref_seq <- Biostrings::DNAStringSet("GGGGGGGGGGCCCCCCCCCC")
+  names(ref_seq) <- "tRNA-Ala-AGC-1"
+
+  expect_snapshot(
+    result <- match_modomics_to_refs(
+      list(entry("AGC"), entry("UGC")),
+      ref_seq,
+      min_identity = 0.7
+    )
+  )
+})
+
+test_that("modomics_mods warns once for the bundled E. coli tRNAs (#82)", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  messages <- character()
+  withCallingHandlers(
+    suppressMessages(modomics_mods(fa, "Escherichia coli")),
+    warning = function(w) {
+      messages <<- c(messages, conditionMessage(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+
+  expect_length(messages, 1)
+  expect_match(messages, "Left out \\d+ MODOMICS sequences")
+})
+
 test_that("match_modomics_to_refs reports duplicate entries once", {
   skip_if_not_installed("pwalign")
 
@@ -430,12 +470,37 @@ test_that("modomics_mods returns Gm18 for 14 E. coli tRNAs (#60)", {
   skip_if_not_installed("pwalign")
 
   fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
-  mods <- suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  mods <- suppressWarnings(
+    suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  )
   gm <- dplyr::distinct(mods[mods$mod1 == "Gm", ])
 
   expect_equal(nrow(gm), 14)
   expect_equal(gm$pos[gm$ref == "host-tRNA-Gln-CTG-1-1"], 17L)
   expect_equal(gm$pos[gm$ref == "host-tRNA-Leu-CAA-1-1"], 18L)
+})
+
+test_that("modomics_mods annotates E. coli initiator tRNAs (#88)", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  fa <- fa[grepl("Met", names(fa))]
+  mods <- suppressWarnings(
+    suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  )
+  fmet <- mods[grepl("fMet", mods$ref), ]
+
+  # Copy 1-4 has A46, so it lacks the m7G
+  g46 <- fmet[fmet$ref == "host-tRNA-fMet-CAT-1-1", ]
+  expect_equal(unname(g46$mod1), c("s4U", "D", "Cm", "m7G", "m5U", "Y"))
+  expect_equal(g46$pos, c(8L, 21L, 33L, 47L, 55L, 56L))
+
+  a46 <- fmet[fmet$ref == "host-tRNA-fMet-CAT-1-4", ]
+  expect_equal(unname(a46$mod1), c("s4U", "D", "Cm", "m5U", "Y"))
+  expect_equal(a46$pos, c(8L, 21L, 33L, 55L, 56L))
+
+  # Elongator tRNA-Met keeps its own modifications
+  expect_in("ac4C", mods$mod1[mods$ref == "host-tRNA-Met-CAT-1-1"])
 })
 
 test_that("modomics_mods falls back for unsupported organism", {

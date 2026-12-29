@@ -15,6 +15,11 @@ cohens_d(x, y)
 A single numeric value for the effect size.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release.
+No other clover function uses it.
+
 Compute the standardized mean difference between two groups using
 the pooled standard deviation.
 }

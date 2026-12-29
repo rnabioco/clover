@@ -75,11 +75,7 @@ export(tertiary_contacts)
 export(test_charging_diffs)
 export(tidy_deseq_results)
 export(trna_regions)
-import(S4Vectors)
-import(SummarizedExperiment)
 import(ggplot2)
-import(methods)
-importClassesFrom(SummarizedExperiment,SummarizedExperiment)
 importFrom(cli,
   cli_abort,
   cli_inform,
@@ -90,5 +86,4 @@ importFrom(rlang,
   .data,
   check_installed
 )
-importFrom(yaml,read_yaml)
 useDynLib(clover, .registration = TRUE)

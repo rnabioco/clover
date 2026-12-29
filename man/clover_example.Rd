@@ -2,18 +2,18 @@
 % Please edit documentation in R/utils.R
 \name{clover_example}
 \alias{clover_example}
-\title{Provide working directory for clover example files.}
+\title{Get the path to a clover example file.}
 \usage{
 clover_example(path)
 }
 \arguments{
-\item{path}{path to file}
+\item{path}{path to the file, relative to \code{inst/extdata}}
 }
 \value{
 A string with the path to the example file.
 }
 \description{
-Provide working directory for clover example files.
+Get the path to a clover example file.
 }
 \examples{
 clover_example("ecoli/config.yaml")

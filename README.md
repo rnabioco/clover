@@ -45,10 +45,9 @@ clover provides a complete toolkit for nanopore tRNA-seq analysis:
     coordinates for cross-tRNA comparison of modification signatures.
 -   **tRNA secondary structure** — Render cloverleaf diagrams annotated
     with modifications, co-occurrence linkages, and custom highlights
-    (shown above).
+    (shown below).
 -   **Modification co-occurrence** — Compute odds ratios for pairwise
-    modification co-occurrence and visualize as chord diagrams, arc
-    plots, or structure overlays.
+    modification co-occurrence and visualize as chord diagrams or structure overlays.
 
 clover is very opinionated about file inputs and assumes that data have
 been processed by the
@@ -56,7 +55,7 @@ been processed by the
 
 ## Example
 
-clover ships tRNA structure references for major expeirmental systems
+clover ships tRNA structure references for major experimental systems
 that enable structure-based tRNA annotation.
 
 <p align="center">

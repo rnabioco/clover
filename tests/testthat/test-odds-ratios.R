@@ -136,6 +136,7 @@ test_that("compute_ror_isodecoder computes correct ROR", {
   result <- compute_ror_isodecoder(num, den)
   expect_equal(nrow(result), 1)
   expect_equal(result$ror, 0.6, tolerance = 1e-10)
+  expect_equal(result$log_ror, result$ror)
   expect_equal(result$ror_se, sqrt(0.2^2 + 0.15^2), tolerance = 1e-10)
   expect_true("z_score" %in% names(result))
   expect_true("p_adj" %in% names(result))
@@ -170,6 +171,7 @@ test_that("compute_ror_isodecoder caps extreme values", {
 })
 
 test_that("compute_ror computes basic two-condition ROR", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   or_data <- tibble::tibble(
     condition = rep(c("ctl", "inf"), each = 2),
     sample_id = c("s1", "s2", "s3", "s4"),
@@ -191,6 +193,7 @@ test_that("compute_ror computes basic two-condition ROR", {
 })
 
 test_that("compute_ror filters by min_obs", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   or_data <- tibble::tibble(
     condition = c("ctl", "inf"),
     sample_id = c("s1", "s2"),
@@ -206,4 +209,17 @@ test_that("compute_ror filters by min_obs", {
     min_obs = 100
   )
   expect_equal(nrow(result), 0)
+})
+
+test_that("compute_ror is deprecated", {
+  or_data <- tibble::tibble(
+    condition = c("ctl", "inf"),
+    pos1 = "20",
+    pos2 = "34",
+    log_odds_ratio = c(1, 2),
+    total_obs = 200
+  )
+  expect_snapshot(
+    . <- compute_ror(or_data, numerator = "inf", denominator = "ctl")
+  )
 })

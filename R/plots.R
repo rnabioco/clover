@@ -92,8 +92,8 @@ cluster_refs_by_group <- function(
 #' Prepare data for [plot_mod_heatmap()].
 #'
 #' Join Sprinzl coordinates to a bcerror delta tibble, optionally
-#' annotate known modifications, order positions by canonical Sprinzl
-#' index, and shorten tRNA names for display.
+#' annotate known modifications, order positions from 5' to 3' with
+#' [order_sprinzl_positions()], and shorten tRNA names for display.
 #'
 #' @param data A tibble with at least `ref`, `pos`, and a value column
 #'   (e.g., `delta` from [compute_bcerror_delta()]).
@@ -102,8 +102,8 @@ cluster_refs_by_group <- function(
 #' @param ref_col Column name (string) for the tRNA reference. Default
 #'   `"ref"`.
 #' @param sprinzl_coords A tibble of Sprinzl coordinates from
-#'   [read_sprinzl_coords()], with at least `trna_id`, `pos`,
-#'   `sprinzl_label`, and `global_index` columns.
+#'   [read_sprinzl_coords()], with at least `trna_id`, `pos`, and
+#'   `sprinzl_label` columns.
 #' @param mods Optional tibble of modification annotations (e.g., from
 #'   [modomics_mods()]) with at least `ref` and `pos` columns. When
 #'   provided, a logical `has_mod` column is added.
@@ -148,7 +148,8 @@ prep_mod_heatmap <- function(
     result,
     dplyr::select(
       sprinzl_coords,
-      dplyr::all_of(c("trna_id", "pos", "sprinzl_label", "global_index"))
+      dplyr::all_of(c("trna_id", "pos", "sprinzl_label")),
+      dplyr::any_of("global_index")
     ),
     by = c("trna_id", "pos")
   ) |>
@@ -164,19 +165,10 @@ prep_mod_heatmap <- function(
       dplyr::mutate(has_mod = tidyr::replace_na(.data$has_mod, FALSE))
   }
 
-  # Order sprinzl_label by global_index. Use min to resolve ties when
-  # a label maps to different global indices across tRNAs.
-  label_order <- result |>
-    dplyr::summarize(
-      global_index = min(.data$global_index),
-      .by = "sprinzl_label"
-    ) |>
-    dplyr::arrange(.data$global_index) |>
-    dplyr::pull(.data$sprinzl_label)
-
+  # Order positions from 5' to 3'
   result <- dplyr::mutate(
     result,
-    sprinzl_label = factor(.data$sprinzl_label, levels = label_order)
+    sprinzl_label = order_sprinzl_positions(.data$sprinzl_label)
   )
 
   # Strip prefix from ref for display
@@ -213,7 +205,8 @@ prep_mod_heatmap <- function(
 #' @param color_limits Numeric vector of length 2 giving symmetric limits
 #'   for the color scale. Default `c(-0.25, 0.25)`.
 #' @param color_low Color for negative values. Default `"#0072B2"` (blue).
-#' @param color_high Color for positive values. Default `"#D55E00"` (red).
+#' @param color_high Color for positive values. Default `"#D55E00"`
+#'   (vermillion).
 #' @param na_value Color for missing positions. Default `"gray80"`.
 #' @param square Logical; use `coord_fixed(ratio = 1)`? Default `TRUE`.
 #' @param label_col Column name (string) with text labels to overlay on
@@ -222,7 +215,7 @@ prep_mod_heatmap <- function(
 #' @param label_size Font size for tile labels. Default `2.5`.
 #' @param highlight_col Column name (string) of a logical column; `TRUE`
 #'   cells get a dot overlay. Default `NULL` (no dots).
-#' @param highlight_size Dot size for highlighted cells. Default `0.8`.
+#' @param highlight_size Dot size for highlighted cells. Default `0.4`.
 #' @param highlight_offset Numeric vector of length 2 giving x/y offsets
 #'   from tile center for highlight dots. Default `c(-0.35, 0.35)`.
 #' @param cluster_threshold Numeric threshold for noise filtering during
@@ -510,7 +503,7 @@ plot_volcano <- function(
     ) +
     labs(
       x = "log<sub>2</sub> Fold Change",
-      y = "\u2212log<sub>10</sub>(p-value)"
+      y = "\u2212log<sub>10</sub>(adjusted p-value)"
     ) +
     cowplot::theme_cowplot() +
     theme(legend.position = "none") +
@@ -522,19 +515,27 @@ plot_volcano <- function(
 #' Plot abundance changes versus charging ratio changes.
 #'
 #' Creates a scatter plot comparing tRNA abundance changes (from DESeq2)
-#' with charging ratio changes on a single plot. Significant points are
-#' colored by quadrant and labeled with
+#' with charging ratio changes on a single plot. The color and shape of a
+#' point say which of the two changed significantly: abundance, charging,
+#' both or neither. tRNAs with a significant change are labeled with
 #' [ggrepel::geom_text_repel()].
+#'
+#' Showing which charging changes are significant takes adjusted p-values,
+#' which [test_charging_diffs()] calculates and [compute_charging_diffs()]
+#' does not. Without them, the points show abundance changes only, and a line
+#' under the plot says that charging was not tested.
 #'
 #' @param deseq_res A tibble from [tidy_deseq_results()] with at least
 #'   `ref`, `log2FoldChange`, and `padj` columns. When `error_bars` is
 #'   `TRUE`, an `lfcSE` column is also expected.
-#' @param charging_diffs A tibble from [compute_charging_diffs()] with
-#'   at least `ref` and `diff` columns.
+#' @param charging_diffs The `per_trna` tibble from [test_charging_diffs()],
+#'   or a tibble from [compute_charging_diffs()]. Needs `ref` and `diff`
+#'   columns, and a `padj` column to show which charging changes are
+#'   significant.
 #' @param lab_col Column name (string) used for point labels. Default
 #'   `"ref"`.
-#' @param padj_cutoff Numeric; significance threshold for `padj`.
-#'   Default `0.05`.
+#' @param padj_cutoff Numeric; significance threshold for `padj`, used for
+#'   both abundance and charging. Default `0.05`.
 #' @param max_overlaps Maximum number of overlapping labels passed to
 #'   [ggrepel::geom_text_repel()]. Default `20`.
 #' @param point_size Numeric size for [ggplot2::geom_point()]. Default
@@ -547,8 +548,8 @@ plot_volcano <- function(
 #'   `"source"` to separate host and phage tRNAs. When provided, the
 #'   column must exist in `deseq_res`. Default `NULL`.
 #' @param error_bars Logical; if `TRUE` (default), draw horizontal
-#'   error bars (`lfcSE`) on significant points. Requires an `lfcSE`
-#'   column in `deseq_res`.
+#'   error bars for the abundance change (`lfcSE`) on labeled points.
+#'   Requires an `lfcSE` column in `deseq_res`.
 #'
 #' @return A ggplot object.
 #'
@@ -562,8 +563,8 @@ plot_volcano <- function(
 #' )
 #' charging_diffs <- tibble::tibble(
 #'   ref = paste0("tRNA-", 1:6),
-#'   diff = c(0.1, -0.1, 0.05, -0.05, -0.2, 0.15),
-#'   se_diff = rep(0.03, 6)
+#'   diff = c(0.1, -0.02, 0.05, -0.3, -0.2, 0.15),
+#'   padj = c(0.03, 0.7, 0.4, 0.001, 0.01, 0.02)
 #' )
 #' plot_abundance_charging(deseq_res, charging_diffs)
 plot_abundance_charging <- function(
@@ -580,7 +581,18 @@ plot_abundance_charging <- function(
 ) {
   rlang::check_installed("ggrepel", reason = "to label significant points.")
 
-  data <- dplyr::inner_join(deseq_res, charging_diffs, by = "ref")
+  # Both tables can have a `padj` column, so keep charging's under its own name
+  charging_tested <- "padj" %in% names(charging_diffs)
+  charging_diffs <- charging_diffs |>
+    dplyr::mutate(
+      ref = as.character(.data$ref),
+      charging_padj = if (charging_tested) .data$padj else NA_real_
+    ) |>
+    dplyr::select(!dplyr::any_of(setdiff(names(deseq_res), "ref")))
+
+  data <- deseq_res |>
+    dplyr::mutate(ref = as.character(.data$ref)) |>
+    dplyr::inner_join(charging_diffs, by = "ref")
 
   if (shorten) {
     data <- dplyr::mutate(
@@ -594,49 +606,54 @@ plot_abundance_charging <- function(
   data <- dplyr::mutate(
     data,
     significant = !is.na(.data$padj) & .data$padj < padj_cutoff,
-    quadrant = dplyr::case_when(
-      !.data$significant ~ "ns",
-      .data$log2FoldChange >= 0 & .data$diff >= 0 ~ "up_up",
-      .data$log2FoldChange < 0 & .data$diff < 0 ~ "down_down",
-      .data$log2FoldChange >= 0 & .data$diff < 0 ~ "up_down",
-      .data$log2FoldChange < 0 & .data$diff >= 0 ~ "down_up"
+    charging_significant = !is.na(.data$charging_padj) &
+      .data$charging_padj < padj_cutoff,
+    change = dplyr::case_when(
+      .data$significant & .data$charging_significant ~ "both",
+      .data$significant ~ "abundance",
+      .data$charging_significant ~ "charging",
+      .default = "neither"
     )
   )
 
-  quad_colors <- c(
-    up_up = "#D55E00",
-    down_down = "#0072B2",
-    up_down = "#CC79A7",
-    down_up = "#009E73",
-    ns = "grey60"
+  change_colors <- c(
+    abundance = "#0072B2",
+    charging = "#D55E00",
+    both = "#CC79A7",
+    neither = "grey60"
   )
+  change_shapes <- c(abundance = 17, charging = 15, both = 16, neither = 1)
+  change_labels <- if (charging_tested) {
+    c(
+      abundance = "Abundance only",
+      charging = "Charging only",
+      both = "Both",
+      neither = "Neither"
+    )
+  } else {
+    c(abundance = "Abundance", neither = "Abundance not significant")
+  }
 
-  quad_labels <- c(
-    up_up = "Up / Up",
-    down_down = "Down / Down",
-    up_down = "Up / Down",
-    down_up = "Down / Up",
-    ns = "NS"
-  )
-
-  # Only include quadrants present in the data
-  present <- intersect(names(quad_colors), unique(data[["quadrant"]]))
+  # Only include kinds of change present in the data
+  present <- intersect(names(change_labels), unique(data[["change"]]))
 
   p <- ggplot(data, aes(x = .data$log2FoldChange, y = .data$diff)) +
     geom_hline(yintercept = 0, linetype = "dashed", color = "grey40") +
     geom_vline(xintercept = 0, linetype = "dashed", color = "grey40")
 
-  # Error bars on significant points
+  # Error bars on labeled points
   has_lfcse <- "lfcSE" %in% names(data)
   if (error_bars && has_lfcse) {
     p <- p +
       geom_errorbar(
-        data = function(x) dplyr::filter(x, .data$significant),
+        data = function(x) dplyr::filter(x, .data$change != "neither"),
         aes(
           xmin = .data$log2FoldChange - .data$lfcSE,
           xmax = .data$log2FoldChange + .data$lfcSE
         ),
         orientation = "y",
+        # End caps would look like errors in charging
+        width = 0,
         linewidth = 0.3,
         alpha = 0.4,
         color = "grey40"
@@ -645,26 +662,38 @@ plot_abundance_charging <- function(
 
   p <- p +
     geom_point(
-      aes(color = .data$quadrant),
+      aes(color = .data$change, shape = .data$change),
       size = point_size,
       alpha = 0.7
     ) +
     ggrepel::geom_text_repel(
-      data = function(x) dplyr::filter(x, .data$significant),
+      data = function(x) dplyr::filter(x, .data$change != "neither"),
       aes(label = .data$.plot_label),
       size = label_size,
       max.overlaps = max_overlaps
     ) +
     scale_color_manual(
-      values = quad_colors[present],
-      labels = quad_labels[present]
+      values = change_colors[present],
+      breaks = present,
+      labels = change_labels[present]
+    ) +
+    scale_shape_manual(
+      values = change_shapes[present],
+      breaks = present,
+      labels = change_labels[present]
     ) +
     labs(
       x = "log<sub>2</sub> Fold Change (abundance)",
       y = "Charging ratio difference",
-      color = "Abundance / Charging"
+      color = "Significant change",
+      shape = "Significant change",
+      caption = if (!charging_tested) "Charging changes were not tested."
     ) +
     cowplot::theme_cowplot() +
+    guides(
+      color = guide_legend(nrow = 2),
+      shape = guide_legend(nrow = 2)
+    ) +
     theme(legend.position = "bottom") +
     theme_markdown_axes()
 
@@ -750,17 +779,18 @@ plot_charging_diffs <- function(
 #' Plot per-tRNA charging ratios.
 #'
 #' Create a box-and-jitter plot of raw charging ratios grouped by
-#' condition. Expects the tibble stored in
-#' `metadata(se)$charging_ratios`.
+#' condition.
 #'
 #' @param data A tibble with at least `ref`, `charging_ratio`, and the
-#'   column named by `group_col`.
+#'   column named by `group_col`. Compute `charging_ratio` from
+#'   [read_charging()] output as
+#'   `counts_charged / (counts_charged + counts_uncharged)`.
 #' @param group_col Column name (string) for the x-axis grouping
 #'   variable (e.g., `"condition"`). Default `"condition"`.
 #' @param facet_col Optional column name (string) for faceting (e.g.,
 #'   `"strain"`). Default `NULL`.
-#' @param shorten Logical; if `TRUE` (default), shorten tRNA names on
-#'   the y-axis via [shorten_trna_names()].
+#' @param shorten Logical; if `TRUE` (default), shorten tRNA names in
+#'   the panel titles via [shorten_trna_names()].
 #' @param point_size Numeric size for [ggplot2::geom_jitter()]. Default
 #'   `0.8`.
 #' @param point_alpha Numeric alpha for jittered points. Default `0.4`.
@@ -836,9 +866,10 @@ plot_charging_ratios <- function(
 #' @param refs Character vector of tRNA names to plot (filters
 #'   `data$ref`). If `NULL` (default), all tRNAs are plotted.
 #' @param mods Optional tibble with `ref` and `pos` columns marking
-#'   modification positions (e.g., from [fetch_modomics_mods()]).
+#'   modification positions (e.g., from [modomics_mods()]).
 #' @param colors Named character vector of colors for conditions.
-#'   Default `c(ctl = "#0072B2", inf = "#D55E00")`.
+#'   Default `c(ctl = "#0072B2", inf = "#D55E00")`. Conditions without a
+#'   named color get one from a colorblind-friendly palette.
 #' @param ncol Number of columns for [ggplot2::facet_wrap()]. Default
 #'   `1`.
 #'
@@ -864,6 +895,7 @@ plot_bcerror_profile <- function(
   if (!is.null(refs)) {
     data <- dplyr::filter(data, .data$ref %in% refs)
   }
+  colors <- fill_condition_colors(colors, data$condition)
 
   p <- ggplot(
     data,
@@ -896,6 +928,30 @@ plot_bcerror_profile <- function(
     ) +
     cowplot::theme_minimal_hgrid() +
     theme(legend.position = "top")
+}
+
+# Give each condition that has no named color an unused Okabe-Ito color.
+fill_condition_colors <- function(colors, conditions) {
+  if (is.null(names(colors))) {
+    return(colors)
+  }
+  conditions <- unique(as.character(stats::na.omit(conditions)))
+  missing <- setdiff(conditions, names(colors))
+  okabe_ito <- c(
+    "#0072B2",
+    "#D55E00",
+    "#009E73",
+    "#CC79A7",
+    "#E69F00",
+    "#56B4E9",
+    "#F0E442",
+    "#000000"
+  )
+  unused <- setdiff(okabe_ito, colors[names(colors) %in% conditions])
+  if (length(missing) > length(unused)) {
+    unused <- grDevices::hcl.colors(length(missing), "Dark 3")
+  }
+  c(colors, stats::setNames(unused[seq_along(missing)], missing))
 }
 
 # Modification landscape helpers -----------------------------------------------

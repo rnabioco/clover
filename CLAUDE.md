@@ -85,19 +85,21 @@ existing code. The reason for each one is in
 - `metadata`: separate tables for charging, base-calling error rates and odds
   ratios, plus the pipeline configuration and the reference sequences
 
+Modification annotations come separately from `modomics_mods()`.
+
 ## Development
 
 ### Build System
 
 - **Documentation**: roxygen2 with markdown support
 - **Testing**: testthat (edition 3)
-- **Vignettes**: Quarto and knitr
+- **Vignettes**: R Markdown with knitr
 - **Website**: pkgdown with rbitemplate
 - **Formatting**: Posit AIR
 
 ### Key Commands
 
-```bash
+```r
 # Install dependencies
 pak::pak("rnabioco/clover")
 
@@ -125,7 +127,7 @@ pkgdown::build_site()
 
 - Use tidyverse style (dplyr, tidyr, ggplot2)
 - roxygen2 for all exported functions
-- S4 classes extend Bioconductor base classes
+- No S4 classes of our own; use Bioconductor's `SummarizedExperiment`
 - Pipe-friendly function design
 
 ### Documentation
@@ -152,12 +154,7 @@ function_name <- function(arg) {
 
 ## Dependencies
 
-### Bioconductor
-- SummarizedExperiment
-- Biostrings
-
-### Tidyverse
-- dplyr, tidyr, readr, ggplot2, forcats
+`DESCRIPTION` is the list. The package builds on SummarizedExperiment, S4Vectors and Biostrings from Bioconductor, and on the tidyverse.
 
 ## Testing
 
@@ -172,9 +169,11 @@ testthat::test_file("tests/testthat/test-specific.R")
 
 ```
 R/                  # Source code
+src/                # C++ code (cpp11)
 man/                # Generated documentation (do not edit)
 tests/testthat/     # Unit tests
-vignettes/          # Quarto vignettes
+vignettes/          # R Markdown vignettes
+data-raw/           # Scripts that build bundled data
 inst/extdata/       # Example data files
 pkgdown/            # Website configuration
 ```

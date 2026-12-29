@@ -28,6 +28,8 @@ reference:
   - title: Read
     contents:
     - starts_with("read_")
+    - -read_counts
+    - -read_mod_annotations
 
   - title: Create
     contents:
@@ -46,7 +48,6 @@ reference:
     - filter_linkages
     - compute_odds_ratios
     - summarize_mod_calls
-    - compute_ror
     - compute_ror_isodecoder
     - perform_pcoa
     - prepare_rewiring_matrix
@@ -68,11 +69,6 @@ reference:
     - plot_mod_landscape
     - plot_pcoa_rewiring
     - plot_volcano
-
-  - title: Network
-    contents:
-    - build_or_network
-    - plot_arc_diagram
 
   - title: Structure
     contents:
@@ -99,13 +95,6 @@ reference:
     - plot_identity_structure
     - tertiary_contacts
 
-  - title: Statistics
-    contents:
-    - calc_fold_change
-    - cohens_d
-    - propagate_error_diff
-    - propagate_error_ratio
-
   - title: Utilities
     contents:
     - aa_colors
@@ -116,6 +105,18 @@ reference:
     - shorten_trna_names
     - list_pipeline_files
     - order_sprinzl_positions
+
+  - title: Deprecated
+    contents:
+    - build_or_network
+    - calc_fold_change
+    - cohens_d
+    - compute_ror
+    - plot_arc_diagram
+    - propagate_error_diff
+    - propagate_error_ratio
+    - read_counts
+    - read_mod_annotations
     - trna_regions
 
 articles:

@@ -18,7 +18,8 @@ A tibble with columns: \code{ref}, \code{pos} (1-based), \code{strand},
 \description{
 Read per-position modification percentages from a bedMethyl file
 produced by \verb{modkit pileup}. The 18-column bedMethyl format includes
-per-position counts and percentages for each modification type.
+per-position counts and percentages for each modification type. The function
+stops if the file has fewer than 18 columns separated by tabs.
 }
 \details{
 bedMethyl counts positions from 0. \code{pos} is converted to count from 1, like

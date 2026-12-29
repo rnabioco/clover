@@ -15,7 +15,9 @@ plot_charging_ratios(
 }
 \arguments{
 \item{data}{A tibble with at least \code{ref}, \code{charging_ratio}, and the
-column named by \code{group_col}.}
+column named by \code{group_col}. Compute \code{charging_ratio} from
+\code{\link[=read_charging]{read_charging()}} output as
+\code{counts_charged / (counts_charged + counts_uncharged)}.}
 
 \item{group_col}{Column name (string) for the x-axis grouping
 variable (e.g., \code{"condition"}). Default \code{"condition"}.}
@@ -23,8 +25,8 @@ variable (e.g., \code{"condition"}). Default \code{"condition"}.}
 \item{facet_col}{Optional column name (string) for faceting (e.g.,
 \code{"strain"}). Default \code{NULL}.}
 
-\item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names on
-the y-axis via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
+\item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names in
+the panel titles via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
 
 \item{point_size}{Numeric size for \code{\link[ggplot2:geom_jitter]{ggplot2::geom_jitter()}}. Default
 \code{0.8}.}
@@ -36,8 +38,7 @@ A ggplot object.
 }
 \description{
 Create a box-and-jitter plot of raw charging ratios grouped by
-condition. Expects the tibble stored in
-\code{metadata(se)$charging_ratios}.
+condition.
 }
 \examples{
 df <- tibble::tibble(

@@ -129,3 +129,7 @@ test_that("compute_bcerror_delta respects custom column names", {
   )
   expect_equal(result$delta, 0.2)
 })
+
+test_that("read_counts is deprecated", {
+  expect_snapshot(. <- read_counts(clover_example("ecoli/counts.tsv")))
+})

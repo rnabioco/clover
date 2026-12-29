@@ -8,6 +8,7 @@ test_that("read_fasta returns DNAStringSet with correct names", {
 })
 
 test_that("read_mod_annotations returns tibble with expected columns", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   tmp <- withr::local_tempfile(fileext = ".tsv")
   writeLines(
     c("ref\tpos\tmod_full\tmod1", "tRNA-Ala\t20\t1-methyladenosine\tm1A"),
@@ -138,4 +139,9 @@ test_that("create_clover keeps conditions right when a counts file is missing", 
 
   expect_equal(colnames(se), sort(sample_info$sample_id[-1]))
   expect_equal(se$condition, substr(colnames(se), 7, 9))
+})
+
+test_that("read_mod_annotations is deprecated", {
+  path <- clover_example("ecoli/mod_annotations.tsv")
+  expect_snapshot(. <- read_mod_annotations(path))
 })

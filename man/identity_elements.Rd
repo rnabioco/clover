@@ -54,8 +54,7 @@ using Sprinzl numbering.
 Selenocysteine tRNA (SeC, anticodon UCA) is not currently
 supported. Its non-canonical 90-nt structure with an extended
 variable arm is not represented in the bundled determinant or
-antideterminant tables, and Sprinzl coordinates for SeC tRNAs are
-likewise unavailable.
+antideterminant tables.
 }
 
 \examples{

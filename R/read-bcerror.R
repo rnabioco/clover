@@ -1,5 +1,12 @@
 #' Read a counts TSV file.
 #'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release.
+#' The pipeline no longer writes a counts file. Use [read_charging()] for
+#' its per-tRNA counts, or [readr::read_tsv()] for your own table.
+#'
 #' Read a per-tRNA counts file produced by the tRNA sequencing pipeline.
 #'
 #' @param path Path to a counts TSV file (may be gzipped).
@@ -11,6 +18,7 @@
 #' @examples
 #' read_counts(clover_example("ecoli/counts.tsv"))
 read_counts <- function(path) {
+  lifecycle::deprecate_warn("0.3.0", "read_counts()", "readr::read_tsv()")
   readr::read_tsv(path, show_col_types = FALSE)
 }
 
@@ -21,7 +29,9 @@ read_counts <- function(path) {
 #'
 #' Columns returned:
 #' - `ref`: reference tRNA name
-#' - `pos`: position in reference (1-based)
+#' - `pos`: position in reference (1-based). Files from
+#'   aa-tRNA-seq-pipeline v0.2.0 or later count from the first tRNA
+#'   nucleotide; older files include the 5' adapter
 #' - `cov`: coverage (spanning reads)
 #' - `a_freq`, `t_freq`, `g_freq`, `c_freq`: nucleotide frequencies
 #' - `mis`: mismatch frequency
@@ -29,6 +39,11 @@ read_counts <- function(path) {
 #' - `del`: deletion frequency
 #' - `error_rate`: total base-calling error (mis + ins + del)
 #' - `mean_qual`: mean base quality at position
+#'
+#' The function stops if the file lacks a column it needs. It also stops if the
+#' file has a column whose name ends in `_resid`. Such files hold error rates
+#' with the rates of unmodified (in vitro transcribed) tRNA subtracted, and
+#' `error_rate` would be the rate before that subtraction.
 #'
 #' @param bcerr_path Path to bcerror file.
 #'
@@ -42,7 +57,35 @@ read_counts <- function(path) {
 #' )
 #' read_bcerror(bcerr_path)
 read_bcerror <- function(bcerr_path) {
-  raw_tbl <- readr::read_tsv(bcerr_path, show_col_types = FALSE)
+  resid_cols <- grep("_resid$", read_header(bcerr_path), value = TRUE)
+  if (length(resid_cols) > 0) {
+    cli_abort(c(
+      "{.file {bcerr_path}} has error rates from another pipeline, with
+       background subtracted.",
+      "x" = "clover would drop {.field {resid_cols}} and return the rates before
+             subtraction as {.field error_rate}.",
+      "i" = "Use the {.file .bcerror.tsv.gz} file from aa-tRNA-seq-pipeline."
+    ))
+  }
+
+  raw_tbl <- read_checked_tsv(
+    bcerr_path,
+    c(
+      Reference = "c",
+      Position = "d",
+      Spanning_Reads = "d",
+      A_Freq = "d",
+      T_Freq = "d",
+      G_Freq = "d",
+      C_Freq = "d",
+      MismatchFreq = "d",
+      InsertionFreq = "d",
+      DeletionFreq = "d",
+      BCErrorFreq = "d",
+      MeanQual = "d"
+    ),
+    file_type = "a bcerror file from aa-tRNA-seq-pipeline"
+  )
 
   raw_tbl |>
     dplyr::rename(

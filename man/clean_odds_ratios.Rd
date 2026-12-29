@@ -20,7 +20,8 @@ values have been capped.
 }
 \description{
 Prepare odds ratio data for downstream analysis by capping infinite
-log odds ratio values and optionally removing adapter positions.
+log odds ratio values. Current pipeline output has no infinite values,
+so this only changes values in older files.
 }
 \examples{
 df <- tibble::tibble(
