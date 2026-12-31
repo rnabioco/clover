@@ -214,8 +214,8 @@ test_that("match_modomics_to_refs rejects short local fragments", {
   expect_equal(nrow(result), 0)
 })
 
-# Human reference sequences, spelled out in the bundled Sprinzl tables
-human_trnas <- function(files, pattern) {
+# Reference sequences, spelled out in the bundled Sprinzl tables
+bundled_trnas <- function(files, pattern) {
   coords <- purrr::map(
     files,
     \(x) read_sprinzl_coords(clover_example(file.path("sprinzl", x)))
@@ -231,8 +231,8 @@ test_that("mitochondrial modifications stay off nuclear tRNAs", {
   skip_if_not_installed("pwalign")
 
   pattern <- "tRNA-(Ala|Ile)-"
-  nuclear <- human_trnas("hg38_global_coords.tsv.gz", pattern)
-  both <- human_trnas(
+  nuclear <- bundled_trnas("hg38_global_coords.tsv.gz", pattern)
+  both <- bundled_trnas(
     c("hg38_global_coords.tsv.gz", "hg38_mito_global_coords.tsv.gz"),
     pattern
   )
@@ -542,6 +542,26 @@ test_that("modomics_mods annotates E. coli initiator tRNAs (#88)", {
 
   # Elongator tRNA-Met keeps its own modifications
   expect_in("ac4C", mods$mod1[mods$ref == "host-tRNA-Met-CAT-1-1"])
+})
+
+# Canaday et al. 1980, doi:10.1093/nar/8.7.1445, Fig. 3 and p. 1451: D16, D20,
+# m1G37, T54 (m5U), Y55 and Y72, where about half of the molecules carry Y72
+test_that("modomics_mods annotates the yeast mitochondrial initiator tRNA", {
+  skip_if_not_installed("pwalign")
+
+  table <- "sacCer_mito_draft_global_coords.tsv.gz"
+  fa <- bundled_trnas(table, "tRNA-f?Met-")
+  mods <- suppressWarnings(
+    suppressMessages(modomics_mods(fa, "Saccharomyces cerevisiae"))
+  )
+  fmet <- mods[mods$ref == "mito-tRNA-fMet-CAT", ]
+
+  coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", table)))
+  coords <- coords[coords$trna_id == "mito-tRNA-fMet-CAT", ]
+  labels <- coords$sprinzl_label[match(fmet$pos, coords$pos)]
+
+  expect_equal(unname(fmet$mod1), c("D", "D", "m1G", "m5U", "Y", "Y"))
+  expect_equal(labels, c("16", "20", "37", "54", "55", "72"))
 })
 
 test_that("modomics_mods falls back for unsupported organism", {

@@ -4,7 +4,7 @@
 
 * `modomics_mods()` and `fetch_modomics_mods()` now give one warning for the MODOMICS sequences that match no tRNA of the same amino acid in the FASTA, instead of one warning each. The warning says how many were left out and names up to 10. The bundled *E. coli* tRNAs gave 104 warnings (#82).
 
-* `modomics_mods()` and `fetch_modomics_mods()` now return the known modifications of initiator tRNAs that the FASTA names `fMet`. With the bundled *E. coli* tRNAs, `host-tRNA-fMet-CAT-1-1` gains 6 modifications and `host-tRNA-fMet-CAT-1-4` gains 5. No other annotation changes (#88).
+* `modomics_mods()` and `fetch_modomics_mods()` now return the known modifications of initiator tRNAs that the FASTA names `fMet`. With the bundled *E. coli* tRNAs, `host-tRNA-fMet-CAT-1-1` gains 6 modifications and `host-tRNA-fMet-CAT-1-4` gains 5. No other *E. coli* annotation changes. The yeast mitochondrial initiator, `mito-tRNA-fMet-CAT`, gets 6 (#88, #99).
 
 * The bundled *E. coli* base-calling error files (`*.bcerror.tsv.gz`) number positions from the first base of the tRNA, so they line up with the Sprinzl coordinates and the bundled odds ratios. In clover 0.2.0 and earlier, they counted from the start of the 5' adapter, so every position was 24 too high. If you combined these files with Sprinzl coordinates or known modifications, remake the result; if your script subtracts 24 from `pos`, delete that line first. `read_bcerror()` is unchanged, so your own files from aa-tRNA-seq-pipeline versions before v0.2.0 still include the adapter positions (#41, #62).
 
