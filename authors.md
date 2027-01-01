@@ -18,7 +18,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/rnabioco/clover/blob/devel/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/rnabioco/clover/blob/v0.3.0/DESCRIPTION)
 
 Hesselberth J, Bilodeaux J, White L (2027). *clover: Plotting and
 analysis for nanopore tRNA sequencing data*. R package version 0.3.0,
