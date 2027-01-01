@@ -8,7 +8,9 @@ plot_pcoa_rewiring(
   pcoa_result,
   rewiring_scores,
   title = "PCoA of tRNA rewiring",
-  n_label = 10
+  n_label = 10,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -22,6 +24,12 @@ with at least \code{isodecoder}, \code{euclidean_magnitude}, and
 \item{title}{Plot title. Default \code{"PCoA of tRNA rewiring"}.}
 
 \item{n_label}{Number of top isodecoders to label. Default \code{10}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -33,6 +41,13 @@ comparisons and colored by Euclidean rewiring magnitude. The top
 \code{n_label} isodecoders are labeled with
 \code{\link[ggrepel:geom_text_repel]{ggrepel::geom_text_repel()}}.
 }
+\section{Data shown}{
+
+Changes between conditions in the odds ratios of modification calls. It
+starts from the \code{odds_ratios_filtered} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 mat <- matrix(

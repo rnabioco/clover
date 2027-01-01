@@ -43,7 +43,12 @@ abundance_count_matrix <- function(charging_data, min_count = 10) {
 
   # Filter low-count tRNAs
   keep <- rowSums(mat) >= min_count
-  mat[keep, , drop = FALSE]
+  mat[keep, , drop = FALSE] |>
+    record_source(
+      list(. = new_entry("read counts")),
+      filters = paste("Kept: tRNAs with at least", min_count, "reads in all"),
+      from = charging_data
+    )
 }
 
 #' Build a charging count matrix for differential charging analysis.
@@ -102,7 +107,12 @@ charging_count_matrix <- function(charging_data, min_count = 10) {
 
   # Filter low-count tRNAs
   keep <- rowSums(mat) >= min_count
-  mat[keep, , drop = FALSE]
+  mat[keep, , drop = FALSE] |>
+    record_source(
+      list(. = new_entry("read counts")),
+      filters = paste("Kept: tRNAs with at least", min_count, "reads in all"),
+      from = charging_data
+    )
 }
 
 #' Build column metadata for DESeq2.
@@ -218,6 +228,7 @@ run_deseq <- function(count_matrix, coldata, design, ...) {
     design = design
   )
 
+  S4Vectors::metadata(dds)$clover_source <- get_source(count_matrix)
   DESeq2::DESeq(dds, ...)
 }
 
@@ -294,12 +305,21 @@ tidy_deseq_results <- function(
 
   res_df <- as.data.frame(res)
 
-  tibble::tibble(
+  compared <- if (is.character(contrast) && length(contrast) == 3) {
+    paste(contrast[2], "-", contrast[3])
+  }
+
+  result <- tibble::tibble(
     ref = rownames(res_df),
     log2FoldChange = res_df$log2FoldChange,
     lfcSE = res_df$lfcSE,
     pvalue = res_df$pvalue,
     padj = res_df$padj,
     significant = !is.na(res_df$padj) & res_df$padj < padj_cutoff
+  )
+  attr(result, "clover_source") <- S4Vectors::metadata(dds)$clover_source
+  record_source(
+    result,
+    list(. = new_entry("read counts (DESeq2)", compared = compared))
   )
 }

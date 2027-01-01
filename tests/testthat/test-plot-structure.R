@@ -375,6 +375,7 @@ test_that("plot_tRNA_diff carries query modifications onto the reference", {
   diff <- diff_sprinzl(ecoli, "tRNA-Gly-UCC-1-1", t4, "tRNA-Gly-UCC")
   matched <- diff$reference[!is.na(diff$reference$query_pos), ]
   mods <- tibble::tibble(
+    ref = "phage-tRNA-Gly-TCC",
     pos = matched$query_pos[c(3, 10)],
     mod1 = c("m1A", "D")
   )
@@ -416,6 +417,98 @@ test_that("plot_tRNA_diff errors when the reference does not match", {
   )
 })
 
+read_drawn_bases <- function(trna, organism) {
+  path <- file.path(structure_org_dir(organism), paste0(trna, ".json"))
+  nucs <- jsonlite::fromJSON(path)$nucleotides
+  nucs$base <- chartr("T", "U", nucs$base)
+  nucs
+}
+
+read_drawn_copy <- function(trna, coords) {
+  rows <- coords[coords$trna_id == find_sprinzl_id(trna, coords), ]
+  rows$base <- chartr("T", "U", toupper(rows$residue))
+  rows[order(rows$pos), ]
+}
+
+eukaryote_tables <- c(
+  "Homo sapiens" = "sprinzl/hg38_global_coords.tsv.gz",
+  "Saccharomyces cerevisiae" = "sprinzl/sacCer_global_coords.tsv.gz"
+)
+
+test_that("human and yeast drawings have the sequences of their tables", {
+  skip_if_not_installed("jsonlite")
+
+  for (organism in names(eukaryote_tables)) {
+    coords <- read_sprinzl_coords(clover_example(eukaryote_tables[[organism]]))
+    trnas <- structure_trnas(organism)
+    drawn <- vapply(
+      trnas,
+      \(x) paste(read_drawn_bases(x, organism)$base, collapse = ""),
+      character(1)
+    )
+    expected <- vapply(
+      trnas,
+      \(x) paste(read_drawn_copy(x, coords)$base, collapse = ""),
+      character(1)
+    )
+    expect_equal(drawn, expected)
+  }
+})
+
+test_that("marks on human and yeast drawings land on the anticodon", {
+  skip_if_not_installed("jsonlite")
+
+  for (organism in names(eukaryote_tables)) {
+    coords <- read_sprinzl_coords(clover_example(eukaryote_tables[[organism]]))
+    trnas <- structure_trnas(organism)
+    marked <- vapply(
+      trnas,
+      function(trna) {
+        copy <- read_drawn_copy(trna, coords)
+        pos <- copy$pos[match(c("34", "35", "36"), copy$sprinzl_label)]
+        svg <- plot_tRNA_structure(
+          trna,
+          organism,
+          modifications = tibble::tibble(pos = pos, mod1 = "Y"),
+          outlines = tibble::tibble(pos = pos, group = "anticodon")
+        )
+        doc <- xml2::xml_ns_strip(xml2::read_xml(svg))
+        letters <- xml2::xml_find_all(doc, "//tspan")
+        x <- as.numeric(xml2::xml_attr(letters, "x")) + nuc_x_offset
+        y <- as.numeric(xml2::xml_attr(letters, "y")) + nuc_y_offset
+        circles <- xml2::xml_find_all(
+          doc,
+          "//g[@id='clover-modifications' or @id='clover-outlines']/circle"
+        )
+        bases <- vapply(
+          circles,
+          function(circle) {
+            dx <- x - as.numeric(xml2::xml_attr(circle, "cx"))
+            dy <- y - as.numeric(xml2::xml_attr(circle, "cy"))
+            on_letter <- which(abs(dx) < 0.02 & abs(dy) < 0.02)
+            trimws(xml2::xml_text(letters[on_letter]))
+          },
+          character(1)
+        )
+        chartr("U", "T", paste(bases, collapse = ""))
+      },
+      character(1)
+    )
+    anticodon <- sub(".*-", "", trnas)
+    expect_equal(unname(marked), paste0(anticodon, anticodon))
+  }
+})
+
+test_that("the amino acid label fits in the picture", {
+  skip_if_not_installed("jsonlite")
+
+  svg <- plot_tRNA_structure("tRNA-Ala-AGC", "Homo sapiens")
+  root <- xml2::xml_root(xml2::xml_ns_strip(xml2::read_xml(svg)))
+  box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), " ")[[1]])
+  label <- xml2::xml_find_first(root, ".//g[@id='clover-end-labels']/rect")
+  expect_gt(as.numeric(xml2::xml_attr(label, "y")), box[2])
+})
+
 test_that("add_mod_circles draws shared positions as slices and unknowns as rings", {
   nucs <- data.frame(pos = 1:3, base = "A", x = c(0, 10, 20), y = 0)
   doc <- xml2::read_xml("<svg xmlns='http://www.w3.org/2000/svg'></svg>")
@@ -442,11 +535,12 @@ test_that("plot_tRNA_structure grows the viewBox to fit a long legend", {
       "tRNA-Gly-TCC",
       "Escherichia coli",
       modifications = mods,
-      mod_palette = pal
+      mod_palette = pal,
+      source_note = "none"
     )
   )
   vb <- as.numeric(strsplit(xml2::xml_attr(doc, "viewBox"), " ")[[1]])
-  expect_gte(vb[4], 20 + 15 + 14 * 30)
+  expect_gte(vb[2] + vb[4], 20 + 15 + 14 * 30)
 })
 
 test_that("check_diff_matches_structure accepts a CCA tail missing from the reference", {
@@ -461,42 +555,81 @@ test_that("check_diff_matches_structure accepts a CCA tail missing from the refe
   )
 })
 
-test_that("drawings add the 3' CCA to tRNAs that end in CCA without it", {
-  skip_if_not_installed("jsonlite")
+# Sequence positions of the filled circles in a drawing
+drawn_mods <- function(svg, trna, organism) {
+  nucs <- jsonlite::fromJSON(
+    file.path(structure_org_dir(organism), paste0(trna, ".json"))
+  )$nucleotides
+  circles <- xml2::xml_find_all(
+    xml2::read_xml(svg),
+    ".//*[@id='clover-modifications']/*[local-name()='circle']"
+  )
+  x <- as.numeric(xml2::xml_attr(circles, "cx")) - nuc_x_offset
+  y <- as.numeric(xml2::xml_attr(circles, "cy")) - nuc_y_offset
+  vapply(
+    seq_along(x),
+    \(i) as.integer(nucs$pos[which.min((nucs$x - x[i])^2 + (nucs$y - y[i])^2)]),
+    integer(1)
+  )
+}
 
-  ends_in_cca <- list(
-    "Homo sapiens" = c(
+test_that("modifications of another gene copy move by Sprinzl position", {
+  # tRNA-Ala-AGC-11-1 has one base more in the D loop than the drawn 1-1
+  mods <- dplyr::tibble(
+    ref = "tRNA-Ala-AGC-11-1",
+    pos = c(10L, 17L, 34L, 58L),
+    mod1 = c("m2G", "D", "I", "m1A")
+  )
+
+  expect_snapshot(
+    svg <- plot_tRNA_structure(
       "tRNA-Ala-AGC",
-      "tRNA-Ala-CGC",
-      "tRNA-Ala-TGC",
-      "tRNA-Ile-AAT",
-      "tRNA-Ile-GAT",
-      "tRNA-Leu-AAG",
-      "tRNA-Leu-TAG",
-      "tRNA-Val-TAC"
-    ),
-    "Saccharomyces cerevisiae" = c(
-      "tRNA-Ala-AGC",
-      "tRNA-Ala-TGC",
-      "tRNA-Ile-AAT",
-      "tRNA-Leu-CAA"
+      "Homo sapiens",
+      modifications = mods
     )
   )
-  for (organism in names(ends_in_cca)) {
-    for (trna in ends_in_cca[[organism]]) {
-      path <- file.path(structure_org_dir(organism), paste0(trna, ".json"))
-      bases <- jsonlite::fromJSON(path)$nucleotides$base
-      expect_equal(paste(tail(bases, 6), collapse = ""), "CCACCA")
-    }
-  }
+
+  expect_equal(
+    drawn_mods(svg, "tRNA-Ala-AGC", "Homo sapiens"),
+    c(10L, 33L, 57L)
+  )
 })
 
-test_that("the amino acid label fits in the picture", {
-  skip_if_not_installed("jsonlite")
+test_that("modifications of the drawn copy stay where they are", {
+  mods <- dplyr::tibble(
+    ref = c("tRNA-Phe-GAA-1-1", "tRNA-Phe-GAA-1-3", NA, "my_tRNA"),
+    pos = c(10L, 16L, 34L, 58L),
+    mod1 = "D"
+  )
 
-  svg <- plot_tRNA_structure("tRNA-Ala-AGC", "Homo sapiens")
-  root <- xml2::xml_root(xml2::xml_ns_strip(xml2::read_xml(svg)))
-  box <- as.numeric(strsplit(xml2::xml_attr(root, "viewBox"), " ")[[1]])
-  label <- xml2::xml_find_first(root, ".//g[@id='clover-end-labels']/rect")
-  expect_gt(as.numeric(xml2::xml_attr(label, "y")), box[2])
+  expect_no_message(
+    svg <- plot_tRNA_structure(
+      "tRNA-Phe-GAA",
+      "Homo sapiens",
+      modifications = mods
+    )
+  )
+  expect_equal(drawn_mods(svg, "tRNA-Phe-GAA", "Homo sapiens"), mods$pos)
+})
+
+test_that("modifications that can't be placed on the drawn copy are named", {
+  mods <- dplyr::tibble(
+    ref = c(
+      "tRNA-Ala-AGC-1-1",
+      "tRNA-Ala-AGC-99-1",
+      "tRNA-Gly-GCC-1-1",
+      "mito-tRNA-Ala-TGC"
+    ),
+    pos = 10L,
+    mod1 = "m2G"
+  )
+
+  expect_snapshot(
+    svg <- plot_tRNA_structure(
+      "tRNA-Ala-AGC",
+      "Homo sapiens",
+      modifications = mods
+    )
+  )
+  expect_equal(drawn_mods(svg, "tRNA-Ala-AGC", "Homo sapiens"), 10L)
 })

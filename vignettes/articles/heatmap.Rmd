@@ -38,7 +38,6 @@ The bundled RDS contains pre-summarized bcerror data comparing wild-type
 #| label: load-data
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
 bcerror_summary <- bcerror_rds$bcerror_summary
-bcerror_charged <- bcerror_rds$bcerror_charged
 ```
 
 Compute the per-position delta (wt minus TruB-del). Positive values mean
@@ -459,7 +458,7 @@ from `modkit pileup`.
 ### From modkit extract (per-read calls)
 
 `summarize_mod_calls()` reads a `mod_calls.tsv.gz` file (from
-`modkit extract --call-code`) and computes per-position modification
+`modkit extract calls`) and computes per-position modification
 frequency --- the proportion of reads carrying a non-canonical base call
 at each position.
 

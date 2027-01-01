@@ -32,6 +32,16 @@
 #' @param title Optional plot title.
 #' @param transparency Transparency for chord colors (0 = opaque, 1 = fully
 #'   transparent). Default `0.4`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Odds ratios of modification calls on single reads, for one tRNA and sample.
+#' It starts from the `odds_ratios_filtered` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return `invisible(NULL)`. Called for its side effect of producing a
 #'   base graphics plot.
@@ -61,20 +71,53 @@ plot_chord_or <- function(
   sprinzl_coords = NULL,
   mods = NULL,
   title = NULL,
-  transparency = 0.4
+  transparency = 0.4,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   rlang::check_installed("circlize", reason = "to create chord diagrams.")
 
-  # Filter significant pairs (drop Inf values that break circlize)
+  details <- c(
+    paste0(
+      "Links: ",
+      gsub("_", " ", or_col),
+      " at least ",
+      or_cutoff,
+      " in size, ",
+      gsub("_", " ", p_col),
+      " at most ",
+      p_cutoff,
+      ", at least ",
+      min_obs,
+      " reads"
+    ),
+    "Width: size of the log odds ratio",
+    mark_details(sprinzl_coords, mods)
+  )
+  compared <- find_entry(odds_data)$compared
+  source <- source_line(
+    c(
+      describe_source(odds_data, label = or_col),
+      describe_trnas(odds_data),
+      if (is.null(compared)) describe_samples(odds_data)
+    ),
+    details = details,
+    data = odds_data,
+    source_note = source_note
+  )
+
   sig_data <- odds_data |>
     dplyr::filter(
-      is.finite(.data[[or_col]]),
       abs(.data[[or_col]]) >= or_cutoff,
       .data[[p_col]] <= p_cutoff,
       .data$total_obs >= min_obs
     )
+  # circlize cannot draw infinite values
+  left_out <- infinite_pairs(sig_data, or_col)
+  sig_data <- dplyr::filter(sig_data, is.finite(.data[[or_col]]))
 
   if (nrow(sig_data) == 0) {
+    inform_left_out(left_out)
     cli_inform("No significant pairs found with current cutoffs.")
     return(invisible(NULL))
   }
@@ -102,7 +145,10 @@ plot_chord_or <- function(
     title = title,
     transparency = transparency,
     legend_labels = c("Co-occurring", "Exclusive"),
-    legend_colors = c(positive_color, negative_color)
+    legend_colors = c(positive_color, negative_color),
+    left_out = left_out,
+    show_left_out = show_left_out,
+    source = source
   )
 }
 
@@ -130,6 +176,16 @@ plot_chord_or <- function(
 #'   as an annotation ring.
 #' @param title Optional plot title.
 #' @param transparency Transparency for chord colors. Default `0.4`.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
+#'
+#' @section Data shown:
+#' Changes between conditions in the odds ratios of modification calls. It
+#' starts from the `odds_ratios_filtered` files of the pipeline. See [What
+#' clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return `invisible(NULL)`. Called for its side effect of producing a
 #'   base graphics plot.
@@ -158,15 +214,42 @@ plot_chord_ror <- function(
   sprinzl_coords = NULL,
   mods = NULL,
   title = NULL,
-  transparency = 0.4
+  transparency = 0.4,
+  show_left_out = TRUE,
+  source_note = NULL
 ) {
   rlang::check_installed("circlize", reason = "to create chord diagrams.")
 
-  # Filter by ROR cutoff (drop Inf values that break circlize)
-  sig_data <- ror_data |>
-    dplyr::filter(is.finite(.data$log_ror), abs(.data$log_ror) >= ror_cutoff)
+  source <- source_line(
+    c(
+      describe_source(ror_data, label = "log_ror", compares = TRUE),
+      describe_trnas(ror_data)
+    ),
+    details = c(
+      paste(
+        "Links: change in log odds ratio of at least",
+        ror_cutoff,
+        "in size"
+      ),
+      "Width: size of the change",
+      mark_details(sprinzl_coords, mods)
+    ),
+    data = ror_data,
+    source_note = source_note
+  )
+  # A positive change means the two are on the same read more often
+  numerator <- find_entry(ror_data)$compared %||% ""
+  numerator <- if (grepl(" - ", numerator, fixed = TRUE)) {
+    paste(" in", sub(" - .*$", "", numerator))
+  }
+
+  sig_data <- dplyr::filter(ror_data, abs(.data$log_ror) >= ror_cutoff)
+  # circlize cannot draw infinite values
+  left_out <- infinite_pairs(sig_data, "log_ror")
+  sig_data <- dplyr::filter(sig_data, is.finite(.data$log_ror))
 
   if (nrow(sig_data) == 0) {
+    inform_left_out(left_out)
     cli_inform("No pairs exceed the ROR cutoff.")
     return(invisible(NULL))
   }
@@ -193,12 +276,85 @@ plot_chord_ror <- function(
     mods = mods,
     title = title,
     transparency = transparency,
-    legend_labels = c("Gained", "Lost"),
-    legend_colors = c(gained_color, lost_color)
+    legend_labels = paste0(c("More together", "Less together"), numerator),
+    legend_colors = c(gained_color, lost_color),
+    left_out = left_out,
+    show_left_out = show_left_out,
+    source = source
   )
 }
 
 # Internal helpers -----------------------------------------------------------
+
+# The pipeline records whether a read is charged as this position
+charging_pos <- 999
+
+mark_details <- function(sprinzl_coords, mods) {
+  if (!is.null(sprinzl_coords) && !is.null(mods)) {
+    paste("Red ring:", name_mods(mods))
+  }
+}
+
+draw_chord_caption <- function(text) {
+  graphics::mtext(
+    text,
+    side = 1,
+    line = max(-1, graphics::par("mar")[1] - 1.5),
+    cex = 0.7
+  )
+}
+
+pair_names <- function(pos1, pos2) {
+  name <- function(pos) ifelse(pos == charging_pos, "charging", pos)
+  paste0(name(pos1), "-", name(pos2))
+}
+
+infinite_pairs <- function(data, col) {
+  rows <- data[is.infinite(data[[col]]), ]
+  new_left_out(
+    kind = rep("position pair", nrow(rows)),
+    trna = rep(NA_character_, nrow(rows)),
+    item = pair_names(rows$pos1, rows$pos2),
+    why = rep("Infinite odds ratio", nrow(rows))
+  )
+}
+
+# Give each base with no Sprinzl number its own sector, such as "20b+1"
+show_extra_bases <- function(sprinzl_coords) {
+  if (!"trna_id" %in% names(sprinzl_coords)) {
+    sprinzl_coords$trna_id <- "tRNA"
+  }
+  columns <- add_base_columns(sprinzl_coords)
+  dplyr::mutate(sprinzl_coords, sprinzl_label = columns$column)
+}
+
+# Pairs and modifications at positions that the tRNA in the table doesn't have
+find_unplaced <- function(chord_df, mods, sprinzl_coords) {
+  known <- c(
+    sprinzl_coords$pos[!is.na(sprinzl_coords$sprinzl_label)],
+    charging_pos
+  )
+  pairs <- chord_df[
+    !as.numeric(chord_df$from) %in% known |
+      !as.numeric(chord_df$to) %in% known,
+  ]
+  mods <- unique(mods$pos[!mods$pos %in% known])
+  new_left_out(
+    kind = rep(
+      c("position pair", "modification"),
+      c(nrow(pairs), length(mods))
+    ),
+    trna = rep(NA_character_, nrow(pairs) + length(mods)),
+    item = c(pair_names(pairs$from, pairs$to), as.character(mods)),
+    why = rep(
+      c(
+        "Pair with a position that is not in the Sprinzl table",
+        "Modification at a position that is not in the Sprinzl table"
+      ),
+      c(nrow(pairs), length(mods))
+    )
+  )
+}
 
 #' Render a chord diagram from prepared data.
 #'
@@ -212,15 +368,28 @@ render_chord <- function(
   title,
   transparency,
   legend_labels,
-  legend_colors
+  legend_colors,
+  left_out = new_left_out(),
+  show_left_out = TRUE,
+  source = NULL
 ) {
   # Map to Sprinzl labels if coords provided
   if (!is.null(sprinzl_coords)) {
+    sprinzl_coords <- show_extra_bases(sprinzl_coords)
+    left_out <- dplyr::bind_rows(
+      left_out,
+      find_unplaced(chord_df, mods, sprinzl_coords)
+    )
     # Carry each color with its pair, because mapping drops unlabeled pairs
     chord_df$color <- chord_colors
     chord_df <- map_to_sprinzl(chord_df, sprinzl_coords)
     chord_colors <- chord_df$color
+  } else {
+    chord_df$from[chord_df$from == charging_pos] <- "charging"
+    chord_df$to[chord_df$to == charging_pos] <- "charging"
   }
+
+  inform_left_out(left_out)
 
   # Set up sectors and grid colors
   setup <- setup_chord_sectors(chord_df, sprinzl_coords)
@@ -240,6 +409,19 @@ render_chord <- function(
   )
   # Pad color matrix diagonal to match equalized adjacency matrix
   diag(col_mat) <- grDevices::rgb(1, 1, 1, alpha = 0)
+
+  # Make room for a note of several lines. circlize uses margins of 1 when they
+  # are at R's default.
+  note <- plot_note(source, left_out, show_left_out = show_left_out)
+  extra <- stringr::str_count(note %||% "", "\n")
+  if (extra > 0) {
+    margins <- graphics::par("mar")
+    on.exit(graphics::par(mar = margins), add = TRUE)
+    if (isTRUE(all.equal(margins, c(5.1, 4.1, 4.1, 2.1)))) {
+      graphics::par(mar = c(1, 1, 1, 1))
+    }
+    graphics::par(mar = graphics::par("mar") + c(0.7 * extra, 0, 0, 0))
+  }
 
   # Draw chord diagram
   circlize::circos.clear()
@@ -283,6 +465,9 @@ render_chord <- function(
   }
 
   circlize::circos.clear()
+  if (!is.null(note)) {
+    draw_chord_caption(note)
+  }
   invisible(NULL)
 }
 
@@ -299,7 +484,8 @@ map_to_sprinzl <- function(chord_df, sprinzl_coords) {
   lookup <- sprinzl_coords |>
     dplyr::select("pos", "sprinzl_label") |>
     dplyr::distinct(.data$pos, .keep_all = TRUE) |>
-    dplyr::filter(!is.na(.data$sprinzl_label))
+    dplyr::filter(!is.na(.data$sprinzl_label)) |>
+    dplyr::add_row(pos = charging_pos, sprinzl_label = "charging")
 
   chord_df$from_idx <- as.numeric(chord_df$from)
   chord_df$to_idx <- as.numeric(chord_df$to)
@@ -333,6 +519,9 @@ setup_chord_sectors <- function(chord_df, sprinzl_coords = NULL) {
 
     ordered <- order_sprinzl_positions(all_labels)
     sector_order <- levels(ordered)
+    if ("charging" %in% c(chord_df$from, chord_df$to)) {
+      sector_order <- c(sector_order, "charging")
+    }
 
     # Build region mapping for the outer ring
     region_map <- sprinzl_coords |>
@@ -360,11 +549,7 @@ setup_chord_sectors <- function(chord_df, sprinzl_coords = NULL) {
   } else {
     all_positions <- unique(c(chord_df$from, chord_df$to))
     # Sort positions numerically where possible
-    numeric_pos <- ifelse(
-      grepl("^-?[0-9.]+$", all_positions),
-      as.numeric(all_positions),
-      NA_real_
-    )
+    numeric_pos <- suppressWarnings(as.numeric(all_positions))
     sector_order <- all_positions[order(numeric_pos, all_positions)]
     grid_col <- rep("grey70", length(sector_order))
     names(grid_col) <- sector_order
@@ -454,7 +639,7 @@ add_sector_labels <- function() {
       circlize::circos.text(
         mean(xlim),
         ylim[1] + 0.1,
-        sector_name,
+        if (is_extra_column(sector_name)) "*" else sector_name,
         facing = "clockwise",
         niceFacing = TRUE,
         adj = c(0, 0.5),

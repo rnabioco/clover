@@ -395,11 +395,11 @@ test_that("chords keep their color when unlabeled pairs are dropped", {
     region = "acceptor-stem",
     residue = c("A", "C", "G", "T")
   )
-  # The first pair has no Sprinzl label, so it is dropped
+  # Position 9 is not in the table, so the first pair is dropped
   odds_data <- tibble::tibble(
-    pos1 = c(1, 1, 2),
-    pos2 = c(999, 3, 4),
-    log_odds_ratio = c(2, -2, 2),
+    pos1 = c(1, 1, 2, 3),
+    pos2 = c(9, 3, 4, 999),
+    log_odds_ratio = c(2, -2, 2, -2),
     p_value = 0.001,
     total_obs = 200
   )
@@ -414,6 +414,6 @@ test_that("chords keep their color when unlabeled pairs are dropped", {
   )
   pdf(nullfile())
   on.exit(dev.off(), add = TRUE)
-  plot_chord_or(odds_data, sprinzl_coords = sprinzl)
-  expect_equal(seen, c("1" = "#0072B2", "2" = "#D55E00"))
+  suppressMessages(plot_chord_or(odds_data, sprinzl_coords = sprinzl))
+  expect_equal(seen, c("1" = "#0072B2", "2" = "#D55E00", "3" = "#0072B2"))
 })

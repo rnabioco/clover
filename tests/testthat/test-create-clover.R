@@ -120,6 +120,46 @@ test_that("create_clover loads FASTA into metadata", {
   expect_s4_class(meta$fasta, "DNAStringSet")
 })
 
+test_that("create_clover() describes each tRNA in rowData", {
+  config_path <- clover_example("ecoli/config.yaml")
+  expect_no_warning(se <- create_clover(config_path))
+
+  rd <- SummarizedExperiment::rowData(se)
+  expect_equal(rownames(rd), rownames(se))
+  expect_equal(rd$ref, rownames(se))
+  phage <- startsWith(rd$ref, "phage-")
+  expect_equal(rd$genome, ifelse(phage, "phage", "host"))
+  expect_equal(unique(rd$bases_before), 24L)
+
+  for (type in c("charging", "bcerror", "odds_ratios")) {
+    data <- S4Vectors::metadata(se)[[type]]
+    expect_equal(sum(is.na(data$name)), 0, info = type)
+  }
+})
+
+test_that("create_clover() uses a supplied reference table", {
+  tbl <- create_reference_table(
+    clover_example("ecoli/validated.fa.gz"),
+    organism = c(host = "Escherichia coli", phage = "T4 phage")
+  )
+  path <- withr::local_tempfile(fileext = ".tsv")
+  readr::write_tsv(tbl, path)
+
+  se <- create_clover(
+    clover_example("ecoli/config.yaml"),
+    types = "charging",
+    reference_table = path
+  )
+  rd <- SummarizedExperiment::rowData(se)
+  expect_equal(rd$organism, tbl$organism[match(rd$ref, tbl$ref)])
+  expect_equal(S4Vectors::metadata(se)$reference_table, tbl)
+})
+
+test_that("read_mod_annotations is deprecated", {
+  path <- clover_example("ecoli/mod_annotations.tsv")
+  expect_snapshot(. <- read_mod_annotations(path))
+})
+
 test_that("create_clover keeps conditions right when a counts file is missing", {
   tmp <- withr::local_tempdir()
   file.copy(clover_example("ecoli"), tmp, recursive = TRUE)
@@ -141,7 +181,24 @@ test_that("create_clover keeps conditions right when a counts file is missing", 
   expect_equal(se$condition, substr(colnames(se), 7, 9))
 })
 
-test_that("read_mod_annotations is deprecated", {
-  path <- clover_example("ecoli/mod_annotations.tsv")
-  expect_snapshot(. <- read_mod_annotations(path))
+test_that("loading says when the genome of tRNAs is not known", {
+  sequences <- c(
+    "tRNA-Ala-TGC-1-1" = strrep("ACGT", 18),
+    "tRNA-Phe-GAA-1-1" = strrep("GCAT", 18),
+    "mito-tRNA-Phe-GAA" = strrep("TTAC", 18)
+  )
+  config <- local_pipeline_run(sequences)
+  expect_snapshot({
+    results <- read_pipeline_results(config, types = "charging")
+    se <- create_clover(config, types = "charging")
+  })
+  expect_equal(results$charging$genome, c(NA, NA, "mitochondrial"))
+
+  table <- tibble::tibble(
+    ref = names(sequences),
+    genome = c("nuclear", "nuclear", "mitochondrial")
+  )
+  expect_no_message(
+    create_clover(config, types = "charging", reference_table = table)
+  )
 })

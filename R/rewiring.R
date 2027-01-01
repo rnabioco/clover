@@ -54,7 +54,12 @@ prepare_rewiring_matrix <- function(data, sig_only = TRUE, value_cap = 10) {
   mat[mat > value_cap] <- value_cap
   mat[mat < -value_cap] <- -value_cap
 
-  mat
+  record_source(
+    mat,
+    as.list(get_source(data)$columns),
+    filters = if (sig_only) "Kept: significant changes",
+    from = data
+  )
 }
 
 #' Calculate rewiring scores from a ROR matrix.
@@ -89,7 +94,8 @@ calculate_rewiring_scores <- function(mat) {
     }),
     n_nonzero = rowSums(mat != 0)
   ) |>
-    dplyr::arrange(dplyr::desc(.data$euclidean_magnitude))
+    dplyr::arrange(dplyr::desc(.data$euclidean_magnitude)) |>
+    record_source(as.list(get_source(mat)$columns), from = mat)
 }
 
 #' Perform PCoA on a rewiring matrix.

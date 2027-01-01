@@ -14,7 +14,9 @@ plot_abundance_charging(
   label_size = 3,
   shorten = TRUE,
   source_col = NULL,
-  error_bars = TRUE
+  error_bars = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -43,7 +45,8 @@ both abundance and charging. Default \code{0.05}.}
 Default \code{3}.}
 
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names in
-point labels via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
+point labels, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
+would share a label keep more of their name, so each has its own.}
 
 \item{source_col}{Optional column name (string) for faceting, e.g.,
 \code{"source"} to separate host and phage tRNAs. When provided, the
@@ -52,6 +55,12 @@ column must exist in \code{deseq_res}. Default \code{NULL}.}
 \item{error_bars}{Logical; if \code{TRUE} (default), draw horizontal
 error bars for the abundance change (\code{lfcSE}) on labeled points.
 Requires an \code{lfcSE} column in \code{deseq_res}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -69,6 +78,14 @@ which \code{\link[=test_charging_diffs]{test_charging_diffs()}} calculates and \
 does not. Without them, the points show abundance changes only, and a line
 under the plot says that charging was not tested.
 }
+\section{Data shown}{
+
+Charged and uncharged read counts for each tRNA. It starts from the
+\code{charging.cpm} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 deseq_res <- tibble::tibble(
   ref = paste0("tRNA-", 1:6),

@@ -38,7 +38,7 @@
 #' Selenocysteine tRNA (SeC, anticodon UCA) is not currently
 #' supported. Its non-canonical 90-nt structure with an extended
 #' variable arm is not represented in the bundled determinant or
-#' antideterminant tables.
+#' antideterminant tables. The bundled Sprinzl coordinates do include it.
 #'
 #' @export
 #'
@@ -185,7 +185,7 @@ identity_organisms <- function() {
 #' Selenocysteine tRNA (SeC, anticodon UCA) is not currently
 #' supported. Its non-canonical 90-nt fold with an extended variable
 #' arm does not share the canonical tertiary contact set bundled
-#' here.
+#' here. The bundled Sprinzl coordinates do include it.
 #'
 #' @export
 #'
@@ -257,7 +257,7 @@ tertiary_contacts <- function(organism) {
 #'   "Saccharomyces cerevisiae",
 #'   amino_acid = "Ala"
 #' )
-#' map_identity_to_trna(elems, coords, "nuc-tRNA-Ala-AGC-1-1")
+#' map_identity_to_trna(elems, coords, "tRNA-Ala-AGC-1-1")
 map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
   coords <- sprinzl_coords[sprinzl_coords$trna_id == trna_id, ]
 
@@ -277,7 +277,19 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
   )
 
   merged$sprinzl_int <- NULL
-  merged
+
+  absent <- elements[!elements$sprinzl_int %in% coords$sprinzl_label, ]
+  left_out <- new_left_out(
+    kind = rep("identity element", nrow(absent)),
+    trna = rep(trna_id, nrow(absent)),
+    item = paste0(absent$nucleotide, absent$sprinzl_pos),
+    why = rep(
+      "Identity element at a position this tRNA doesn't have",
+      nrow(absent)
+    )
+  )
+  inform_left_out(left_out)
+  set_left_out(merged, left_out)
 }
 
 #' Plot tRNA structure with identity element overlays
@@ -294,7 +306,7 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
 #' @param sprinzl_coords A tibble of Sprinzl coordinates as returned
 #'   by [read_sprinzl_coords()].
 #' @param trna_id Character string identifying the tRNA in
-#'   `sprinzl_coords` (e.g., `"nuc-tRNA-Ala-AGC-1-1"`). If `NULL`
+#'   `sprinzl_coords` (e.g., `"tRNA-Ala-AGC-1-1"`). If `NULL`
 #'   (default), auto-detected from `trna` by converting the anticodon
 #'   to RNA (T to U) and matching the first Sprinzl entry.
 #' @param amino_acid Optional 3-letter amino acid code. If `NULL`
@@ -302,8 +314,17 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
 #' @param outline_palette Named character vector of colors keyed by
 #'   strength (`"strong"`, `"weak"`). Default uses red for strong
 #'   and blue for weak determinants.
+#' @param show_left_out Logical; if `TRUE` (default), say below the plot
+#'   what was left out. Nothing is added when nothing was left out.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
 #' @param ... Additional arguments passed to
 #'   [plot_tRNA_structure()].
+#'
+#' @section Data shown:
+#' Published identity elements, from Giegé and Eriani (2023). See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return The path to the annotated SVG file (invisibly).
 #'
@@ -325,6 +346,8 @@ plot_identity_structure <- function(
   trna_id = NULL,
   amino_acid = NULL,
   outline_palette = NULL,
+  show_left_out = TRUE,
+  source_note = NULL,
   ...
 ) {
   if (is.null(amino_acid)) {
@@ -348,14 +371,12 @@ plot_identity_structure <- function(
 
   mapped <- map_identity_to_trna(elements, sprinzl_coords, trna_id)
 
-  if (nrow(mapped) == 0) {
-    return(plot_tRNA_structure(trna, organism, ...))
-  }
-
   outlines <- dplyr::tibble(
     pos = mapped$pos,
     group = mapped$strength
-  )
+  ) |>
+    record_source(list(. = new_entry(identity_type))) |>
+    set_left_out(get_left_out(mapped))
 
   if (is.null(outline_palette)) {
     outline_palette <- c(
@@ -364,13 +385,16 @@ plot_identity_structure <- function(
     )
   }
 
-  plot_tRNA_structure(
+  output <- plot_tRNA_structure(
     trna,
     organism,
     outlines = outlines,
     outline_palette = outline_palette,
+    show_left_out = show_left_out,
+    source_note = source_note,
     ...
   )
+  invisible(output)
 }
 
 #' Plot identity elements for multiple tRNAs in a grid
@@ -391,8 +415,15 @@ plot_identity_structure <- function(
 #' @param ncol Number of columns in the panel grid. If `NULL`
 #'   (default), all tRNAs are placed in a single row.
 #' @param gap Gap in SVG units between panels. Default 20.
+#' @param source_note How much the line under the plot says about the data:
+#'   `"short"` (default), `"full"` or `"none"`. See [set_data_source()].
 #' @param ... Additional arguments passed to
 #'   [plot_identity_structure()].
+#'
+#' @section Data shown:
+#' Published identity elements, from Giegé and Eriani (2023). See
+#' [What clover reads and makes](https://rnabioco.github.io/clover/articles/data.html)
+#' for every file and calculation.
 #'
 #' @return The path to the combined SVG file (invisibly).
 #'
@@ -417,8 +448,20 @@ plot_identity_panel <- function(
   outline_palette = NULL,
   ncol = NULL,
   gap = 20,
+  source_note = NULL,
   ...
 ) {
+  source <- source_line(
+    c(
+      identity_type,
+      describe_values(data.frame(ref = trnas), "ref", "tRNA"),
+      organism
+    ),
+    details = "Outlines: bases the enzyme uses to recognize its tRNA",
+    source_note = source_note,
+    width = drawing_note_width
+  )
+
   if (is.null(outline_palette)) {
     outline_palette <- c(
       strong = "#E41A1C",
@@ -436,6 +479,7 @@ plot_identity_panel <- function(
         sprinzl_coords,
         outline_palette = outline_palette,
         position_markers = FALSE,
+        source_note = "none",
         ...
       )
     },
@@ -495,7 +539,9 @@ plot_identity_panel <- function(
   cell_h <- max(heights) + label_h
 
   total_width <- ncol * cell_w + (ncol - 1) * gap
-  total_height <- nrow * cell_h + (nrow - 1) * gap
+  # The legend has a row of its own, below any text under the drawings
+  legend_h <- 16
+  total_height <- nrow * cell_h + (nrow - 1) * gap + legend_h
 
   # Build combined SVG
   combined <- xml2::read_xml(paste0(
@@ -593,6 +639,11 @@ plot_identity_panel <- function(
     legend_x <- legend_x + 60
   }
 
+  combined <- add_structure_note(combined, source)
+  box <- strsplit(xml2::xml_attr(root, "viewBox"), " ")[[1]]
+  xml2::xml_set_attr(root, "width", box[3])
+  xml2::xml_set_attr(root, "height", box[4])
+
   if (is.null(output)) {
     output <- tempfile(fileext = ".svg")
   }
@@ -603,21 +654,26 @@ plot_identity_panel <- function(
 # Internal helpers -------------------------------------------------------------
 
 find_sprinzl_id <- function(trna, sprinzl_coords) {
-  parts <- strsplit(trna, "-")[[1]]
-  if (length(parts) >= 3) {
-    parts[3] <- chartr("T", "U", parts[3])
-  }
-  rna_name <- paste(parts, collapse = "-")
+  # Tables spell anticodons with T or U, so compare both sides in U.
+  rna_name <- anticodon_to_rna(trna)
   # The nuc- prefix and the gene-copy suffix are both optional: nuclear tables
   # may use either form, and phage IDs have no copy suffix.
   pattern <- paste0("^(nuc-)?", rna_name, "(-|$)")
 
   ids <- unique(sprinzl_coords$trna_id)
-  matches <- grep(pattern, ids, value = TRUE)
+  matches <- ids[grepl(pattern, anticodon_to_rna(ids))]
   if (length(matches) == 0) {
     return(NULL)
   }
   sort(matches)[1]
+}
+
+anticodon_to_rna <- function(x) {
+  stringr::str_replace(
+    x,
+    "(?<=tRNA-[A-Za-z0-9]{1,9}-)[ACGTUN]{3}",
+    \(anticodon) chartr("T", "U", anticodon)
+  )
 }
 
 load_cached_determinants <- function() {

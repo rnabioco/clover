@@ -288,3 +288,65 @@ test_that("map_identity_to_trna errors for missing tRNA", {
     error = TRUE
   )
 })
+
+test_that("find_sprinzl_id keeps nuclear and mitochondrial tRNAs apart", {
+  nuclear <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_global_coords.tsv.gz")
+  )["trna_id"]
+  mito <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_mito_global_coords.tsv.gz")
+  )["trna_id"]
+  both <- rbind(mito, nuclear)
+
+  expect_equal(find_sprinzl_id("tRNA-Phe-GAA", both), "tRNA-Phe-GAA-1-1")
+  expect_equal(find_sprinzl_id("mito-tRNA-Phe-GAA", both), "mito-tRNA-Phe-GAA")
+  expect_null(find_sprinzl_id("tRNA-Phe-GAA", mito))
+  expect_null(find_sprinzl_id("mito-tRNA-Phe-GAA", nuclear))
+})
+
+test_that("find_sprinzl_id accepts tables that spell anticodons with T", {
+  ids <- c("mito-tRNA-Ala-TGC", "tRNA-Ala-TGC-1-1", "tRNA-Arg-TCT")
+  mock_coords <- dplyr::tibble(trna_id = ids)
+
+  expect_equal(find_sprinzl_id("tRNA-Ala-TGC", mock_coords), ids[2])
+  expect_equal(find_sprinzl_id("tRNA-Ala-UGC", mock_coords), ids[2])
+  expect_equal(find_sprinzl_id("tRNA-Arg-TCT", mock_coords), ids[3])
+  expect_equal(find_sprinzl_id("mito-tRNA-Ala-UGC", mock_coords), ids[1])
+})
+
+test_that("the legend of a panel is below all other text", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/sacCer_global_coords.tsv.gz")
+  )
+  trnas <- utils::head(structure_trnas("Saccharomyces cerevisiae"), 4)
+  svg <- suppressMessages(plot_identity_panel(
+    trnas,
+    "Saccharomyces cerevisiae",
+    coords,
+    source_note = "none"
+  ))
+  doc <- xml2::xml_ns_strip(xml2::read_xml(svg))
+  height <- as.numeric(strsplit(xml2::xml_attr(doc, "viewBox"), " ")[[1]][4])
+  legend <- xml2::xml_find_all(doc, "./g[last()]/text")
+  expect_equal(xml2::xml_text(legend), c("strong", "weak"))
+
+  # Each drawing's height, below its label, ends above the legend's letters
+  bottoms <- vapply(
+    trnas,
+    function(trna) {
+      one <- suppressMessages(plot_identity_structure(
+        trna,
+        "Saccharomyces cerevisiae",
+        coords,
+        position_markers = FALSE,
+        source_note = "none"
+      ))
+      box <- xml2::xml_attr(xml2::read_xml(one), "viewBox")
+      as.numeric(strsplit(box, " ")[[1]][4]) + 16
+    },
+    numeric(1)
+  )
+  top <- min(as.numeric(xml2::xml_attr(legend, "y"))) - 9
+  expect_lte(max(bottoms), top)
+  expect_lte(max(as.numeric(xml2::xml_attr(legend, "y"))), height)
+})

@@ -10,7 +10,9 @@ plot_charging_ratios(
   facet_col = NULL,
   shorten = TRUE,
   point_size = 0.8,
-  point_alpha = 0.4
+  point_alpha = 0.4,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -26,12 +28,19 @@ variable (e.g., \code{"condition"}). Default \code{"condition"}.}
 \code{"strain"}). Default \code{NULL}.}
 
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names in
-the panel titles via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
+panel titles, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
+would share a label keep more of their name, so each has its own.}
 
 \item{point_size}{Numeric size for \code{\link[ggplot2:geom_jitter]{ggplot2::geom_jitter()}}. Default
 \code{0.8}.}
 
 \item{point_alpha}{Numeric alpha for jittered points. Default \code{0.4}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -40,6 +49,14 @@ A ggplot object.
 Create a box-and-jitter plot of raw charging ratios grouped by
 condition.
 }
+\section{Data shown}{
+
+Charged and uncharged read counts for each tRNA. It starts from the
+\code{charging.cpm} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 df <- tibble::tibble(
   ref = rep(paste0("tRNA-Ala-AGC-", 1:3, "-1"), each = 6),

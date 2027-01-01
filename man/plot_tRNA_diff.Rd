@@ -14,7 +14,9 @@ plot_tRNA_diff(
   modifications = NULL,
   output = NULL,
   mod_palette = NULL,
-  position_markers = TRUE
+  position_markers = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -42,6 +44,12 @@ modification short name. If \code{NULL}, uses a default palette.}
 \item{position_markers}{Logical; if \code{TRUE} (default), draw small grey
 numbers at Sprinzl positions 10, 20, 30, ... Unlike
 \code{\link[=plot_tRNA_structure]{plot_tRNA_structure()}}, these are Sprinzl labels, not sequence indices.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 The path to the annotated SVG file (invisibly).
@@ -69,6 +77,14 @@ Modifications of the query are carried onto the reference layout through
 the same Sprinzl matching. A modified query base that has no reference
 position (an insertion) cannot be drawn and is reported in a message.
 }
+\section{Data shown}{
+
+Two tRNA sequences, from tables of Sprinzl positions that come with clover.
+See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 ecoli <- read_sprinzl_coords(

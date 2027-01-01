@@ -21,6 +21,11 @@ Strips source prefixes (e.g., \verb{host-}, \verb{phage-}), the \verb{tRNA-} pre
 and the gene-copy suffix (\verb{-\\d+-\\d+}) to produce compact labels
 suitable for plot axes.
 }
+\details{
+Different tRNAs can get the same short name: \code{tRNA-Leu-CAG-1-1} and
+\code{tRNA-Leu-CAG-2-1} both become \code{Leu-CAG}. clover's plots add back the parts
+of the name that tell such tRNAs apart.
+}
 \examples{
 shorten_trna_names("host-tRNA-Ser-CGT-1-1")
 shorten_trna_names(c("phage-tRNA-Glu-TTC-2-1", "tRNA-Ala-AGC-3-1"))

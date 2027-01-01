@@ -12,7 +12,9 @@ plot_chord_ror(
   sprinzl_coords = NULL,
   mods = NULL,
   title = NULL,
-  transparency = 0.4
+  transparency = 0.4,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -40,6 +42,12 @@ as an annotation ring.}
 \item{title}{Optional plot title.}
 
 \item{transparency}{Transparency for chord colors. Default \code{0.4}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 \code{invisible(NULL)}. Called for its side effect of producing a
@@ -51,6 +59,13 @@ co-occurrence has changed between two conditions, based on the ratio of
 odds ratios (ROR). Chords are colored by direction: gained dependencies
 (positive log ROR) vs. lost dependencies (negative log ROR).
 }
+\section{Data shown}{
+
+Changes between conditions in the odds ratios of modification calls. It
+starts from the \code{odds_ratios_filtered} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 results <- read_pipeline_results(
