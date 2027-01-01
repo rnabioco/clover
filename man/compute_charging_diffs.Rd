@@ -54,6 +54,11 @@ Compare per-tRNA charging ratios (charged / total) between two
 conditions, summarizing replicates with mean and standard error and
 computing the between-condition difference with propagated SE.
 }
+\details{
+The reference must list each tRNA once. If it lists a tRNA twice, as \code{X} and
+\code{X-uncharged}, the function stops, because the reads of that tRNA are split
+between two entries.
+}
 \examples{
 config_path <- clover_example("ecoli/config.yaml")
 results <- read_pipeline_results(config_path, types = "charging")

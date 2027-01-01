@@ -32,8 +32,8 @@ test_that("read_bcerror works with new pipeline format", {
   expect_true(is.numeric(bcerr$error_rate))
   expect_true(is.numeric(bcerr$mis))
 
-  # 5 charged + 5 uncharged tRNAs in subset data
-  expect_equal(length(unique(bcerr$ref)), 10)
+  # 5 tRNAs in subset data
+  expect_equal(length(unique(bcerr$ref)), 5)
 })
 
 test_that("bundled bcerror positions are tRNA-only", {
@@ -48,7 +48,9 @@ test_that("bundled bcerror positions are tRNA-only", {
 
   for (path in paths) {
     bcerr <- read_bcerror(path)
-    seqs <- trna[sub("-uncharged$", "", bcerr$ref)]
+    expect_in(bcerr$ref, names(trna))
+    expect_equal(anyDuplicated(bcerr[c("ref", "pos")]), 0)
+    seqs <- trna[bcerr$ref]
 
     ends <- tapply(bcerr$pos, bcerr$ref, max)
     lengths <- tapply(nchar(seqs), bcerr$ref, max)
@@ -59,8 +61,7 @@ test_that("bundled bcerror positions are tRNA-only", {
     freqs <- as.matrix(bcerr[c("a_freq", "c_freq", "g_freq", "t_freq")])
     called <- c("A", "C", "G", "T")[max.col(freqs, ties.method = "first")]
     agree <- called == substr(seqs, bcerr$pos, bcerr$pos)
-    charged <- bcerr$cov > 0 & !grepl("-uncharged$", bcerr$ref)
-    expect_gt(mean(agree[charged]), 0.95)
+    expect_gt(mean(agree[bcerr$cov > 0]), 0.95)
   }
 })
 

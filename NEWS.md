@@ -1,5 +1,9 @@
 # clover 0.2.0.9000 (development version)
 
+* The bundled *E. coli* charging tables (`*.charging.cpm.tsv.gz`) and base-calling error tables (`*.bcerror.tsv.gz`) have one entry per tRNA. In clover 0.2.0 and earlier, they listed each tRNA twice, as `X` and `X-uncharged`; each entry now holds the reads of both. Charging, abundance, DESeq2 and error rate results calculated from this example change (#42).
+
+* `compute_charging_diffs()` stops when the charging table lists a tRNA twice, as `X` and `X-uncharged`, as `test_charging_diffs()` does. In clover 0.2.0 and earlier, it left out the reads on the `X-uncharged` entries without saying so. If your alignment reference lists each tRNA twice, add the counts of the two entries together first, and rerun earlier results (#42).
+
 * `identity_elements()` corrects 17 rows of the table of determinants, the bases that the enzymes charging each tRNA use to recognize it. 16 rows now give the base published in Giege & Eriani (2023): in bacteria, Gln G10, Met G2-C71, Thr C2-G71, Trp A1-U72 and G73, and Val G20; in eukaryotes, His A73, Pro C73, Trp G1-C72 and A73, and Tyr C1-G72. The 17th, position 20 of eukaryotic tRNA-Arg, now has no base, because human tRNAs have A there and yeast tRNAs have C or U. Plots don't change, because they take their letters from the tRNA sequence (#102).
 
 * `modomics_mods()` and `fetch_modomics_mods()` now give one warning for the MODOMICS sequences that match no tRNA of the same amino acid in the FASTA, instead of one warning each. The warning says how many were left out and names up to 10. The bundled *E. coli* tRNAs gave 104 warnings (#82).

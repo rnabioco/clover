@@ -14,6 +14,16 @@
       Error in `read_multi()`:
       ! `paths` must be a named character vector.
 
+# compute_charging_diffs stops when a tRNA has two entries
+
+    Code
+      compute_charging_diffs(doubled, numerator = "inf", denominator = "ctl")
+    Condition
+      Error in `compute_charging_diffs()`:
+      ! `charging_data` must have one entry per tRNA.
+      x 1 name ends in "-uncharged", such as "tRNA-Ala-AGC-1-uncharged".
+      i The reads of each tRNA are split between two entries. Add the counts of the two entries together first.
+
 # compute_charging_diffs errors when condition column missing
 
     Code
@@ -65,4 +75,5 @@
       Error in `test_charging_diffs()`:
       ! `charging_data` must have one entry per tRNA.
       x 1 name ends in "-uncharged", such as "tRNA-1-uncharged".
+      i The reads of each tRNA are split between two entries. Add the counts of the two entries together first.
 

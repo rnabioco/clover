@@ -180,6 +180,44 @@ test_that("compute_charging_diffs n_top limits rows", {
   expect_lte(nrow(result), 5)
 })
 
+test_that("compute_charging_diffs stops when a tRNA has two entries", {
+  charging <- charging_by_hand()
+  doubled <- dplyr::bind_rows(
+    charging,
+    dplyr::mutate(charging, ref = paste0(ref, "-uncharged"))
+  )
+  expect_snapshot(
+    error = TRUE,
+    compute_charging_diffs(doubled, numerator = "inf", denominator = "ctl")
+  )
+})
+
+test_that("bundled charging tables have one entry per tRNA", {
+  paths <- list.files(
+    clover_example("ecoli/summary/tables"),
+    pattern = "charging\\.cpm\\.tsv\\.gz$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  expect_length(paths, 6)
+  trna <- names(read_fasta(clover_example("ecoli/trna_only.fa.gz")))
+
+  reads <- 0
+  for (path in paths) {
+    charging <- read_charging(path)
+    expect_setequal(charging$ref, trna)
+    expect_equal(anyDuplicated(charging$ref), 0)
+    counts <- c(charging$counts_charged, charging$counts_uncharged)
+    expect_equal(
+      c(charging$cpm_charged, charging$cpm_uncharged),
+      counts / sum(counts) * 1e6
+    )
+    reads <- reads + sum(counts)
+  }
+  # Every read of the original tables is kept
+  expect_equal(reads, 6025147)
+})
+
 test_that("compute_charging_diffs errors when condition column missing", {
   charging <- tibble::tibble(
     ref = "tRNA-Ala-AGC-1",
@@ -394,13 +432,7 @@ test_that("test_charging_diffs reports the shared drop DESeq2 scales away", {
     types = "charging"
   )$charging |>
     dplyr::filter(grepl("ctl", sample_id)) |>
-    # The bundled reference lists each tRNA twice
-    dplyr::mutate(ref = sub("-uncharged$", "", ref), condition = "control") |>
-    dplyr::summarise(
-      counts_charged = sum(counts_charged),
-      counts_uncharged = sum(counts_uncharged),
-      .by = c("ref", "sample_id", "condition")
-    )
+    dplyr::mutate(condition = "control")
   # Half of the charged reads of every tRNA become uncharged
   treated <- control |>
     dplyr::mutate(
