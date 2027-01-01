@@ -31,7 +31,7 @@ R package for analyzing and visualizing nanopore tRNA sequencing data.
 
 **Repository**: https://github.com/rnabioco/clover
 **Organization**: RNA Bioscience Initiative, University of Colorado Anschutz
-**Status**: Active development (v0.2.0.9000)
+**Status**: Active development (v0.3.0)
 
 ### Purpose
 
