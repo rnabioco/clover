@@ -27,9 +27,12 @@ sample metadata as colData."><script defer data-domain="rnabioco.github.io" src=
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -68,7 +71,8 @@ sample metadata as colData.</p>
 <span>  <span class="va">config_path</span>,</span>
 <span>  types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"charging"</span>, <span class="st">"bcerror"</span>, <span class="st">"odds_ratios"</span><span class="op">)</span>,</span>
 <span>  sample_info <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  min_count <span class="op">=</span> <span class="fl">10</span></span>
+<span>  min_count <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  reference_table <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -97,13 +101,23 @@ error. Rows can be in any order, and rows for other samples are ignored.</p></dd
 <dd><p>Minimum total count across all samples for a tRNA
 to be retained in count matrices. Default <code>10</code>.</p></dd>
 
+
+<dt id="arg-reference-table">reference_table<a class="anchor" aria-label="anchor" href="#arg-reference-table"></a></dt>
+<dd><p>What each entry in the alignment reference is: a
+table from <code><a href="create_reference_table.html">create_reference_table()</a></code> or <code><a href="read_reference_table.html">read_reference_table()</a></code>, or a
+path to a saved one. If <code>NULL</code>, clover works out what it can from the
+names and the config's FASTA. <code>organism</code> is then always <code>NA</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">SummarizedExperiment::SummarizedExperiment</a> with:</p><ul><li><p><strong>assay "counts"</strong>: abundance count matrix (charged + uncharged)</p></li>
 <li><p><strong>colData</strong>: sample metadata</p></li>
-<li><p><strong>metadata</strong>: list with <code>$config</code>, <code>$charging</code>, <code>$bcerror</code>,
-<code>$odds_ratios</code>, <code>$fasta</code> as available</p></li>
+<li><p><strong>rowData</strong>: what each tRNA is, from the reference table (see
+<code><a href="create_reference_table.html">create_reference_table()</a></code> for the columns), and <code>seq_length</code>, the
+length of its entry in the FASTA, including any adapters</p></li>
+<li><p><strong>metadata</strong>: list with <code>$config</code>, <code>$reference_table</code>, <code>$charging</code>,
+<code>$bcerror</code>, <code>$odds_ratios</code>, <code>$fasta</code> as available</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -139,6 +153,60 @@ pipeline.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> wt-15-inf-01 wt-15-inf-01</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> wt-15-inf-02 wt-15-inf-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> wt-15-inf-03 wt-15-inf-03</span>
+<span class="r-in"><span><span class="fu">SummarizedExperiment</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">rowData</a></span><span class="op">(</span><span class="va">se</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> DataFrame with 190 rows and 11 columns</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                    ref               name</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                            &lt;character&gt;        &lt;character&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1            host-tRNA-Ala-GGC-1-1   tRNA-Ala-GGC-1-1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1-uncharged host-tRNA-Ala-GGC-1-..   tRNA-Ala-GGC-1-1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2            host-tRNA-Ala-GGC-1-2   tRNA-Ala-GGC-1-2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2-uncharged host-tRNA-Ala-GGC-1-..   tRNA-Ala-GGC-1-2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-TGC-1-1            host-tRNA-Ala-TGC-1-1   tRNA-Ala-TGC-1-1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ...                                                ...                ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Pro-TGG-uncharged    phage-tRNA-Pro-TGG-u.. phage-tRNA-Pro-TGG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA                  phage-tRNA-Ser-TGA phage-tRNA-Ser-TGA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA-uncharged    phage-tRNA-Ser-TGA-u.. phage-tRNA-Ser-TGA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT                  phage-tRNA-Thr-TGT phage-tRNA-Thr-TGT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT-uncharged    phage-tRNA-Thr-TGT-u.. phage-tRNA-Thr-TGT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                    organism      genome  amino_acid   anticodon</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                 &lt;character&gt; &lt;character&gt; &lt;character&gt; &lt;character&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1                    NA        host         Ala         GGC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1-uncharged          NA        host         Ala         GGC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2                    NA        host         Ala         GGC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2-uncharged          NA        host         Ala         GGC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-TGC-1-1                    NA        host         Ala         TGC</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ...                                     ...         ...         ...         ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Pro-TGG-uncharged             NA       phage         Pro         TGG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA                       NA       phage         Ser         TGA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA-uncharged             NA       phage         Ser         TGA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT                       NA       phage         Thr         TGT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT-uncharged             NA       phage         Thr         TGT</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                   reference bases_before bases_after</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                 &lt;character&gt;    &lt;integer&gt;   &lt;integer&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1               charged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1-uncharged   uncharged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2               charged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2-uncharged   uncharged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-TGC-1-1               charged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ...                                     ...          ...         ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Pro-TGG-uncharged      uncharged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA                  charged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA-uncharged      uncharged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT                  charged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT-uncharged      uncharged           24          40</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                 bounds_from seq_length</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                 &lt;character&gt;  &lt;integer&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1              sequence        140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-1-uncharged    sequence        140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2              sequence        140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-GGC-1-2-uncharged    sequence        140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> host-tRNA-Ala-TGC-1-1              sequence        140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ...                                     ...        ...</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Pro-TGG-uncharged       sequence        142</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA                 sequence        154</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Ser-TGA-uncharged       sequence        154</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT                 sequence        140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> phage-tRNA-Thr-TGT-uncharged       sequence        140</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

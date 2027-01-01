@@ -25,9 +25,12 @@ ggrepel::geom_text_repel()."><script defer data-domain="rnabioco.github.io" src=
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -69,7 +72,9 @@ ggrepel::geom_text_repel()."><script defer data-domain="rnabioco.github.io" src=
 <span>  point_size <span class="op">=</span> <span class="fl">1.5</span>,</span>
 <span>  label_size <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  sig_color <span class="op">=</span> <span class="st">"#D55E00"</span>,</span>
-<span>  nonsig_color <span class="op">=</span> <span class="st">"grey60"</span></span>
+<span>  nonsig_color <span class="op">=</span> <span class="st">"grey60"</span>,</span>
+<span>  show_left_out <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  source_note <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -115,10 +120,28 @@ Default <code>3</code>.</p></dd>
 <dd><p>Color for non-significant points. Default
 <code>"grey60"</code>.</p></dd>
 
+
+<dt id="arg-show-left-out">show_left_out<a class="anchor" aria-label="anchor" href="#arg-show-left-out"></a></dt>
+<dd><p>Logical; if <code>TRUE</code> (default), say below the plot
+what was left out. Nothing is added when nothing was left out.</p></dd>
+
+
+<dt id="arg-source-note">source_note<a class="anchor" aria-label="anchor" href="#arg-source-note"></a></dt>
+<dd><p>How much the line under the plot says about the data:
+<code>"short"</code> (default), <code>"full"</code> or <code>"none"</code>. See <code><a href="set_data_source.html">set_data_source()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A ggplot object.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="data-shown">Data shown<a class="anchor" aria-label="anchor" href="#data-shown"></a></h2>
+
+
+<p>Read counts for each tRNA, charged and uncharged together, compared with
+DESeq2. It starts from the <code>charging.cpm</code> files of the pipeline. See <a href="https://rnabioco.github.io/clover/articles/data.html">What clover reads and makes</a>
+for every file and calculation.</p>
     </div>
 
     <div class="section level2">

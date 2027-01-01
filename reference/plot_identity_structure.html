@@ -25,9 +25,12 @@ determinants are shown in red, weak determinants in blue."><script defer data-do
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -68,6 +71,8 @@ determinants are shown in red, weak determinants in blue.</p>
 <span>  trna_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  amino_acid <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  outline_palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_left_out <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  source_note <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -94,7 +99,7 @@ by <code><a href="read_sprinzl_coords.html">read_sprinzl_coords()</a></code>.</p
 
 <dt id="arg-trna-id">trna_id<a class="anchor" aria-label="anchor" href="#arg-trna-id"></a></dt>
 <dd><p>Character string identifying the tRNA in
-<code>sprinzl_coords</code> (e.g., <code>"nuc-tRNA-Ala-AGC-1-1"</code>). If <code>NULL</code>
+<code>sprinzl_coords</code> (e.g., <code>"tRNA-Ala-AGC-1-1"</code>). If <code>NULL</code>
 (default), auto-detected from <code>trna</code> by converting the anticodon
 to RNA (T to U) and matching the first Sprinzl entry.</p></dd>
 
@@ -110,6 +115,16 @@ strength (<code>"strong"</code>, <code>"weak"</code>). Default uses red for stro
 and blue for weak determinants.</p></dd>
 
 
+<dt id="arg-show-left-out">show_left_out<a class="anchor" aria-label="anchor" href="#arg-show-left-out"></a></dt>
+<dd><p>Logical; if <code>TRUE</code> (default), say below the plot
+what was left out. Nothing is added when nothing was left out.</p></dd>
+
+
+<dt id="arg-source-note">source_note<a class="anchor" aria-label="anchor" href="#arg-source-note"></a></dt>
+<dd><p>How much the line under the plot says about the data:
+<code>"short"</code> (default), <code>"full"</code> or <code>"none"</code>. See <code><a href="set_data_source.html">set_data_source()</a></code>.</p></dd>
+
+
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to
 <code><a href="plot_tRNA_structure.html">plot_tRNA_structure()</a></code>.</p></dd>
@@ -118,6 +133,14 @@ and blue for weak determinants.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The path to the annotated SVG file (invisibly).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="data-shown">Data shown<a class="anchor" aria-label="anchor" href="#data-shown"></a></h2>
+
+
+<p>Published identity elements, from Giegé and Eriani (2023). See
+<a href="https://rnabioco.github.io/clover/articles/data.html">What clover reads and makes</a>
+for every file and calculation.</p>
     </div>
 
     <div class="section level2">

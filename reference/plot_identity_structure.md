@@ -14,6 +14,8 @@ plot_identity_structure(
   trna_id = NULL,
   amino_acid = NULL,
   outline_palette = NULL,
+  show_left_out = TRUE,
+  source_note = NULL,
   ...
 )
 ```
@@ -39,9 +41,9 @@ plot_identity_structure(
 - trna_id:
 
   Character string identifying the tRNA in `sprinzl_coords` (e.g.,
-  `"nuc-tRNA-Ala-AGC-1-1"`). If `NULL` (default), auto-detected from
-  `trna` by converting the anticodon to RNA (T to U) and matching the
-  first Sprinzl entry.
+  `"tRNA-Ala-AGC-1-1"`). If `NULL` (default), auto-detected from `trna`
+  by converting the anticodon to RNA (T to U) and matching the first
+  Sprinzl entry.
 
 - amino_acid:
 
@@ -53,6 +55,17 @@ plot_identity_structure(
   Named character vector of colors keyed by strength (`"strong"`,
   `"weak"`). Default uses red for strong and blue for weak determinants.
 
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 - ...:
 
   Additional arguments passed to
@@ -61,6 +74,13 @@ plot_identity_structure(
 ## Value
 
 The path to the annotated SVG file (invisibly).
+
+## Data shown
+
+Published identity elements, from Giegé and Eriani (2023). See [What
+clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

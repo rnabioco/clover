@@ -418,4 +418,27 @@ abundance_count_matrix(results$charging)
 #> phage-tRNA-Ser-TGA-uncharged             1674         5941         7552
 #> phage-tRNA-Thr-TGT                        550          796         1799
 #> phage-tRNA-Thr-TGT-uncharged             2736         6123         7923
+#> attr(,"clover_source")
+#> attr(,"clover_source")$columns
+#> attr(,"clover_source")$columns$.
+#> attr(,"clover_source")$columns$.$type
+#> [1] "read counts"
+#> 
+#> attr(,"clover_source")$columns$.$quantity
+#> [1] "read counts"
+#> 
+#> attr(,"clover_source")$columns$.$compared
+#> NULL
+#> 
+#> 
+#> 
+#> attr(,"clover_source")$filters
+#> [1] "Kept: tRNAs with at least 10 reads in all"
+#> 
+#> attr(,"clover_source")$pipeline
+#> NULL
+#> 
+#> attr(,"clover_source")$rows
+#> [1] 190
+#> 
 ```

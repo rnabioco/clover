@@ -12,7 +12,8 @@ create_clover(
   config_path,
   types = c("charging", "bcerror", "odds_ratios"),
   sample_info = NULL,
-  min_count = 10
+  min_count = 10,
+  reference_table = NULL
 )
 ```
 
@@ -41,6 +42,15 @@ create_clover(
   Minimum total count across all samples for a tRNA to be retained in
   count matrices. Default `10`.
 
+- reference_table:
+
+  What each entry in the alignment reference is: a table from
+  [`create_reference_table()`](https://rnabioco.github.io/clover/reference/create_reference_table.md)
+  or
+  [`read_reference_table()`](https://rnabioco.github.io/clover/reference/read_reference_table.md),
+  or a path to a saved one. If `NULL`, clover works out what it can from
+  the names and the config's FASTA. `organism` is then always `NA`.
+
 ## Value
 
 A
@@ -51,8 +61,13 @@ with:
 
 - **colData**: sample metadata
 
-- **metadata**: list with `$config`, `$charging`, `$bcerror`,
-  `$odds_ratios`, `$fasta` as available
+- **rowData**: what each tRNA is, from the reference table (see
+  [`create_reference_table()`](https://rnabioco.github.io/clover/reference/create_reference_table.md)
+  for the columns), and `seq_length`, the length of its entry in the
+  FASTA, including any adapters
+
+- **metadata**: list with `$config`, `$reference_table`, `$charging`,
+  `$bcerror`, `$odds_ratios`, `$fasta` as available
 
 ## Details
 
@@ -90,4 +105,58 @@ SummarizedExperiment::colData(se)
 #> wt-15-inf-01 wt-15-inf-01
 #> wt-15-inf-02 wt-15-inf-02
 #> wt-15-inf-03 wt-15-inf-03
+SummarizedExperiment::rowData(se)
+#> DataFrame with 190 rows and 11 columns
+#>                                                    ref               name
+#>                                            <character>        <character>
+#> host-tRNA-Ala-GGC-1-1            host-tRNA-Ala-GGC-1-1   tRNA-Ala-GGC-1-1
+#> host-tRNA-Ala-GGC-1-1-uncharged host-tRNA-Ala-GGC-1-..   tRNA-Ala-GGC-1-1
+#> host-tRNA-Ala-GGC-1-2            host-tRNA-Ala-GGC-1-2   tRNA-Ala-GGC-1-2
+#> host-tRNA-Ala-GGC-1-2-uncharged host-tRNA-Ala-GGC-1-..   tRNA-Ala-GGC-1-2
+#> host-tRNA-Ala-TGC-1-1            host-tRNA-Ala-TGC-1-1   tRNA-Ala-TGC-1-1
+#> ...                                                ...                ...
+#> phage-tRNA-Pro-TGG-uncharged    phage-tRNA-Pro-TGG-u.. phage-tRNA-Pro-TGG
+#> phage-tRNA-Ser-TGA                  phage-tRNA-Ser-TGA phage-tRNA-Ser-TGA
+#> phage-tRNA-Ser-TGA-uncharged    phage-tRNA-Ser-TGA-u.. phage-tRNA-Ser-TGA
+#> phage-tRNA-Thr-TGT                  phage-tRNA-Thr-TGT phage-tRNA-Thr-TGT
+#> phage-tRNA-Thr-TGT-uncharged    phage-tRNA-Thr-TGT-u.. phage-tRNA-Thr-TGT
+#>                                    organism      genome  amino_acid   anticodon
+#>                                 <character> <character> <character> <character>
+#> host-tRNA-Ala-GGC-1-1                    NA        host         Ala         GGC
+#> host-tRNA-Ala-GGC-1-1-uncharged          NA        host         Ala         GGC
+#> host-tRNA-Ala-GGC-1-2                    NA        host         Ala         GGC
+#> host-tRNA-Ala-GGC-1-2-uncharged          NA        host         Ala         GGC
+#> host-tRNA-Ala-TGC-1-1                    NA        host         Ala         TGC
+#> ...                                     ...         ...         ...         ...
+#> phage-tRNA-Pro-TGG-uncharged             NA       phage         Pro         TGG
+#> phage-tRNA-Ser-TGA                       NA       phage         Ser         TGA
+#> phage-tRNA-Ser-TGA-uncharged             NA       phage         Ser         TGA
+#> phage-tRNA-Thr-TGT                       NA       phage         Thr         TGT
+#> phage-tRNA-Thr-TGT-uncharged             NA       phage         Thr         TGT
+#>                                   reference bases_before bases_after
+#>                                 <character>    <integer>   <integer>
+#> host-tRNA-Ala-GGC-1-1               charged           24          40
+#> host-tRNA-Ala-GGC-1-1-uncharged   uncharged           24          40
+#> host-tRNA-Ala-GGC-1-2               charged           24          40
+#> host-tRNA-Ala-GGC-1-2-uncharged   uncharged           24          40
+#> host-tRNA-Ala-TGC-1-1               charged           24          40
+#> ...                                     ...          ...         ...
+#> phage-tRNA-Pro-TGG-uncharged      uncharged           24          40
+#> phage-tRNA-Ser-TGA                  charged           24          40
+#> phage-tRNA-Ser-TGA-uncharged      uncharged           24          40
+#> phage-tRNA-Thr-TGT                  charged           24          40
+#> phage-tRNA-Thr-TGT-uncharged      uncharged           24          40
+#>                                 bounds_from seq_length
+#>                                 <character>  <integer>
+#> host-tRNA-Ala-GGC-1-1              sequence        140
+#> host-tRNA-Ala-GGC-1-1-uncharged    sequence        140
+#> host-tRNA-Ala-GGC-1-2              sequence        140
+#> host-tRNA-Ala-GGC-1-2-uncharged    sequence        140
+#> host-tRNA-Ala-TGC-1-1              sequence        140
+#> ...                                     ...        ...
+#> phage-tRNA-Pro-TGG-uncharged       sequence        142
+#> phage-tRNA-Ser-TGA                 sequence        154
+#> phage-tRNA-Ser-TGA-uncharged       sequence        154
+#> phage-tRNA-Thr-TGT                 sequence        140
+#> phage-tRNA-Thr-TGT-uncharged       sequence        140
 ```

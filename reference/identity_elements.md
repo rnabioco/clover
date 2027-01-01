@@ -71,7 +71,8 @@ A tibble with columns:
 
 Selenocysteine tRNA (SeC, anticodon UCA) is not currently supported. Its
 non-canonical 90-nt structure with an extended variable arm is not
-represented in the bundled determinant or antideterminant tables.
+represented in the bundled determinant or antideterminant tables. The
+bundled Sprinzl coordinates do include it.
 
 ## References
 

@@ -31,7 +31,6 @@ The bundled RDS contains pre-summarized bcerror data comparing wild-type
 
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
 bcerror_summary <- bcerror_rds$bcerror_summary
-bcerror_charged <- bcerror_rds$bcerror_charged
 ```
 
 Compute the per-position delta (wt minus TruB-del). Positive values mean
@@ -80,7 +79,7 @@ heatmap_data <- prep_mod_heatmap(
 heatmap_data
 #> # A tibble: 795 × 10
 #>    ref     pos     tb     wt    delta trna_id sprinzl_label global_index has_mod
-#>    <chr> <dbl>  <dbl>  <dbl>    <dbl> <chr>   <fct>                <dbl> <lgl>  
+#>    <chr> <int>  <dbl>  <dbl>    <dbl> <chr>   <fct>                <dbl> <lgl>  
 #>  1 tRNA…     1 0.0334 0.0405  7.11e-3 tRNA-A… 1                        1 FALSE  
 #>  2 tRNA…     2 0.0660 0.0896  2.36e-2 tRNA-A… 2                        2 FALSE  
 #>  3 tRNA…     3 0.0587 0.0809  2.21e-2 tRNA-A… 3                        3 FALSE  
@@ -539,7 +538,7 @@ per-position summaries from `modkit pileup`.
 ### From modkit extract (per-read calls)
 
 [`summarize_mod_calls()`](https://rnabioco.github.io/clover/reference/summarize_mod_calls.md)
-reads a `mod_calls.tsv.gz` file (from `modkit extract --call-code`) and
+reads a `mod_calls.tsv.gz` file (from `modkit extract calls`) and
 computes per-position modification frequency — the proportion of reads
 carrying a non-canonical base call at each position.
 

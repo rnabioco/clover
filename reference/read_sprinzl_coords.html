@@ -25,9 +25,12 @@ numbering, structural region, and alignment column."><script defer data-domain="
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +77,7 @@ numbering, structural region, and alignment column.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with columns:</p><ul><li><p><code>trna_id</code>: tRNA identifier (e.g., <code>nuc-tRNA-Ala-AGC-1-1</code>)</p></li>
+    <p>A tibble with columns:</p><ul><li><p><code>trna_id</code>: tRNA identifier (e.g., <code>tRNA-Ala-AGC-1-1</code>)</p></li>
 <li><p><code>pos</code>: 1-based position in tRNA body</p></li>
 <li><p><code>sprinzl_label</code>: Sprinzl position (character: "1", "20a", "e11", etc.)</p></li>
 <li><p><code>global_index</code>: alignment column. The same Sprinzl label can have
@@ -84,11 +87,16 @@ different values in different tRNAs, so compare tRNAs by
 <li><p><code>residue</code>: reference nucleotide</p></li>
 </ul></div>
     <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The bundled <em>E. coli</em>, T4 and T5 files are made by
-<code>data-raw/sprinzl.R</code>, which aligns tRNAs to a tRNAscan-SE covariance
-model with Infernal. The bundled yeast files come from
-<a href="https://github.com/lkwhite/tRNAs-in-space" class="external-link">tRNAs-in-space</a>.</p>
+    <h2 id="bundled-files">Bundled files<a class="anchor" aria-label="anchor" href="#bundled-files"></a></h2>
+
+
+<p>Open a file with <code>clover_example("sprinzl/&lt;file&gt;_global_coords.tsv.gz")</code>.</p><table class="table table"><tr><td>File</td><td>tRNAs</td><td>Status</td></tr><tr><td><code>ecoliK12</code></td><td><em>E. coli</em></td><td></td></tr><tr><td><code>phageT4</code>, <code>phageT5</code></td><td>T4 and T5 phage</td><td></td></tr><tr><td><code>hg38</code></td><td>432 human nuclear</td><td></td></tr><tr><td><code>sacCer</code></td><td>275 budding yeast nuclear</td><td></td></tr><tr><td><code>dm6</code></td><td>290 fly nuclear</td><td></td></tr><tr><td><code>hg38_mito</code></td><td>22 human mitochondrial</td><td>draft</td></tr><tr><td><code>sacCer_mito_draft</code></td><td>24 budding yeast mitochondrial</td><td>draft</td></tr><tr><td><code>dm6_mito_draft</code></td><td>22 fly mitochondrial</td><td>draft</td></tr><tr><td><code>sacCer_mito</code></td><td>18 budding yeast mitochondrial</td><td>older</td></tr></table><p>All but the last are made by aligning each tRNA to a tRNAscan-SE covariance
+model with Infernal. Nuclear sequences come from GtRNAdb. Positions in the
+draft files may change, because the choice of models is not final.</p>
+<p>For yeast mitochondrial tRNAs, use <code>sacCer_mito_draft</code>. The older file comes
+from <a href="https://github.com/lkwhite/tRNAs-in-space" class="external-link">tRNAs-in-space</a>. It lacks
+the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
+of its positions are shifted by a base or two.</p>
     </div>
 
     <div class="section level2">
@@ -96,20 +104,20 @@ model with Infernal. The bundled yeast files come from
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="clover_example.html">clover_example</a></span><span class="op">(</span><span class="st">"sprinzl/sacCer_global_coords.tsv.gz"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu">read_sprinzl_coords</span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">coords</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 19,967 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    trna_id                pos sprinzl_label global_index region        residue</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> nuc-tRNA-Ala-AGC-1-1     1 1                        1 acceptor-stem G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> nuc-tRNA-Ala-AGC-1-1     2 2                        2 acceptor-stem G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> nuc-tRNA-Ala-AGC-1-1     3 3                        3 acceptor-stem G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> nuc-tRNA-Ala-AGC-1-1     4 4                        4 acceptor-stem C      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> nuc-tRNA-Ala-AGC-1-1     5 5                        5 acceptor-stem G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> nuc-tRNA-Ala-AGC-1-1     6 6                        6 acceptor-stem T      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> nuc-tRNA-Ala-AGC-1-1     7 7                        8 acceptor-stem G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> nuc-tRNA-Ala-AGC-1-1     8 8                        9 unknown       T      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> nuc-tRNA-Ala-AGC-1-1     9 9                       10 unknown       G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> nuc-tRNA-Ala-AGC-1-1    10 10                      11 D-stem        G      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 19,957 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 21,196 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    trna_id            pos sprinzl_label global_index region        residue</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> tRNA-Ala-AGC-1-1     1 1                        1 acceptor-stem G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> tRNA-Ala-AGC-1-1     2 2                        2 acceptor-stem G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> tRNA-Ala-AGC-1-1     3 3                        3 acceptor-stem G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> tRNA-Ala-AGC-1-1     4 4                        4 acceptor-stem C      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> tRNA-Ala-AGC-1-1     5 5                        5 acceptor-stem G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> tRNA-Ala-AGC-1-1     6 6                        6 acceptor-stem T      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> tRNA-Ala-AGC-1-1     7 7                        7 acceptor-stem G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> tRNA-Ala-AGC-1-1     8 8                        8 unknown       T      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> tRNA-Ala-AGC-1-1     9 9                        9 unknown       G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> tRNA-Ala-AGC-1-1    10 10                      10 D-stem        G      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 21,186 more rows</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

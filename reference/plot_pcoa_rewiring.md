@@ -14,7 +14,9 @@ plot_pcoa_rewiring(
   pcoa_result,
   rewiring_scores,
   title = "PCoA of tRNA rewiring",
-  n_label = 10
+  n_label = 10,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -41,9 +43,28 @@ plot_pcoa_rewiring(
 
   Number of top isodecoders to label. Default `10`.
 
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 ## Value
 
 A ggplot object.
+
+## Data shown
+
+Changes between conditions in the odds ratios of modification calls. It
+starts from the `odds_ratios_filtered` files of the pipeline. See [What
+clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

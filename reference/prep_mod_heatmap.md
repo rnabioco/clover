@@ -15,7 +15,8 @@ prep_mod_heatmap(
   sprinzl_coords,
   mods = NULL,
   strip_prefix = "^host-",
-  shorten_labels = TRUE
+  shorten_labels = TRUE,
+  bases = c("auto", "standard", "all")
 )
 ```
 
@@ -57,6 +58,17 @@ prep_mod_heatmap(
 
   Logical; if `TRUE` (default), create a `trna_label` column with
   shortened names (e.g., `"tRNA-Glu-TTC-1-1"` becomes `"Glu-TTC"`).
+  tRNAs in `data` that would share a label keep more of their name, so
+  each has its own.
+
+- bases:
+
+  Which bases to show. Some tRNAs have bases that Sprinzl numbering has
+  no number for. `"standard"` leaves them out and names them in a
+  message. `"all"` gives each its own column beside the base it follows,
+  named like `"20b+1"`. Two tRNAs in the same such column both have an
+  extra base there, but the two bases may not match. `"auto"` (default)
+  shows all bases when every tRNA is for the same amino acid.
 
 ## Value
 
@@ -76,9 +88,11 @@ sprinzl <- read_sprinzl_coords(
   clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
 )
 prep_mod_heatmap(bcerror_delta, sprinzl_coords = sprinzl)
+#> ! Not shown: 1 base in 1 tRNA
+#> • Base with no Sprinzl number: tRNA-Ser-GCT-1-1 A57
 #> # A tibble: 795 × 9
 #>    ref             pos     tb     wt    delta trna_id sprinzl_label global_index
-#>    <chr>         <dbl>  <dbl>  <dbl>    <dbl> <chr>   <fct>                <dbl>
+#>    <chr>         <int>  <dbl>  <dbl>    <dbl> <chr>   <fct>                <dbl>
 #>  1 tRNA-Asn-GTT…     1 0.0334 0.0405  7.11e-3 tRNA-A… 1                        1
 #>  2 tRNA-Asn-GTT…     2 0.0660 0.0896  2.36e-2 tRNA-A… 2                        2
 #>  3 tRNA-Asn-GTT…     3 0.0587 0.0809  2.21e-2 tRNA-A… 3                        3

@@ -21,9 +21,12 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -87,7 +90,7 @@
 </ol></div>
 <div class="section level3">
 <h3 id="data-model">Data Model<a class="anchor" aria-label="anchor" href="#data-model"></a></h3>
-<p><code><a href="reference/create_clover.html">create_clover()</a></code> returns a <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">SummarizedExperiment::SummarizedExperiment</a></code> with: - <code>counts</code>: the only assay, reads per tRNA and sample - <code>colData</code>: the sample table - <code>metadata</code>: separate tables for charging, base-calling error rates and odds ratios, plus the pipeline configuration and the reference sequences</p>
+<p><code><a href="reference/create_clover.html">create_clover()</a></code> returns a <code><a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">SummarizedExperiment::SummarizedExperiment</a></code> with: - <code>counts</code>: the only assay, reads per tRNA and sample - <code>rowData</code>: what each tRNA is (name, organism, genome, amino acid, anticodon) - <code>colData</code>: the sample table - <code>metadata</code>: separate tables for charging, base-calling error rates and odds ratios, plus the pipeline configuration, the reference table and the reference sequences</p>
 <p>Modification annotations come separately from <code><a href="reference/modomics_mods.html">modomics_mods()</a></code>.</p>
 </div>
 </div>
@@ -161,6 +164,15 @@
 <span><span class="va">function_name</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">arg</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># implementation</span></span>
 <span><span class="op">}</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="plots-say-what-they-leave-out">Plots say what they leave out<a class="anchor" aria-label="anchor" href="#plots-say-what-they-leave-out"></a></h3>
+<p>A plot must never drop data silently. When a plot function cannot place a tRNA, base, modification or pair, it must:</p>
+<ol style="list-style-type: decimal"><li>List what is missing with <code>new_left_out()</code> in <code>R/left-out.R</code>, with the reason.</li>
+<li>Report it with <code>inform_left_out()</code>, or <code>add_plot_note()</code> for a ggplot, which also adds the text below the plot.</li>
+<li>Take a <code>show_left_out = TRUE</code> argument that turns the line off.</li>
+<li>Stop with an error when no tRNA name matches, instead of drawing an empty plot.</li>
+</ol><p>Look up Sprinzl positions with <code>place_bases()</code> rather than a join. Every plot says what data it shows and what it leaves out, in one text under it: build the first line with <code>source_line()</code> and add both with <code>add_plot_note()</code>. Functions that read or compare data record the source with <code>record_source()</code>. Add every new <code>plot_*()</code> function to the test “every plot says what it shows and leaves out” in <code>tests/testthat/test-left-out.R</code>, which fails until you do.</p>
 </div>
 </div>
 <div class="section level2">

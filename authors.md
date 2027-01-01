@@ -20,14 +20,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/rnabioco/clover/blob/devel/DESCRIPTION)
 
-Hesselberth J, Bilodeaux J, White L (2026). *clover: Plotting and
+Hesselberth J, Bilodeaux J, White L (2027). *clover: Plotting and
 analysis for nanopore tRNA sequencing data*. R package version
 0.2.0.9000, <https://rnabioco.github.io/clover>.
 
     @Manual{,
       title = {clover: Plotting and analysis for nanopore tRNA sequencing data},
       author = {Jay Hesselberth and Jill Bilodeaux and Laura White},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.2.0.9000},
       url = {https://rnabioco.github.io/clover},
     }

@@ -48,12 +48,12 @@ clover can make three kinds of comparison, to different degrees:
 What a user can do today depends on the organism, because each kind of
 reference data covers a different set:
 
-| Reference data in clover | *E. coli* | T4 phage | T5 phage | Yeast | Human | Fly, worm, mouse |
-|----|----|----|----|----|----|----|
-| Standard position numbers, needed for heatmaps | Yes | Yes | Yes | Yes | No | No |
-| Cloverleaf drawings | Yes | Yes | No | Yes | Yes | No |
-| Known modifications | Yes | Yes | Yes | Yes | Yes | Yes |
-| Bases that enzymes use to recognize a tRNA | Yes | No | No | Yes | Yes | No |
+| Reference data in clover | *E. coli* | T4 phage | T5 phage | Yeast | Human | Fly | Worm, mouse |
+|----|----|----|----|----|----|----|----|
+| Standard position numbers, needed for heatmaps | Yes | Yes | Yes | Yes | Yes | Yes | No |
+| Cloverleaf drawings | Yes | Yes | No | Yes | Yes | No | No |
+| Known modifications | Yes | Yes | Yes | Yes | Yes | Yes | Yes |
+| Bases that enzymes use to recognize a tRNA | Yes | No | No | Yes | Yes | No | No |
 
 ## Future goals for clover
 

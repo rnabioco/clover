@@ -12,7 +12,9 @@ plot_bcerror_profile(
   refs = NULL,
   mods = NULL,
   colors = c(ctl = "#0072B2", inf = "#D55E00"),
-  ncol = 1
+  ncol = 1,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -46,9 +48,27 @@ plot_bcerror_profile(
   [`ggplot2::facet_wrap()`](https://ggplot2.tidyverse.org/reference/facet_wrap.html).
   Default `1`.
 
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 ## Value
 
 A ggplot object.
+
+## Data shown
+
+Base-calling error at each position, averaged over replicates. It starts
+from the `bcerror` files of the pipeline. See [What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

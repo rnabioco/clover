@@ -19,7 +19,9 @@ plot_abundance_charging(
   label_size = 3,
   shorten = TRUE,
   source_col = NULL,
-  error_bars = TRUE
+  error_bars = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -70,8 +72,9 @@ plot_abundance_charging(
 
 - shorten:
 
-  Logical; if `TRUE` (default), shorten tRNA names in point labels via
-  [`shorten_trna_names()`](https://rnabioco.github.io/clover/reference/shorten_trna_names.md).
+  Logical; if `TRUE` (default), shorten tRNA names in point labels, such
+  as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that would share a label
+  keep more of their name, so each has its own.
 
 - source_col:
 
@@ -84,6 +87,17 @@ plot_abundance_charging(
   Logical; if `TRUE` (default), draw horizontal error bars for the
   abundance change (`lfcSE`) on labeled points. Requires an `lfcSE`
   column in `deseq_res`.
+
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
 
 ## Value
 
@@ -98,6 +112,13 @@ calculates and
 [`compute_charging_diffs()`](https://rnabioco.github.io/clover/reference/compute_charging_diffs.md)
 does not. Without them, the points show abundance changes only, and a
 line under the plot says that charging was not tested.
+
+## Data shown
+
+Charged and uncharged read counts for each tRNA. It starts from the
+`charging.cpm` files of the pipeline. See [What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

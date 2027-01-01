@@ -28,7 +28,9 @@ plot_mod_heatmap(
   divider_linewidth = 0.8,
   fill_name = waiver(),
   fill_breaks = waiver(),
-  caption = NULL
+  caption = NULL,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -130,9 +132,34 @@ plot_mod_heatmap(
 
   Explanatory text displayed below the plot. Default `NULL`.
 
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot how many tRNAs and
+  bases
+  [`prep_mod_heatmap()`](https://rnabioco.github.io/clover/reference/prep_mod_heatmap.md)
+  or
+  [`prep_group_heatmap()`](https://rnabioco.github.io/clover/reference/prep_group_heatmap.md)
+  left out, and put `*` beside each tRNA with bases left out. Nothing is
+  added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 ## Value
 
 A ggplot object.
+
+## Data shown
+
+Any value with one number per tRNA and position, usually a difference in
+base-calling error or in modification calls. It starts from the
+`bcerror`, `mod_calls` and `pileup` files of the pipeline. See [What
+clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

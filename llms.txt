@@ -47,6 +47,10 @@ clover provides a complete toolkit for nanopore tRNA-seq analysis:
 clover is very opinionated about file inputs and assumes that data have
 been processed by the
 [aa-tRNA-seq-pipeline](https://github.com/rnabioco/aa-tRNA-seq-pipeline).
+[What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) lists the
+files, what clover calculates from them, and the columns to supply if
+you don’t use the pipeline.
 
 ## Example
 
@@ -93,6 +97,8 @@ for a complete walkthrough.
   : Read a Snakemake pipeline configuration file.
 - [`read_pipeline_results()`](https://rnabioco.github.io/clover/reference/read_pipeline_results.md)
   : Read pipeline results for all samples.
+- [`read_reference_table()`](https://rnabioco.github.io/clover/reference/read_reference_table.md)
+  : Read a saved reference table.
 - [`read_sprinzl_coords()`](https://rnabioco.github.io/clover/reference/read_sprinzl_coords.md)
   : Read Sprinzl coordinates from a TSV file.
 
@@ -102,11 +108,25 @@ for a complete walkthrough.
   : Create a SummarizedExperiment from pipeline output.
 - [`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
   : Create a clover object from your own tables.
+- [`create_reference_table()`](https://rnabioco.github.io/clover/reference/create_reference_table.md)
+  : Describe every entry in an alignment reference.
 
 ## Analysis
 
 - [`abundance_count_matrix()`](https://rnabioco.github.io/clover/reference/abundance_count_matrix.md)
   : Build a tRNA abundance count matrix from charging data.
+- [`add_reference_info()`](https://rnabioco.github.io/clover/reference/add_reference_info.md)
+  : Add reference metadata to a table of results.
+- [`add_trna_groups()`](https://rnabioco.github.io/clover/reference/add_trna_groups.md)
+  : Add a column that groups similar tRNAs.
+- [`find_similar_trnas()`](https://rnabioco.github.io/clover/reference/find_similar_trnas.md)
+  : Find tRNAs that are nearly the same as another in the reference.
+- [`find_split_groups()`](https://rnabioco.github.io/clover/reference/find_split_groups.md)
+  : Find groups whose tRNAs change in opposite directions.
+- [`sum_trna_groups()`](https://rnabioco.github.io/clover/reference/sum_trna_groups.md)
+  : Add up charging counts within groups of tRNAs.
+- [`summarize_by_genome()`](https://rnabioco.github.io/clover/reference/summarize_by_genome.md)
+  : Summarize charging or abundance for nuclear and mitochondrial tRNAs.
 - [`aggregate_or_isodecoder()`](https://rnabioco.github.io/clover/reference/aggregate_or_isodecoder.md)
   : Aggregate odds ratios to isodecoder level.
 - [`build_coldata()`](https://rnabioco.github.io/clover/reference/build_coldata.md)
@@ -144,6 +164,9 @@ for a complete walkthrough.
 
 ## Plot
 
+- [`prep_group_heatmap()`](https://rnabioco.github.io/clover/reference/prep_group_heatmap.md)
+  : Prepare a position heatmap with one row per group of tRNAs.
+
 - [`prep_mod_heatmap()`](https://rnabioco.github.io/clover/reference/prep_mod_heatmap.md)
   :
 
@@ -155,6 +178,9 @@ for a complete walkthrough.
 
 - [`plot_bcerror_profile()`](https://rnabioco.github.io/clover/reference/plot_bcerror_profile.md)
   : Plot per-position base-calling error profiles.
+
+- [`plot_by_genome()`](https://rnabioco.github.io/clover/reference/plot_by_genome.md)
+  : Plot nuclear and mitochondrial tRNAs side by side.
 
 - [`plot_charging_diffs()`](https://rnabioco.github.io/clover/reference/plot_charging_diffs.md)
   : Plot per-tRNA charging ratio differences.
@@ -179,6 +205,9 @@ for a complete walkthrough.
 
 - [`plot_volcano()`](https://rnabioco.github.io/clover/reference/plot_volcano.md)
   : Plot a volcano plot of differential expression results.
+
+- [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md)
+  : Say where the data in a table came from
 
 ## Structure
 
@@ -272,11 +301,17 @@ for a complete walkthrough.
   for](https://rnabioco.github.io/clover/articles/purpose.md):
 - [Design principles for
   clover](https://rnabioco.github.io/clover/articles/design-principles.md):
+- [What clover reads and
+  makes](https://rnabioco.github.io/clover/articles/data.md):
+- [Worked example: human
+  tRNAs](https://rnabioco.github.io/clover/articles/human.md):
 - [Plotting modification
   heatmaps](https://rnabioco.github.io/clover/articles/heatmap.md):
 - [Modification rewiring
   analysis](https://rnabioco.github.io/clover/articles/rewiring.md):
 - [Plotting tRNA
   structures](https://rnabioco.github.io/clover/articles/structure.md):
+- [Adding a new
+  organism](https://rnabioco.github.io/clover/articles/new-organism.md):
 - [How clover numbers tRNA
   positions](https://rnabioco.github.io/clover/articles/position-numbering.md):

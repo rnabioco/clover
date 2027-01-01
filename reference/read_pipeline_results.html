@@ -25,9 +25,12 @@ as a combined tibble with a sample_id column."><script defer data-domain="rnabio
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -63,7 +66,8 @@ as a combined tibble with a <code>sample_id</code> column.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">read_pipeline_results</span><span class="op">(</span></span>
 <span>  <span class="va">config_path</span>,</span>
-<span>  types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"charging"</span>, <span class="st">"bcerror"</span>, <span class="st">"odds_ratios"</span><span class="op">)</span></span>
+<span>  types <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"charging"</span>, <span class="st">"bcerror"</span>, <span class="st">"odds_ratios"</span><span class="op">)</span>,</span>
+<span>  reference_table <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -79,11 +83,20 @@ as a combined tibble with a <code>sample_id</code> column.</p>
 <dd><p>Character vector of result types to load. Valid values:
 <code>"charging"</code>, <code>"bcerror"</code>, <code>"odds_ratios"</code>.</p></dd>
 
+
+<dt id="arg-reference-table">reference_table<a class="anchor" aria-label="anchor" href="#arg-reference-table"></a></dt>
+<dd><p>What each entry in the alignment reference is: a
+table from <code><a href="create_reference_table.html">create_reference_table()</a></code> or <code><a href="read_reference_table.html">read_reference_table()</a></code>, or a
+path to a saved one. If <code>NULL</code>, clover works out what it can from the
+names and the config's FASTA. <code>organism</code> is then always <code>NA</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A named list of tibbles, one per requested type. Each tibble
-includes a <code>sample_id</code> column identifying the source sample.</p>
+includes a <code>sample_id</code> column identifying the source sample, and the
+columns <code>name</code>, <code>organism</code>, <code>genome</code>, <code>amino_acid</code>, <code>anticodon</code> and
+<code>reference</code> from the reference table (see <code><a href="add_reference_info.html">add_reference_info()</a></code>).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -97,7 +110,7 @@ type, that element of the list is <code>NULL</code>.</p>
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu">read_pipeline_results</span><span class="op">(</span><span class="fu"><a href="clover_example.html">clover_example</a></span><span class="op">(</span><span class="st">"ecoli/config.yaml"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">results</span><span class="op">$</span><span class="va">charging</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,140 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1,140 × 12</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    sample_id    ref    counts_charged counts_uncharged cpm_charged cpm_uncharged</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> wt-15-ctl-01 host-…            174              124        270.          193.</span>
@@ -111,8 +124,10 @@ type, that element of the list is <code>NULL</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> wt-15-ctl-01 host-…           <span style="text-decoration: underline;">1</span>167             <span style="text-decoration: underline;">1</span>162       <span style="text-decoration: underline;">1</span>814.         <span style="text-decoration: underline;">1</span>806.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> wt-15-ctl-01 host-…           <span style="text-decoration: underline;">1</span>321             <span style="text-decoration: underline;">2</span>330       <span style="text-decoration: underline;">2</span>054.         <span style="text-decoration: underline;">3</span>622.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 1,130 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 6 more variables: name &lt;chr&gt;, organism &lt;chr&gt;, genome &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   amino_acid &lt;chr&gt;, anticodon &lt;chr&gt;, reference &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="va">results</span><span class="op">$</span><span class="va">odds_ratios</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5,432 × 17</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 5,432 × 23</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    sample_id    ref     pos1  pos2    n00   n01   n10   n11 total_obs odds_ratio</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> wt-15-ctl-01 host-t… 1     2      <span style="text-decoration: underline;">1</span>345    36    34     7      <span style="text-decoration: underline;">1</span>422       7.69</span>
@@ -126,8 +141,10 @@ type, that element of the list is <code>NULL</code>.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> wt-15-ctl-01 host-t… 18    45     <span style="text-decoration: underline;">1</span>006   728    73   125      <span style="text-decoration: underline;">1</span>932       2.37</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> wt-15-ctl-01 host-t… 24    25     <span style="text-decoration: underline;">1</span>852    25    73     8      <span style="text-decoration: underline;">1</span>958       8.12</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 5,422 more rows</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 7 more variables: log_odds_ratio &lt;dbl&gt;, se_log_or &lt;dbl&gt;, ci_lower &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ci_upper &lt;dbl&gt;, fisher_or &lt;dbl&gt;, p_value &lt;dbl&gt;, p_adjusted &lt;dbl&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 13 more variables: log_odds_ratio &lt;dbl&gt;, se_log_or &lt;dbl&gt;, ci_lower &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   ci_upper &lt;dbl&gt;, fisher_or &lt;dbl&gt;, p_value &lt;dbl&gt;, p_adjusted &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   name &lt;chr&gt;, organism &lt;chr&gt;, genome &lt;chr&gt;, amino_acid &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   anticodon &lt;chr&gt;, reference &lt;chr&gt;</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

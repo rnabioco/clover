@@ -26,6 +26,12 @@ shorten_trna_names(x, strip_prefix = "^(host|phage)-")
 Character vector of shortened names (e.g., `"host-tRNA-Ser-CGT-1-1"`
 becomes `"Ser-CGT"`).
 
+## Details
+
+Different tRNAs can get the same short name: `tRNA-Leu-CAG-1-1` and
+`tRNA-Leu-CAG-2-1` both become `Leu-CAG`. clover's plots add back the
+parts of the name that tell such tRNAs apart.
+
 ## Examples
 
 ``` r

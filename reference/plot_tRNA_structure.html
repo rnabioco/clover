@@ -29,9 +29,12 @@ linkages are drawn as Bezier curve arcs between position pairs."><script defer d
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -78,7 +81,9 @@ linkages are drawn as Bezier curve arcs between position pairs.</p>
 <span>  outline_palette <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  text_colors <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  position_markers <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  linkage_palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#0072B2"</span>, <span class="st">"#D55E00"</span><span class="op">)</span></span>
+<span>  linkage_palette <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#0072B2"</span>, <span class="st">"#D55E00"</span><span class="op">)</span>,</span>
+<span>  show_left_out <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  source_note <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -101,7 +106,7 @@ available tRNAs.</p></dd>
 <dd><p>A tibble with columns <code>pos</code> (1-based
 position in the tRNA sequence) and <code>mod1</code> (short modification
 name, e.g., <code>"m1A"</code>). Output of <code><a href="modomics_mods.html">modomics_mods()</a></code> works
-directly after filtering to the tRNA of interest.</p></dd>
+directly. If it has a <code>ref</code> column with tRNA names, see "Gene copies".</p></dd>
 
 
 <dt id="arg-outlines">outlines<a class="anchor" aria-label="anchor" href="#arg-outlines"></a></dt>
@@ -153,10 +158,43 @@ linkage values. Default <code>c("#0072B2", "#D55E00")</code> (blue for
 exclusive, vermillion for co-occurring). Stroke width encodes
 the magnitude of the value.</p></dd>
 
+
+<dt id="arg-show-left-out">show_left_out<a class="anchor" aria-label="anchor" href="#arg-show-left-out"></a></dt>
+<dd><p>Logical; if <code>TRUE</code> (default), say below the plot
+what was left out. Nothing is added when nothing was left out.</p></dd>
+
+
+<dt id="arg-source-note">source_note<a class="anchor" aria-label="anchor" href="#arg-source-note"></a></dt>
+<dd><p>How much the line under the plot says about the data:
+<code>"short"</code> (default), <code>"full"</code> or <code>"none"</code>. See <code><a href="set_data_source.html">set_data_source()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>The path to the annotated SVG file (invisibly).</p>
+    </div>
+    <div class="section level2">
+    <h2 id="gene-copies">Gene copies<a class="anchor" aria-label="anchor" href="#gene-copies"></a></h2>
+
+
+<p>A drawing shows one gene copy, such as human tRNA-Ala-AGC-1-1, and another
+copy can have more or fewer bases. When <code>modifications</code> has a <code>ref</code> column,
+clover moves each modification of another copy to the base with the same
+Sprinzl position on the drawing, and says so in a message. It skips the
+modifications of other tRNAs, such as tRNA-Phe-GAA. It also leaves out, and
+names, a modification when:</p><ul><li><p>clover has no Sprinzl positions for that gene copy.</p></li>
+<li><p>the drawing has no base at that Sprinzl position, or a different base.</p></li>
+</ul><p>Rows whose <code>ref</code> is <code>NA</code>, and names that don't look like tRNA-Ala-AGC, are
+drawn at <code>pos</code> as given.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="data-shown">Data shown<a class="anchor" aria-label="anchor" href="#data-shown"></a></h2>
+
+
+<p>A drawing that comes with clover. The marks on it are the tables you give:
+known modifications from MODOMICS, or odds ratios of modification calls. It
+starts from the <code>odds_ratios_filtered</code> files of the pipeline. See <a href="https://rnabioco.github.io/clover/articles/data.html">What clover reads and makes</a>
+for every file and calculation.</p>
     </div>
 
     <div class="section level2">

@@ -18,7 +18,9 @@ plot_tRNA_diff(
   modifications = NULL,
   output = NULL,
   mod_palette = NULL,
-  position_markers = TRUE
+  position_markers = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -66,6 +68,17 @@ plot_tRNA_diff(
   [`plot_tRNA_structure()`](https://rnabioco.github.io/clover/reference/plot_tRNA_structure.md),
   these are Sprinzl labels, not sequence indices.
 
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 ## Value
 
 The path to the annotated SVG file (invisibly).
@@ -88,6 +101,13 @@ Nothing in the reference layout moves; bases that match are drawn as in
 Modifications of the query are carried onto the reference layout through
 the same Sprinzl matching. A modified query base that has no reference
 position (an insertion) cannot be drawn and is reported in a message.
+
+## Data shown
+
+Two tRNA sequences, from tables of Sprinzl positions that come with
+clover. See [What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

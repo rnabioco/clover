@@ -80,10 +80,11 @@ make to existing code. The reason for each one is in
 [`create_clover()`](https://rnabioco.github.io/clover/reference/create_clover.md)
 returns a
 [`SummarizedExperiment::SummarizedExperiment`](https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html)
-with: - `counts`: the only assay, reads per tRNA and sample - `colData`:
-the sample table - `metadata`: separate tables for charging,
+with: - `counts`: the only assay, reads per tRNA and sample - `rowData`:
+what each tRNA is (name, organism, genome, amino acid, anticodon) -
+`colData`: the sample table - `metadata`: separate tables for charging,
 base-calling error rates and odds ratios, plus the pipeline
-configuration and the reference sequences
+configuration, the reference table and the reference sequences
 
 Modification annotations come separately from
 [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md).
@@ -154,6 +155,27 @@ function_name <- function(arg) {
   # implementation
 }
 ```
+
+### Plots say what they leave out
+
+A plot must never drop data silently. When a plot function cannot place
+a tRNA, base, modification or pair, it must:
+
+1.  List what is missing with `new_left_out()` in `R/left-out.R`, with
+    the reason.
+2.  Report it with `inform_left_out()`, or `add_plot_note()` for a
+    ggplot, which also adds the text below the plot.
+3.  Take a `show_left_out = TRUE` argument that turns the line off.
+4.  Stop with an error when no tRNA name matches, instead of drawing an
+    empty plot.
+
+Look up Sprinzl positions with `place_bases()` rather than a join. Every
+plot says what data it shows and what it leaves out, in one text under
+it: build the first line with `source_line()` and add both with
+`add_plot_note()`. Functions that read or compare data record the source
+with `record_source()`. Add every new `plot_*()` function to the test
+“every plot says what it shows and leaves out” in
+`tests/testthat/test-left-out.R`, which fails until you do.
 
 ## Dependencies
 

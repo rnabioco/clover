@@ -13,7 +13,9 @@ plot_charging_diffs(
   point_size = 2.5,
   source_col = NULL,
   label_col = "ref",
-  shorten = TRUE
+  shorten = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -42,12 +44,31 @@ plot_charging_diffs(
 
 - shorten:
 
-  Logical; if `TRUE` (default), shorten tRNA names on the y-axis via
-  [`shorten_trna_names()`](https://rnabioco.github.io/clover/reference/shorten_trna_names.md).
+  Logical; if `TRUE` (default), shorten tRNA names on the y-axis, such
+  as `"tRNA-Leu-CAG-1-1"` to `"Leu-CAG"`. tRNAs that would share a label
+  keep more of their name, so each has its own.
+
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
 
 ## Value
 
 A ggplot object.
+
+## Data shown
+
+Charged and uncharged read counts for each tRNA. It starts from the
+`charging.cpm` files of the pipeline. See [What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

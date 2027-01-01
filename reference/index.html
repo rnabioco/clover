@@ -21,9 +21,12 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/purpose.html">What clover is for</a></li>
     <li><a class="dropdown-item" href="../articles/design-principles.html">Design principles for clover</a></li>
+    <li><a class="dropdown-item" href="../articles/data.html">What clover reads and makes</a></li>
+    <li><a class="dropdown-item" href="../articles/human.html">Worked example: human tRNAs</a></li>
     <li><a class="dropdown-item" href="../articles/heatmap.html">Plotting modification heatmaps</a></li>
     <li><a class="dropdown-item" href="../articles/rewiring.html">Modification rewiring analysis</a></li>
     <li><a class="dropdown-item" href="../articles/structure.html">Plotting tRNA structures</a></li>
+    <li><a class="dropdown-item" href="../articles/new-organism.html">Adding a new organism</a></li>
     <li><a class="dropdown-item" href="../articles/position-numbering.html">How clover numbers tRNA positions</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -122,6 +125,13 @@
 
         <dt>
 
+          <code><a href="read_reference_table.html">read_reference_table()</a></code>
+
+        </dt>
+        <dd>Read a saved reference table.</dd>
+
+        <dt>
+
           <code><a href="read_sprinzl_coords.html">read_sprinzl_coords()</a></code>
 
         </dt>
@@ -149,6 +159,13 @@
 
         </dt>
         <dd>Create a clover object from your own tables.</dd>
+
+        <dt>
+
+          <code><a href="create_reference_table.html">create_reference_table()</a></code>
+
+        </dt>
+        <dd>Describe every entry in an alignment reference.</dd>
       </dl></div><div class="section level2">
       <h2 id="analysis">Analysis<a class="anchor" aria-label="anchor" href="#analysis"></a></h2>
 
@@ -165,6 +182,48 @@
 
         </dt>
         <dd>Build a tRNA abundance count matrix from charging data.</dd>
+
+        <dt>
+
+          <code><a href="add_reference_info.html">add_reference_info()</a></code>
+
+        </dt>
+        <dd>Add reference metadata to a table of results.</dd>
+
+        <dt>
+
+          <code><a href="add_trna_groups.html">add_trna_groups()</a></code>
+
+        </dt>
+        <dd>Add a column that groups similar tRNAs.</dd>
+
+        <dt>
+
+          <code><a href="find_similar_trnas.html">find_similar_trnas()</a></code>
+
+        </dt>
+        <dd>Find tRNAs that are nearly the same as another in the reference.</dd>
+
+        <dt>
+
+          <code><a href="find_split_groups.html">find_split_groups()</a></code>
+
+        </dt>
+        <dd>Find groups whose tRNAs change in opposite directions.</dd>
+
+        <dt>
+
+          <code><a href="sum_trna_groups.html">sum_trna_groups()</a></code>
+
+        </dt>
+        <dd>Add up charging counts within groups of tRNAs.</dd>
+
+        <dt>
+
+          <code><a href="summarize_by_genome.html">summarize_by_genome()</a></code>
+
+        </dt>
+        <dd>Summarize charging or abundance for nuclear and mitochondrial tRNAs.</dd>
 
         <dt>
 
@@ -296,6 +355,13 @@
 
       <dl><dt>
 
+          <code><a href="prep_group_heatmap.html">prep_group_heatmap()</a></code>
+
+        </dt>
+        <dd>Prepare a position heatmap with one row per group of tRNAs.</dd>
+
+        <dt>
+
           <code><a href="prep_mod_heatmap.html">prep_mod_heatmap()</a></code>
 
         </dt>
@@ -314,6 +380,13 @@
 
         </dt>
         <dd>Plot per-position base-calling error profiles.</dd>
+
+        <dt>
+
+          <code><a href="plot_by_genome.html">plot_by_genome()</a></code>
+
+        </dt>
+        <dd>Plot nuclear and mitochondrial tRNAs side by side.</dd>
 
         <dt>
 
@@ -370,6 +443,13 @@
 
         </dt>
         <dd>Plot a volcano plot of differential expression results.</dd>
+
+        <dt>
+
+          <code><a href="set_data_source.html">set_data_source()</a></code>
+
+        </dt>
+        <dd>Say where the data in a table came from</dd>
       </dl></div><div class="section level2">
       <h2 id="structure">Structure<a class="anchor" aria-label="anchor" href="#structure"></a></h2>
 

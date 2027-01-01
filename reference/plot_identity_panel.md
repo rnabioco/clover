@@ -15,6 +15,7 @@ plot_identity_panel(
   outline_palette = NULL,
   ncol = NULL,
   gap = 20,
+  source_note = NULL,
   ...
 )
 ```
@@ -54,6 +55,12 @@ plot_identity_panel(
 
   Gap in SVG units between panels. Default 20.
 
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 - ...:
 
   Additional arguments passed to
@@ -62,6 +69,13 @@ plot_identity_panel(
 ## Value
 
 The path to the combined SVG file (invisibly).
+
+## Data shown
+
+Published identity elements, from Giegé and Eriani (2023). See [What
+clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 

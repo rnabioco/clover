@@ -46,4 +46,17 @@ prepare_rewiring_matrix(df)
 #>          20_vs_34 34_vs_58
 #> tRNA-Ala      1.5     -0.8
 #> tRNA-Gly      0.3      2.1
+#> attr(,"clover_source")
+#> attr(,"clover_source")$columns
+#> list()
+#> 
+#> attr(,"clover_source")$filters
+#> [1] "Kept: significant changes"
+#> 
+#> attr(,"clover_source")$pipeline
+#> NULL
+#> 
+#> attr(,"clover_source")$rows
+#> [1] 2
+#> 
 ```

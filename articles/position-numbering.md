@@ -15,7 +15,7 @@ in the model.
   tRNA.
 
 This article covers the bundled *E. coli* and phage T4 tables. It does
-not cover the bundled phage T5 and yeast tables.
+not cover the bundled tables for phage T5, yeast, human and fly.
 
 ## Why the numbers matter
 

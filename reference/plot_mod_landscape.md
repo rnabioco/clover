@@ -16,7 +16,9 @@ plot_mod_landscape(
   sprinzl_col = NULL,
   mod_col = NULL,
   title = NULL,
-  heights = NULL
+  heights = NULL,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 ```
 
@@ -60,9 +62,28 @@ plot_mod_landscape(
   Numeric vector of relative panel heights. Default `NULL` (equal
   heights).
 
+- show_left_out:
+
+  Logical; if `TRUE` (default), say below the plot what was left out.
+  Nothing is added when nothing was left out.
+
+- source_note:
+
+  How much the line under the plot says about the data: `"short"`
+  (default), `"full"` or `"none"`. See
+  [`set_data_source()`](https://rnabioco.github.io/clover/reference/set_data_source.md).
+
 ## Value
 
 A patchwork object combining stacked ggplot panels.
+
+## Data shown
+
+Any values with one number per position of a tRNA, usually base-calling
+error. It starts from the `bcerror`, `mod_calls` and `pileup` files of
+the pipeline. See [What clover reads and
+makes](https://rnabioco.github.io/clover/articles/data.html) for every
+file and calculation.
 
 ## Examples
 
