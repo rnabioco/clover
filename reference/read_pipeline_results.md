@@ -54,20 +54,20 @@ result type, that element of the list is `NULL`.
 ``` r
 results <- read_pipeline_results(clover_example("ecoli/config.yaml"))
 results$charging
-#> # A tibble: 1,140 × 12
+#> # A tibble: 570 × 12
 #>    sample_id    ref    counts_charged counts_uncharged cpm_charged cpm_uncharged
 #>    <chr>        <chr>           <dbl>            <dbl>       <dbl>         <dbl>
-#>  1 wt-15-ctl-01 host-…            174              124        270.          193.
-#>  2 wt-15-ctl-01 host-…           1173             3220       1824.         5006.
-#>  3 wt-15-ctl-01 host-…            818              807       1272.         1255.
-#>  4 wt-15-ctl-01 host-…           1205             3186       1873.         4953.
-#>  5 wt-15-ctl-01 host-…            351              167        546.          260.
-#>  6 wt-15-ctl-01 host-…           1390             2395       2161.         3723.
-#>  7 wt-15-ctl-01 host-…            615              214        956.          333.
-#>  8 wt-15-ctl-01 host-…           4739            13203       7367.        20525.
-#>  9 wt-15-ctl-01 host-…           1167             1162       1814.         1806.
-#> 10 wt-15-ctl-01 host-…           1321             2330       2054.         3622.
-#> # ℹ 1,130 more rows
+#>  1 wt-15-ctl-01 host-…           1347             3344       2094.         5199.
+#>  2 wt-15-ctl-01 host-…           2023             3993       3145.         6207.
+#>  3 wt-15-ctl-01 host-…           1741             2562       2707.         3983.
+#>  4 wt-15-ctl-01 host-…           5354            13417       8323.        20858.
+#>  5 wt-15-ctl-01 host-…           2488             3492       3868.         5429.
+#>  6 wt-15-ctl-01 host-…           4899             6913       7616.        10747.
+#>  7 wt-15-ctl-01 host-…           5724             6926       8898.        10767.
+#>  8 wt-15-ctl-01 host-…           5145             9109       7998.        14161.
+#>  9 wt-15-ctl-01 host-…           5048             6778       7848.        10537.
+#> 10 wt-15-ctl-01 host-…            635             1113        987.         1730.
+#> # ℹ 560 more rows
 #> # ℹ 6 more variables: name <chr>, organism <chr>, genome <chr>,
 #> #   amino_acid <chr>, anticodon <chr>, reference <chr>
 results$odds_ratios

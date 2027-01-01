@@ -54,11 +54,11 @@ se <- create_clover(
 
 se
 #> class: SummarizedExperiment 
-#> dim: 190 6 
+#> dim: 95 6 
 #> metadata(6): config reference_table ... odds_ratios fasta
 #> assays(1): counts
-#> rownames(190): host-tRNA-Ala-GGC-1-1 host-tRNA-Ala-GGC-1-1-uncharged
-#>   ... phage-tRNA-Thr-TGT phage-tRNA-Thr-TGT-uncharged
+#> rownames(95): host-tRNA-Ala-GGC-1-1 host-tRNA-Ala-GGC-1-2 ...
+#>   phage-tRNA-Ser-TGA phage-tRNA-Thr-TGT
 #> rowData names(11): ref name ... bounds_from seq_length
 #> colnames(6): wt-15-ctl-01 wt-15-ctl-02 ... wt-15-inf-02 wt-15-inf-03
 #> colData names(3): sample_id condition replicate
@@ -74,18 +74,18 @@ The SE object contains:
 ``` r
 
 assay(se, "counts")[1:5, ]
-#>                                 wt-15-ctl-01 wt-15-ctl-02 wt-15-ctl-03
-#> host-tRNA-Ala-GGC-1-1                    298          397          113
-#> host-tRNA-Ala-GGC-1-1-uncharged         4393         5014          883
-#> host-tRNA-Ala-GGC-1-2                   1625         1506          265
-#> host-tRNA-Ala-GGC-1-2-uncharged         4391         5130          862
-#> host-tRNA-Ala-TGC-1-1                    518          610          160
-#>                                 wt-15-inf-01 wt-15-inf-02 wt-15-inf-03
-#> host-tRNA-Ala-GGC-1-1                    189          347         1253
-#> host-tRNA-Ala-GGC-1-1-uncharged         3640         7133        12837
-#> host-tRNA-Ala-GGC-1-2                   1299         1857         4409
-#> host-tRNA-Ala-GGC-1-2-uncharged         3637         7411        12592
-#> host-tRNA-Ala-TGC-1-1                    233          553         1706
+#>                       wt-15-ctl-01 wt-15-ctl-02 wt-15-ctl-03 wt-15-inf-01
+#> host-tRNA-Ala-GGC-1-1         4691         5411          996         3829
+#> host-tRNA-Ala-GGC-1-2         6016         6636         1127         4936
+#> host-tRNA-Ala-TGC-1-1         4303         5689         1211         3234
+#> host-tRNA-Ala-TGC-1-2        18771        18074         2371        15073
+#> host-tRNA-Ala-TGC-1-3         5980         7302         1292         4483
+#>                       wt-15-inf-02 wt-15-inf-03
+#> host-tRNA-Ala-GGC-1-1         7480        14090
+#> host-tRNA-Ala-GGC-1-2         9268        17001
+#> host-tRNA-Ala-TGC-1-1         7857        14661
+#> host-tRNA-Ala-TGC-1-2        26784        46130
+#> host-tRNA-Ala-TGC-1-3        10075        19134
 colData(se)
 #> DataFrame with 6 rows and 3 columns
 #>                 sample_id   condition replicate

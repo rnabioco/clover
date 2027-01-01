@@ -2,6 +2,23 @@
 
 ## clover 0.2.0.9000 (development version)
 
+- The bundled *E. coli* charging tables (`*.charging.cpm.tsv.gz`) and
+  base-calling error tables (`*.bcerror.tsv.gz`) have one entry per
+  tRNA. In clover 0.2.0 and earlier, they listed each tRNA twice, as `X`
+  and `X-uncharged`; each entry now holds the reads of both. Charging,
+  abundance, DESeq2 and error rate results calculated from this example
+  change ([\#42](https://github.com/rnabioco/clover/issues/42)).
+
+- [`compute_charging_diffs()`](https://rnabioco.github.io/clover/reference/compute_charging_diffs.md)
+  stops when the charging table lists a tRNA twice, as `X` and
+  `X-uncharged`, as
+  [`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md)
+  does. In clover 0.2.0 and earlier, it left out the reads on the
+  `X-uncharged` entries without saying so. If your alignment reference
+  lists each tRNA twice, add the counts of the two entries together
+  first, and rerun earlier results
+  ([\#42](https://github.com/rnabioco/clover/issues/42)).
+
 - [`identity_elements()`](https://rnabioco.github.io/clover/reference/identity_elements.md)
   corrects 17 rows of the table of determinants, the bases that the
   enzymes charging each tRNA use to recognize it. 16 rows now give the

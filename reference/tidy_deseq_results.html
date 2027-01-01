@@ -125,46 +125,40 @@ available coefficients.</p>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> mean-dispersion relationship</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> final dispersion estimates</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> fitting model and testing</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>the software is identifying the data as having many outliers.</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   This dataset has 4 of 190 non-zero rows (2.1%) with large Cook's distance</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   (more than DESeq argument 'warnOutliersFraction' = 0.01, see vignette for definition).</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   You need to either identify issues with particular samples</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   (see the 'note on many outliers' in the vignette), or switch</span>
-<span class="r-wrn co"><span class="r-pr">#&gt;</span>   to a different statistical model that is more robust to outliers.</span>
 <span class="r-in"><span><span class="fu">tidy_deseq_results</span><span class="op">(</span><span class="va">dds</span>, contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"condition"</span>, <span class="st">"inf"</span>, <span class="st">"ctl"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 190 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    ref                             log2FoldChange lfcSE pvalue  padj significant</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-GGC-1-1                  -<span style="color: #BB0000;">0.236</span>  0.393  0.548 0.822 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-GGC-1-1-uncharged         0.163  0.352  0.643 0.857 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-GGC-1-2                   0.145  0.434  0.739 0.896 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-GGC-1-2-uncharged         0.166  0.360  0.645 0.857 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-1                  -<span style="color: #BB0000;">0.424</span>  0.350  0.225 0.769 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Ala-TGC-1-1-uncharged         0.084<span style="text-decoration: underline;">9</span> 0.267  0.750 0.900 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Ala-TGC-1-2                  -<span style="color: #BB0000;">0.314</span>  0.395  0.427 0.790 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Ala-TGC-1-2-uncharged         0.260  0.472  0.581 0.832 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Ala-TGC-1-3                   0.082<span style="text-decoration: underline;">3</span> 0.427  0.847 0.922 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Ala-TGC-1-3-uncharged         0.112  0.294  0.703 0.896 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 180 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 95 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ref                   log2FoldChange lfcSE pvalue  padj significant</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-GGC-1-1      0.029<span style="text-decoration: underline;">2</span>    0.286  0.919 0.949 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-GGC-1-2      0.055<span style="text-decoration: underline;">7</span>    0.327  0.865 0.923 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-TGC-1-1     -<span style="color: #BB0000;">0.074</span><span style="color: #BB0000; text-decoration: underline;">7</span>    0.175  0.670 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-TGC-1-2      0.133     0.442  0.763 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-3     -<span style="color: #BB0000;">0.000</span><span style="color: #BB0000; text-decoration: underline;">077</span><span style="color: #BB0000;">6</span> 0.263  1.000 1.000 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Arg-ACG-1-1      0.065<span style="text-decoration: underline;">3</span>    0.248  0.793 0.918 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Arg-ACG-1-2      0.052<span style="text-decoration: underline;">8</span>    0.252  0.834 0.921 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Arg-ACG-1-3      0.247     0.251  0.325 0.805 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Arg-ACG-1-4      0.092<span style="text-decoration: underline;">8</span>    0.244  0.704 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Arg-CCG-1-1      0.076<span style="text-decoration: underline;">2</span>    0.225  0.735 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 85 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># An interaction coefficient, by name</span></span></span>
 <span class="r-in"><span><span class="fu">DESeq2</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/DESeq2/man/results.html" class="external-link">resultsNames</a></span><span class="op">(</span><span class="va">dds</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "Intercept"            "condition_inf_vs_ctl"</span>
 <span class="r-in"><span><span class="fu">tidy_deseq_results</span><span class="op">(</span><span class="va">dds</span>, name <span class="op">=</span> <span class="st">"condition_inf_vs_ctl"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 190 × 6</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    ref                             log2FoldChange lfcSE pvalue  padj significant</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-GGC-1-1                  -<span style="color: #BB0000;">0.236</span>  0.393  0.548 0.822 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-GGC-1-1-uncharged         0.163  0.352  0.643 0.857 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-GGC-1-2                   0.145  0.434  0.739 0.896 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-GGC-1-2-uncharged         0.166  0.360  0.645 0.857 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-1                  -<span style="color: #BB0000;">0.424</span>  0.350  0.225 0.769 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Ala-TGC-1-1-uncharged         0.084<span style="text-decoration: underline;">9</span> 0.267  0.750 0.900 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Ala-TGC-1-2                  -<span style="color: #BB0000;">0.314</span>  0.395  0.427 0.790 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Ala-TGC-1-2-uncharged         0.260  0.472  0.581 0.832 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Ala-TGC-1-3                   0.082<span style="text-decoration: underline;">3</span> 0.427  0.847 0.922 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Ala-TGC-1-3-uncharged         0.112  0.294  0.703 0.896 FALSE      </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 180 more rows</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 95 × 6</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    ref                   log2FoldChange lfcSE pvalue  padj significant</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;lgl&gt;</span>      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 1</span> host-tRNA-Ala-GGC-1-1      0.029<span style="text-decoration: underline;">2</span>    0.286  0.919 0.949 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 2</span> host-tRNA-Ala-GGC-1-2      0.055<span style="text-decoration: underline;">7</span>    0.327  0.865 0.923 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 3</span> host-tRNA-Ala-TGC-1-1     -<span style="color: #BB0000;">0.074</span><span style="color: #BB0000; text-decoration: underline;">7</span>    0.175  0.670 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 4</span> host-tRNA-Ala-TGC-1-2      0.133     0.442  0.763 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 5</span> host-tRNA-Ala-TGC-1-3     -<span style="color: #BB0000;">0.000</span><span style="color: #BB0000; text-decoration: underline;">077</span><span style="color: #BB0000;">6</span> 0.263  1.000 1.000 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 6</span> host-tRNA-Arg-ACG-1-1      0.065<span style="text-decoration: underline;">3</span>    0.248  0.793 0.918 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 7</span> host-tRNA-Arg-ACG-1-2      0.052<span style="text-decoration: underline;">8</span>    0.252  0.834 0.921 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 8</span> host-tRNA-Arg-ACG-1-3      0.247     0.251  0.325 0.805 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;"> 9</span> host-tRNA-Arg-ACG-1-4      0.092<span style="text-decoration: underline;">8</span>    0.244  0.704 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">10</span> host-tRNA-Arg-CCG-1-1      0.076<span style="text-decoration: underline;">2</span>    0.225  0.735 0.916 FALSE      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 85 more rows</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

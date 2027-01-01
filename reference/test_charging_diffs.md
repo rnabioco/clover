@@ -131,17 +131,10 @@ results <- read_pipeline_results(
   clover_example("ecoli/config.yaml"),
   types = "charging"
 )
-# The example data lists each tRNA twice, so add its reads up first
-charging <- results$charging |>
-  dplyr::mutate(
-    ref = sub("-uncharged$", "", ref),
-    condition = ifelse(grepl("ctl", sample_id), "ctl", "inf")
-  ) |>
-  dplyr::summarise(
-    counts_charged = sum(counts_charged),
-    counts_uncharged = sum(counts_uncharged),
-    .by = c(ref, sample_id, condition)
-  )
+charging <- results$charging
+charging$condition <- ifelse(
+  grepl("ctl", charging$sample_id), "ctl", "inf"
+)
 res <- test_charging_diffs(
   charging,
   numerator = "inf",

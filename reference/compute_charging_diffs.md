@@ -81,6 +81,12 @@ A tibble with columns:
 
   Propagated SE: `sqrt(se_numerator^2 + se_denominator^2)`.
 
+## Details
+
+The reference must list each tRNA once. If it lists a tRNA twice, as `X`
+and `X-uncharged`, the function stops, because the reads of that tRNA
+are split between two entries.
+
 ## Examples
 
 ``` r
@@ -95,19 +101,19 @@ compute_charging_diffs(
   numerator = "inf",
   denominator = "ctl"
 )
-#> # A tibble: 88 × 7
+#> # A tibble: 95 × 7
 #>    ref     ratio_numerator ratio_denominator se_numerator se_denominator    diff
 #>    <fct>             <dbl>             <dbl>        <dbl>          <dbl>   <dbl>
-#>  1 host-t…           0.552             0.581       0.0503         0.0177 -0.0282
-#>  2 host-t…           0.462             0.509       0.0550         0.0109 -0.0477
-#>  3 host-t…           0.533             0.601       0.0572         0.0383 -0.0679
-#>  4 host-t…           0.622             0.659       0.0359         0.0547 -0.0362
-#>  5 host-t…           0.447             0.521       0.0546         0.0101 -0.0748
-#>  6 host-t…           0.585             0.679       0.0641         0.0292 -0.0940
-#>  7 host-t…           0.624             0.706       0.0530         0.0465 -0.0826
-#>  8 host-t…           0.601             0.686       0.0541         0.0313 -0.0849
-#>  9 host-t…           0.594             0.705       0.0510         0.0173 -0.111 
-#> 10 host-t…           0.330             0.436       0.0491         0.0419 -0.106 
-#> # ℹ 78 more rows
+#>  1 host-t…           0.274             0.333       0.0335        0.0371  -0.0597
+#>  2 host-t…           0.300             0.360       0.0371        0.0141  -0.0593
+#>  3 host-t…           0.309             0.397       0.0398        0.0125  -0.0879
+#>  4 host-t…           0.260             0.296       0.0280        0.0112  -0.0353
+#>  5 host-t…           0.345             0.411       0.0364        0.00371 -0.0662
+#>  6 host-t…           0.268             0.376       0.0521        0.0266  -0.108 
+#>  7 host-t…           0.286             0.396       0.0519        0.0317  -0.109 
+#>  8 host-t…           0.221             0.330       0.0427        0.0301  -0.110 
+#>  9 host-t…           0.277             0.385       0.0498        0.0278  -0.108 
+#> 10 host-t…           0.244             0.320       0.0307        0.0216  -0.0759
+#> # ℹ 85 more rows
 #> # ℹ 1 more variable: se_diff <dbl>
 ```

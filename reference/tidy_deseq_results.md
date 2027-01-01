@@ -71,45 +71,39 @@ dds <- run_deseq(counts, coldata, design = ~condition)
 #> mean-dispersion relationship
 #> final dispersion estimates
 #> fitting model and testing
-#> Warning: the software is identifying the data as having many outliers.
-#>   This dataset has 4 of 190 non-zero rows (2.1%) with large Cook's distance
-#>   (more than DESeq argument 'warnOutliersFraction' = 0.01, see vignette for definition).
-#>   You need to either identify issues with particular samples
-#>   (see the 'note on many outliers' in the vignette), or switch
-#>   to a different statistical model that is more robust to outliers.
 tidy_deseq_results(dds, contrast = c("condition", "inf", "ctl"))
-#> # A tibble: 190 × 6
-#>    ref                             log2FoldChange lfcSE pvalue  padj significant
-#>    <chr>                                    <dbl> <dbl>  <dbl> <dbl> <lgl>      
-#>  1 host-tRNA-Ala-GGC-1-1                  -0.236  0.393  0.548 0.822 FALSE      
-#>  2 host-tRNA-Ala-GGC-1-1-uncharged         0.163  0.352  0.643 0.857 FALSE      
-#>  3 host-tRNA-Ala-GGC-1-2                   0.145  0.434  0.739 0.896 FALSE      
-#>  4 host-tRNA-Ala-GGC-1-2-uncharged         0.166  0.360  0.645 0.857 FALSE      
-#>  5 host-tRNA-Ala-TGC-1-1                  -0.424  0.350  0.225 0.769 FALSE      
-#>  6 host-tRNA-Ala-TGC-1-1-uncharged         0.0849 0.267  0.750 0.900 FALSE      
-#>  7 host-tRNA-Ala-TGC-1-2                  -0.314  0.395  0.427 0.790 FALSE      
-#>  8 host-tRNA-Ala-TGC-1-2-uncharged         0.260  0.472  0.581 0.832 FALSE      
-#>  9 host-tRNA-Ala-TGC-1-3                   0.0823 0.427  0.847 0.922 FALSE      
-#> 10 host-tRNA-Ala-TGC-1-3-uncharged         0.112  0.294  0.703 0.896 FALSE      
-#> # ℹ 180 more rows
+#> # A tibble: 95 × 6
+#>    ref                   log2FoldChange lfcSE pvalue  padj significant
+#>    <chr>                          <dbl> <dbl>  <dbl> <dbl> <lgl>      
+#>  1 host-tRNA-Ala-GGC-1-1      0.0292    0.286  0.919 0.949 FALSE      
+#>  2 host-tRNA-Ala-GGC-1-2      0.0557    0.327  0.865 0.923 FALSE      
+#>  3 host-tRNA-Ala-TGC-1-1     -0.0747    0.175  0.670 0.916 FALSE      
+#>  4 host-tRNA-Ala-TGC-1-2      0.133     0.442  0.763 0.916 FALSE      
+#>  5 host-tRNA-Ala-TGC-1-3     -0.0000776 0.263  1.000 1.000 FALSE      
+#>  6 host-tRNA-Arg-ACG-1-1      0.0653    0.248  0.793 0.918 FALSE      
+#>  7 host-tRNA-Arg-ACG-1-2      0.0528    0.252  0.834 0.921 FALSE      
+#>  8 host-tRNA-Arg-ACG-1-3      0.247     0.251  0.325 0.805 FALSE      
+#>  9 host-tRNA-Arg-ACG-1-4      0.0928    0.244  0.704 0.916 FALSE      
+#> 10 host-tRNA-Arg-CCG-1-1      0.0762    0.225  0.735 0.916 FALSE      
+#> # ℹ 85 more rows
 
 # An interaction coefficient, by name
 DESeq2::resultsNames(dds)
 #> [1] "Intercept"            "condition_inf_vs_ctl"
 tidy_deseq_results(dds, name = "condition_inf_vs_ctl")
-#> # A tibble: 190 × 6
-#>    ref                             log2FoldChange lfcSE pvalue  padj significant
-#>    <chr>                                    <dbl> <dbl>  <dbl> <dbl> <lgl>      
-#>  1 host-tRNA-Ala-GGC-1-1                  -0.236  0.393  0.548 0.822 FALSE      
-#>  2 host-tRNA-Ala-GGC-1-1-uncharged         0.163  0.352  0.643 0.857 FALSE      
-#>  3 host-tRNA-Ala-GGC-1-2                   0.145  0.434  0.739 0.896 FALSE      
-#>  4 host-tRNA-Ala-GGC-1-2-uncharged         0.166  0.360  0.645 0.857 FALSE      
-#>  5 host-tRNA-Ala-TGC-1-1                  -0.424  0.350  0.225 0.769 FALSE      
-#>  6 host-tRNA-Ala-TGC-1-1-uncharged         0.0849 0.267  0.750 0.900 FALSE      
-#>  7 host-tRNA-Ala-TGC-1-2                  -0.314  0.395  0.427 0.790 FALSE      
-#>  8 host-tRNA-Ala-TGC-1-2-uncharged         0.260  0.472  0.581 0.832 FALSE      
-#>  9 host-tRNA-Ala-TGC-1-3                   0.0823 0.427  0.847 0.922 FALSE      
-#> 10 host-tRNA-Ala-TGC-1-3-uncharged         0.112  0.294  0.703 0.896 FALSE      
-#> # ℹ 180 more rows
+#> # A tibble: 95 × 6
+#>    ref                   log2FoldChange lfcSE pvalue  padj significant
+#>    <chr>                          <dbl> <dbl>  <dbl> <dbl> <lgl>      
+#>  1 host-tRNA-Ala-GGC-1-1      0.0292    0.286  0.919 0.949 FALSE      
+#>  2 host-tRNA-Ala-GGC-1-2      0.0557    0.327  0.865 0.923 FALSE      
+#>  3 host-tRNA-Ala-TGC-1-1     -0.0747    0.175  0.670 0.916 FALSE      
+#>  4 host-tRNA-Ala-TGC-1-2      0.133     0.442  0.763 0.916 FALSE      
+#>  5 host-tRNA-Ala-TGC-1-3     -0.0000776 0.263  1.000 1.000 FALSE      
+#>  6 host-tRNA-Arg-ACG-1-1      0.0653    0.248  0.793 0.918 FALSE      
+#>  7 host-tRNA-Arg-ACG-1-2      0.0528    0.252  0.834 0.921 FALSE      
+#>  8 host-tRNA-Arg-ACG-1-3      0.247     0.251  0.325 0.805 FALSE      
+#>  9 host-tRNA-Arg-ACG-1-4      0.0928    0.244  0.704 0.916 FALSE      
+#> 10 host-tRNA-Arg-CCG-1-1      0.0762    0.225  0.735 0.916 FALSE      
+#> # ℹ 85 more rows
 # }
 ```

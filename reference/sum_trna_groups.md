@@ -64,20 +64,20 @@ charging <- read_pipeline_results(
   types = "charging"
 )$charging
 sum_trna_groups(charging)
-#> # A tibble: 600 × 12
+#> # A tibble: 300 × 12
 #>    sample_id    ref    counts_charged counts_uncharged cpm_charged cpm_uncharged
 #>    <chr>        <chr>           <dbl>            <dbl>       <dbl>         <dbl>
-#>  1 wt-15-ctl-01 tRNA-…            992              931       1542.        1447. 
-#>  2 wt-15-ctl-01 tRNA-…           2378             6406       3697.        9959. 
-#>  3 wt-15-ctl-01 tRNA-…           2133             1543       3316.        2399. 
-#>  4 wt-15-ctl-01 tRNA-…           7450            17928      11582.       27871. 
-#>  5 wt-15-ctl-01 tRNA-…           5249             1710       8160.        2658. 
-#>  6 wt-15-ctl-01 tRNA-…          15567            28016      24200.       43553. 
-#>  7 wt-15-ctl-01 tRNA-…            137              128        213.         199. 
-#>  8 wt-15-ctl-01 tRNA-…            498              985        774.        1531. 
-#>  9 wt-15-ctl-01 tRNA-…            141               42        219.          65.3
-#> 10 wt-15-ctl-01 tRNA-…            276              325        429.         505. 
-#> # ℹ 590 more rows
+#>  1 wt-15-ctl-01 tRNA-…           3370             7337       5239.        11406.
+#>  2 wt-15-ctl-01 tRNA-…           9583            19471      14898.        30269.
+#>  3 wt-15-ctl-01 tRNA-…          20816            29726      32360.        46212.
+#>  4 wt-15-ctl-01 tRNA-…            635             1113        987.         1730.
+#>  5 wt-15-ctl-01 tRNA-…            417              367        648.          571.
+#>  6 wt-15-ctl-01 tRNA-…           1006             1746       1564.         2714.
+#>  7 wt-15-ctl-01 tRNA-…           2640            22463       4104.        34921.
+#>  8 wt-15-ctl-01 tRNA-…          11176            15244      17374.        23698.
+#>  9 wt-15-ctl-01 tRNA-…           3019             7777       4693.        12090.
+#> 10 wt-15-ctl-01 tRNA-…           5364             8498       8339.        13211.
+#> # ℹ 290 more rows
 #> # ℹ 6 more variables: n_trnas <int>, organism <chr>, genome <chr>,
 #> #   amino_acid <chr>, anticodon <chr>, reference <chr>
 ```

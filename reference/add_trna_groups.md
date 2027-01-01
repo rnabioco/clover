@@ -71,20 +71,21 @@ grouped <- add_trna_groups(charging)
 
 # Open one group into its tRNAs
 dplyr::filter(grouped, group == "tRNA-Ala-GGC")
-#> # A tibble: 24 × 13
+#> # A tibble: 12 × 13
 #>    sample_id    ref    counts_charged counts_uncharged cpm_charged cpm_uncharged
 #>    <chr>        <chr>           <dbl>            <dbl>       <dbl>         <dbl>
-#>  1 wt-15-ctl-01 host-…            174              124        270.          193.
-#>  2 wt-15-ctl-01 host-…           1173             3220       1824.         5006.
-#>  3 wt-15-ctl-01 host-…            818              807       1272.         1255.
-#>  4 wt-15-ctl-01 host-…           1205             3186       1873.         4953.
-#>  5 wt-15-ctl-02 host-…            242              155        291.          186.
-#>  6 wt-15-ctl-02 host-…           1414             3600       1698.         4324.
-#>  7 wt-15-ctl-02 host-…            799              707        960.          849.
-#>  8 wt-15-ctl-02 host-…           1573             3557       1889.         4273.
-#>  9 wt-15-ctl-03 host-…             62               51        194.          160.
-#> 10 wt-15-ctl-03 host-…            343              540       1075.         1692.
-#> # ℹ 14 more rows
+#>  1 wt-15-ctl-01 host-…           1347             3344       2094.         5199.
+#>  2 wt-15-ctl-01 host-…           2023             3993       3145.         6207.
+#>  3 wt-15-ctl-02 host-…           1656             3755       1989.         4510.
+#>  4 wt-15-ctl-02 host-…           2372             4264       2849.         5122.
+#>  5 wt-15-ctl-03 host-…            405              591       1269.         1852.
+#>  6 wt-15-ctl-03 host-…            434              693       1360.         2172.
+#>  7 wt-15-inf-01 host-…            829             3000       1650.         5971.
+#>  8 wt-15-inf-01 host-…           1202             3734       2392.         7432.
+#>  9 wt-15-inf-02 host-…           2032             5448       1394.         3738.
+#> 10 wt-15-inf-02 host-…           2664             6604       1828.         4531.
+#> 11 wt-15-inf-03 host-…           4687             9403       2064.         4141.
+#> 12 wt-15-inf-03 host-…           6290            10711       2770.         4717.
 #> # ℹ 7 more variables: name <chr>, organism <chr>, genome <chr>,
 #> #   amino_acid <chr>, anticodon <chr>, reference <chr>, group <chr>
 ```
