@@ -32,7 +32,8 @@ read_charging <- function(path) {
     file_type = "a charging file from aa-tRNA-seq-pipeline",
     required = c("tRNA", "counts_charged", "counts_uncharged")
   ) |>
-    dplyr::rename("ref" = "tRNA")
+    dplyr::rename("ref" = "tRNA") |>
+    record_source(list(. = new_entry(read_counts_type)))
 }
 
 #' Read an odds ratios file.
@@ -93,7 +94,7 @@ read_odds_ratios <- function(path) {
   if ("tRNA" %in% names(d)) {
     d <- dplyr::rename(d, "ref" = "tRNA")
   }
-  d
+  record_source(d, list(. = new_entry("modification calls")))
 }
 
 #' Read charging CPM files for multiple samples.
@@ -159,8 +160,9 @@ read_multi <- function(paths, reader) {
     cli_abort("{.arg paths} must be a named character vector.")
   }
 
-  purrr::map(paths, reader) |>
-    dplyr::bind_rows(.id = "sample_id")
+  tables <- purrr::map(paths, reader)
+  dplyr::bind_rows(tables, .id = "sample_id") |>
+    record_source(get_source(tables[[1]])$columns)
 }
 
 # Charging ratio comparison ------------------------------------------------------
@@ -281,7 +283,20 @@ compute_charging_diffs <- function(
       se_diff = sqrt(.data[[num_se]]^2 + .data[[den_se]]^2)
     ) |>
     dplyr::filter(!is.na(.data$diff)) |>
-    dplyr::mutate(ref = forcats::fct_reorder(.data$ref, .data$diff))
+    dplyr::mutate(ref = forcats::fct_reorder(.data$ref, .data$diff)) |>
+    record_source(
+      list(
+        . = new_entry(
+          find_entry(charging_data)$type %||% read_counts_type,
+          compared = paste(numerator, "-", denominator)
+        )
+      ),
+      filters = c(
+        paste("Kept: tRNAs with at least", min_count, "reads in a sample"),
+        if (!is.null(n_top)) paste("Kept: the", n_top, "most abundant tRNAs")
+      ),
+      from = charging_data
+    )
 }
 
 # Charging test ------------------------------------------------------------------
@@ -473,7 +488,21 @@ test_charging_diffs <- function(
     relative_pvalue = relative$pvalue,
     relative_padj = relative$padj
   ) |>
-    dplyr::arrange(.data$pvalue)
+    dplyr::arrange(.data$pvalue) |>
+    record_source(
+      list(
+        . = new_entry(
+          find_entry(charging_data)$type %||% read_counts_type,
+          compared = paste(numerator, "-", denominator)
+        )
+      ),
+      filters = paste(
+        "Kept: tRNAs with at least",
+        min_count,
+        "reads in every sample"
+      ),
+      from = charging_data
+    )
 
   list(overall = overall, per_trna = per_trna)
 }

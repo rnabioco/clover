@@ -9,7 +9,9 @@ plot_charging_diffs(
   point_size = 2.5,
   source_col = NULL,
   label_col = "ref",
-  shorten = TRUE
+  shorten = TRUE,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -26,7 +28,14 @@ plot_charging_diffs(
 Default \code{"ref"}.}
 
 \item{shorten}{Logical; if \code{TRUE} (default), shorten tRNA names on
-the y-axis via \code{\link[=shorten_trna_names]{shorten_trna_names()}}.}
+the y-axis, such as \code{"tRNA-Leu-CAG-1-1"} to \code{"Leu-CAG"}. tRNAs that
+would share a label keep more of their name, so each has its own.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -36,6 +45,14 @@ Create a dot plot with error bars showing the difference in charging
 ratio between two conditions for each tRNA. Consumes the tibble
 returned by \code{\link[=compute_charging_diffs]{compute_charging_diffs()}}.
 }
+\section{Data shown}{
+
+Charged and uncharged read counts for each tRNA. It starts from the
+\code{charging.cpm} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 df <- tibble::tibble(
   ref = forcats::fct_inorder(paste0("tRNA-", 1:5)),

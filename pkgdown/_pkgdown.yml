@@ -15,12 +15,18 @@ navbar:
         href: articles/purpose.html
       - text: Design principles for clover
         href: articles/design-principles.html
+      - text: What clover reads and makes
+        href: articles/data.html
+      - text: "Worked example: human tRNAs"
+        href: articles/human.html
       - text: Plotting modification heatmaps
         href: articles/heatmap.html
       - text: Modification rewiring analysis
         href: articles/rewiring.html
       - text: Plotting tRNA structures
         href: articles/structure.html
+      - text: Adding a new organism
+        href: articles/new-organism.html
       - text: How clover numbers tRNA positions
         href: articles/position-numbering.html
 
@@ -38,6 +44,12 @@ reference:
   - title: Analysis
     contents:
     - abundance_count_matrix
+    - add_reference_info
+    - add_trna_groups
+    - find_similar_trnas
+    - find_split_groups
+    - sum_trna_groups
+    - summarize_by_genome
     - aggregate_or_isodecoder
     - build_coldata
     - calculate_rewiring_scores
@@ -58,9 +70,11 @@ reference:
 
   - title: Plot
     contents:
+    - prep_group_heatmap
     - prep_mod_heatmap
     - plot_abundance_charging
     - plot_bcerror_profile
+    - plot_by_genome
     - plot_charging_diffs
     - plot_charging_ratios
     - plot_chord_or
@@ -69,6 +83,7 @@ reference:
     - plot_mod_landscape
     - plot_pcoa_rewiring
     - plot_volcano
+    - set_data_source
 
   - title: Structure
     contents:
@@ -124,7 +139,10 @@ articles:
     contents:
     - articles/purpose
     - articles/design-principles
+    - articles/data
+    - articles/human
     - articles/heatmap
     - articles/rewiring
     - articles/structure
+    - articles/new-organism
     - articles/position-numbering

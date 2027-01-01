@@ -12,7 +12,9 @@ plot_volcano(
   point_size = 1.5,
   label_size = 3,
   sig_color = "#D55E00",
-  nonsig_color = "grey60"
+  nonsig_color = "grey60",
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -38,6 +40,12 @@ Default \code{3}.}
 
 \item{nonsig_color}{Color for non-significant points. Default
 \code{"grey60"}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -47,6 +55,13 @@ Creates a volcano plot from the tibble returned by
 \code{\link[=tidy_deseq_results]{tidy_deseq_results()}}. Significant points are labeled with
 \code{\link[ggrepel:geom_text_repel]{ggrepel::geom_text_repel()}}.
 }
+\section{Data shown}{
+
+Read counts for each tRNA, charged and uncharged together, compared with
+DESeq2. It starts from the \code{charging.cpm} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 res <- tibble::tibble(
   ref = paste0("tRNA-", 1:10),

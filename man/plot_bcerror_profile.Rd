@@ -9,7 +9,9 @@ plot_bcerror_profile(
   refs = NULL,
   mods = NULL,
   colors = c(ctl = "#0072B2", inf = "#D55E00"),
-  ncol = 1
+  ncol = 1,
+  show_left_out = TRUE,
+  source_note = NULL
 )
 }
 \arguments{
@@ -28,6 +30,12 @@ named color get one from a colorblind-friendly palette.}
 
 \item{ncol}{Number of columns for \code{\link[ggplot2:facet_wrap]{ggplot2::facet_wrap()}}. Default
 \code{1}.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 }
 \value{
 A ggplot object.
@@ -37,6 +45,14 @@ Create a line plot of per-position base-calling error rates, faceted
 by tRNA and colored by condition. Optionally overlay vertical dashed
 lines at known modification positions.
 }
+\section{Data shown}{
+
+Base-calling error at each position, averaged over replicates. It starts from
+the \code{bcerror} files of the pipeline. See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 df <- tidyr::expand_grid(
   ref = c("tRNA-Ala", "tRNA-Gly"),

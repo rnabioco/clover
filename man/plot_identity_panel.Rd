@@ -12,6 +12,7 @@ plot_identity_panel(
   outline_palette = NULL,
   ncol = NULL,
   gap = 20,
+  source_note = NULL,
   ...
 )
 }
@@ -35,6 +36,9 @@ strength. Default uses red for strong and blue for weak.}
 
 \item{gap}{Gap in SVG units between panels. Default 20.}
 
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
+
 \item{...}{Additional arguments passed to
 \code{\link[=plot_identity_structure]{plot_identity_structure()}}.}
 }
@@ -46,6 +50,13 @@ Generates a combined SVG showing tRNA cloverleaf structures
 arranged in a grid, each annotated with aminoacylation identity
 elements. Inspired by Figure 2 of Giege & Eriani (2023).
 }
+\section{Data shown}{
+
+Published identity elements, from Giegé and Eriani (2023). See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 coords <- read_sprinzl_coords(

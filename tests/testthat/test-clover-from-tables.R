@@ -36,9 +36,11 @@ test_that("a counts table gives the same counts as the pipeline's files", {
     sample_info = tables$samples
   )
 
-  expect_identical(
+  # Only the pipeline's counts carry a record of where they came from
+  expect_equal(
     SummarizedExperiment::assay(se, "counts"),
-    SummarizedExperiment::assay(pipeline, "counts")
+    SummarizedExperiment::assay(pipeline, "counts"),
+    ignore_attr = "clover_source"
   )
   expect_equal(
     SummarizedExperiment::colData(se),

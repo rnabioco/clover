@@ -45,7 +45,7 @@ determinants.
 Selenocysteine tRNA (SeC, anticodon UCA) is not currently
 supported. Its non-canonical 90-nt fold with an extended variable
 arm does not share the canonical tertiary contact set bundled
-here.
+here. The bundled Sprinzl coordinates do include it.
 }
 
 \examples{

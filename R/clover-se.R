@@ -19,12 +19,16 @@
 #'   error. Rows can be in any order, and rows for other samples are ignored.
 #' @param min_count Minimum total count across all samples for a tRNA
 #'   to be retained in count matrices. Default `10`.
+#' @inheritParams read_pipeline_results
 #'
 #' @return A [SummarizedExperiment::SummarizedExperiment] with:
 #'   - **assay "counts"**: abundance count matrix (charged + uncharged)
 #'   - **colData**: sample metadata
-#'   - **metadata**: list with `$config`, `$charging`, `$bcerror`,
-#'     `$odds_ratios`, `$fasta` as available
+#'   - **rowData**: what each tRNA is, from the reference table (see
+#'     [create_reference_table()] for the columns), and `seq_length`, the
+#'     length of its entry in the FASTA, including any adapters
+#'   - **metadata**: list with `$config`, `$reference_table`, `$charging`,
+#'     `$bcerror`, `$odds_ratios`, `$fasta` as available
 #'
 #' @seealso [create_clover_from_tables()] for data generated without the
 #'   pipeline.
@@ -35,16 +39,20 @@
 #' se <- create_clover(clover_example("ecoli/config.yaml"))
 #' SummarizedExperiment::assay(se, "counts")[1:3, ]
 #' SummarizedExperiment::colData(se)
+#' SummarizedExperiment::rowData(se)
 create_clover <- function(
   config_path,
   types = c("charging", "bcerror", "odds_ratios"),
   sample_info = NULL,
-  min_count = 10
+  min_count = 10,
+  reference_table = NULL
 ) {
   types <- match.arg(types, several.ok = TRUE)
 
   config <- read_pipeline_config(config_path)
-  results <- read_pipeline_results(config_path, types = types)
+  loaded <- load_pipeline_results(config, types, reference_table)
+  results <- loaded$results
+  reference_table <- loaded$reference_table
 
   # Build assays from charging data
   assay_list <- list()
@@ -77,12 +85,11 @@ create_clover <- function(
     )
   }
 
-  # Build rowData from tRNA names
+  # Build rowData from the reference table
   trna_names <- rownames(count_mat)
-  row_data <- S4Vectors::DataFrame(
-    ref = trna_names,
-    row.names = trna_names
-  )
+  row_data <- reference_table[match(trna_names, reference_table$ref), ]
+  row_data$ref <- trna_names
+  row_data <- S4Vectors::DataFrame(row_data, row.names = trna_names)
 
   # Add sequence lengths from FASTA if available
 
@@ -97,7 +104,8 @@ create_clover <- function(
   }
 
   # Build metadata list
-  meta <- list(config = config)
+  meta <- list(config = config, reference_table = reference_table)
+  meta$pipeline_versions <- loaded$versions
   if ("charging" %in% types && !is.null(results$charging)) {
     meta$charging <- results$charging
   }

@@ -11,6 +11,8 @@ plot_identity_structure(
   trna_id = NULL,
   amino_acid = NULL,
   outline_palette = NULL,
+  show_left_out = TRUE,
+  source_note = NULL,
   ...
 )
 }
@@ -26,7 +28,7 @@ available tRNAs.}
 by \code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}.}
 
 \item{trna_id}{Character string identifying the tRNA in
-\code{sprinzl_coords} (e.g., \code{"nuc-tRNA-Ala-AGC-1-1"}). If \code{NULL}
+\code{sprinzl_coords} (e.g., \code{"tRNA-Ala-AGC-1-1"}). If \code{NULL}
 (default), auto-detected from \code{trna} by converting the anticodon
 to RNA (T to U) and matching the first Sprinzl entry.}
 
@@ -36,6 +38,12 @@ to RNA (T to U) and matching the first Sprinzl entry.}
 \item{outline_palette}{Named character vector of colors keyed by
 strength (\code{"strong"}, \code{"weak"}). Default uses red for strong
 and blue for weak determinants.}
+
+\item{show_left_out}{Logical; if \code{TRUE} (default), say below the plot
+what was left out. Nothing is added when nothing was left out.}
+
+\item{source_note}{How much the line under the plot says about the data:
+\code{"short"} (default), \code{"full"} or \code{"none"}. See \code{\link[=set_data_source]{set_data_source()}}.}
 
 \item{...}{Additional arguments passed to
 \code{\link[=plot_tRNA_structure]{plot_tRNA_structure()}}.}
@@ -48,6 +56,13 @@ Generates a tRNA cloverleaf structure SVG with aminoacylation
 identity elements highlighted as colored outlines. Strong
 determinants are shown in red, weak determinants in blue.
 }
+\section{Data shown}{
+
+Published identity elements, from Giegé and Eriani (2023). See
+\href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+for every file and calculation.
+}
+
 \examples{
 \donttest{
 coords <- read_sprinzl_coords(
