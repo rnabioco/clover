@@ -1,8 +1,44 @@
-# clover 0.2.0.9000 (development version)
+# clover 0.3.0
+
+* Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).
 
 * The bundled *E. coli* charging tables (`*.charging.cpm.tsv.gz`) and base-calling error tables (`*.bcerror.tsv.gz`) have one entry per tRNA. In clover 0.2.0 and earlier, they listed each tRNA twice, as `X` and `X-uncharged`; each entry now holds the reads of both. Charging, abundance, DESeq2 and error rate results calculated from this example change (#42).
 
+* The bundled *E. coli* base-calling error files (`*.bcerror.tsv.gz`) number positions from the first base of the tRNA, so they line up with the Sprinzl coordinates and the bundled odds ratios. In clover 0.2.0 and earlier, they counted from the start of the 5' adapter, so every position was 24 too high. If you combined these files with Sprinzl coordinates or known modifications, remake the result; if your script subtracts 24 from `pos`, delete that line first. `read_bcerror()` is unchanged, so your own files from aa-tRNA-seq-pipeline versions before v0.2.0 still include the adapter positions (#41, #62).
+
+* Two new articles: "Worked example: human tRNAs" goes from pipeline results to figures, with made-up measurements, and "Adding a new organism" goes from tRNA sequences to an organism you can plot in clover, with mouse as the example (#40).
+
+* The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.
+
+* clover now bundles Sprinzl coordinates for all 432 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
+
+* clover now bundles Sprinzl coordinates for all 290 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position (#40).
+
+* The bundled budding yeast nuclear Sprinzl coordinates are rebuilt from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Outside the 3' CCA, labels change in 78 of the 267 tRNAs, correcting a D-arm shift in 28 (Leu and Tyr) and a 4-nucleotide variable loop numbered 44, 46, 47, 48 in 35. The CCA tail is now labeled 74, 75, 76 in every tRNA. Five initiator Met tRNAs, tRNA-Asp-GTC-2-1 and two genes that GtRNAdb names tRNA-Und-NNN are added, for 275 in total. The table now has the same six columns as the *E. coli* table, and `global_index` is no longer shared across tRNAs. The yeast mitochondrial table is unchanged (#40, #43).
+
+* clover now bundles draft Sprinzl coordinates for human, yeast and fly mitochondrial tRNAs, in `sprinzl/hg38_mito_global_coords.tsv.gz`, `sprinzl/sacCer_mito_draft_global_coords.tsv.gz` and `sprinzl/dm6_mito_draft_global_coords.tsv.gz`. They may change, because the choice of covariance models is not final. The existing yeast mitochondrial table is unchanged. Human and fly Ser-GCT, which have no D arm, are listed without positions, and heatmaps say when they leave them out (#40).
+
+* Every `plot_*()` function except the deprecated `plot_arc_diagram()` now says what it leaves out. A message names each tRNA, base, modification or pair of positions and gives the reason, and a line below the plot counts them, such as "Not shown: 2 tRNAs". `show_left_out = FALSE` turns the line off. `plot_abundance_charging()` and `plot_bcerror_profile()` stop with an error if no tRNA name matches, instead of drawing an empty plot (#71).
+
+* Every `plot_*()` function except the deprecated `plot_arc_diagram()` now says under the plot what data it shows and which conditions, samples or tRNAs it covers, such as "Data: base-calling error, wt - tb". The new `source_note` argument, or `options(clover.source_note = )`, sets the line to `"short"` (the default), `"full"`, which adds cutoffs, what the marks mean and software versions, or `"none"`. Axis and legend titles name what was measured instead of the column, with the column name added when two panels of `plot_mod_landscape()` show the same quantity, and `plot_chord_ror()` labels its colors "More together" and "Less together" with the condition, instead of "Gained" and "Lost" (#74).
+
+* `add_reference_info()` adds the columns that say what each tRNA is, such as its organism, genome and anticodon, to a file read on its own, and `read_reference_table()` loads a reference table that was saved or corrected by hand (#39).
+
+* `add_trna_groups()` and `sum_trna_groups()` group similar tRNAs by anticodon, isodecoder or amino acid. Nuclear, mitochondrial, host and phage tRNAs are never put in one group. `find_split_groups()` finds groups whose tRNAs change in opposite directions, and `find_similar_trnas()` lists tRNAs within two bases of one with a different anticodon (#39).
+
+* `build_or_network()` and `plot_arc_diagram()` are deprecated and will be removed in a future release. Use `plot_chord_or()` or `plot_chord_ror()` instead.
+
+* `calc_fold_change()`, `cohens_d()`, `propagate_error_diff()` and `propagate_error_ratio()` are deprecated and will be removed in a future release. No other clover function uses them.
+
 * `compute_charging_diffs()` stops when the charging table lists a tRNA twice, as `X` and `X-uncharged`, as `test_charging_diffs()` does. In clover 0.2.0 and earlier, it left out the reads on the `X-uncharged` entries without saying so. If your alignment reference lists each tRNA twice, add the counts of the two entries together first, and rerun earlier results (#42).
+
+* `compute_ror()` is deprecated and will be removed in a future release. Use `compute_ror_isodecoder()` instead, which keeps tRNAs apart rather than averaging a position pair across them.
+
+* `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
+
+* `create_clover()` and `read_pipeline_results()` now add what each tRNA is (`name`, `organism`, `genome`, `amino_acid`, `anticodon` and `reference`) as columns, taken from the names or from a table given in the new `reference_table` argument. Existing columns do not change. A message says how many tRNAs have no known genome, and how to supply it (#39).
+
+* `create_reference_table()` makes a table with one row per entry in an alignment FASTA: which tRNA it is, its organism and genome, whether it is an `-uncharged` copy from an older reference, and how many bases sit on each side of the tRNA. It finds the tRNA by its sequence and assumes no adapter lengths, so it works on references built with any adapters, or none. Anything it cannot work out is left blank and reported. The genome can be `"nuclear"`, `"mitochondrial"`, `"chloroplast"`, `"host"` or `"phage"`, and chloroplast tRNAs have names that start with `cp-` (#39, #41).
 
 * `identity_elements()` corrects 17 rows of the table of determinants, the bases that the enzymes charging each tRNA use to recognize it. 16 rows now give the base published in Giege & Eriani (2023): in bacteria, Gln G10, Met G2-C71, Thr C2-G71, Trp A1-U72 and G73, and Val G20; in eukaryotes, His A73, Pro C73, Trp G1-C72 and A73, and Tyr C1-G72. The 17th, position 20 of eukaryotic tRNA-Arg, now has no base, because human tRNAs have A there and yeast tRNAs have C or U. Plots don't change, because they take their letters from the tRNA sequence (#102).
 
@@ -10,83 +46,47 @@
 
 * `modomics_mods()` and `fetch_modomics_mods()` now return the known modifications of initiator tRNAs that the FASTA names `fMet`. With the bundled *E. coli* tRNAs, `host-tRNA-fMet-CAT-1-1` gains 6 modifications and `host-tRNA-fMet-CAT-1-4` gains 5. No other *E. coli* annotation changes. The yeast mitochondrial initiator, `mito-tRNA-fMet-CAT`, gets 6 (#88, #99).
 
-* The bundled *E. coli* base-calling error files (`*.bcerror.tsv.gz`) number positions from the first base of the tRNA, so they line up with the Sprinzl coordinates and the bundled odds ratios. In clover 0.2.0 and earlier, they counted from the start of the 5' adapter, so every position was 24 too high. If you combined these files with Sprinzl coordinates or known modifications, remake the result; if your script subtracts 24 from `pos`, delete that line first. `read_bcerror()` is unchanged, so your own files from aa-tRNA-seq-pipeline versions before v0.2.0 still include the adapter positions (#41, #62).
-
-* `plot_chord_or()` and `plot_chord_ror()` draw each chord in the color of its own pair, and color U in the nucleotide ring, when you supply `sprinzl_coords`. In clover 0.2.0 and earlier, pairs without a Sprinzl label (such as those with the charging position 999) were dropped but their colors were not, so later chords could take another pair's color and show "co-occurring" as "exclusive" or "gained" as "lost". Remake any chord diagram whose nucleotide ring has blank U positions (#62).
+* `plot_abundance_charging()` shows which tRNAs changed in abundance, in charging, in both or in neither, by color and shape, and labels every tRNA with a significant change. Give it the `per_trna` table from `test_charging_diffs()`, which has p-values for charging. With a table from `compute_charging_diffs()`, which has none, a line under the plot says that charging was not tested. In clover 0.2.0, color and labels followed abundance only, so a tRNA whose charging alone changed was a gray, unlabeled "NS" point. The error bars, which show the fold change, no longer have end caps (#94).
 
 * `plot_bcerror_profile()` gives every condition its own color and a legend entry. In clover 0.2.0 and earlier, the default colors covered only conditions named `ctl` and `inf`, so any others were drawn in the same gray with no legend. Plots of `ctl` and `inf` do not change (#62).
 
-* `plot_volcano()` labels its y axis "adjusted p-value", which is what it plots. In clover 0.2.0 and earlier, the axis said "p-value" although the points were the adjusted p-values in the `padj` column. The points and the cutoff line do not move (#62).
-
-* `plot_abundance_charging()` shows which tRNAs changed in abundance, in charging, in both or in neither, by color and shape, and labels every tRNA with a significant change. Give it the `per_trna` table from `test_charging_diffs()`, which has p-values for charging. With a table from `compute_charging_diffs()`, which has none, a line under the plot says that charging was not tested. In clover 0.2.0, color and labels followed abundance only, so a tRNA whose charging alone changed was a gray, unlabeled "NS" point. The error bars, which show the fold change, no longer have end caps (#94).
-
-* `read_bcerror()`, `read_charging()`, `read_odds_ratios()`, `read_sprinzl_coords()`, `summarize_mod_calls()` and `compute_odds_ratios()` stop when the input file lacks a column they need or has text where numbers belong. The error names the file and the columns. `read_bedmethyl()` stops when the file has fewer than 18 columns separated by tabs. In clover 0.2.0, an odds ratios file from another pipeline loaded with only a warning (#42).
-
-* `read_bcerror()` stops when the file has a column whose name ends in `_resid`, which holds error rates with the rates of unmodified tRNA subtracted. clover 0.2.0 dropped that column and returned the rates before subtraction as `error_rate`, with no message (#42).
-
-* `plot_tRNA_structure()` now puts each modification on the right base when `modifications` lists another gene copy than the one drawn. For example, MODOMICS lists human tRNA-Ala-AGC-11-1, which has one base more than the drawn tRNA-Ala-AGC-1-1, so marks after position 17 landed one base too far. A message says which modifications moved, which can't be placed, and how many belong to other tRNAs.
-
-* Two new articles: "Worked example: human tRNAs" goes from pipeline results to figures, with made-up measurements, and "Adding a new organism" goes from tRNA sequences to an organism you can plot in clover, with mouse as the example (#40).
-
-* The bundled cloverleaf drawings of 8 human and 4 yeast tRNAs, such as human `tRNA-Ala-AGC`, now include the 3' CCA. Their sequences end in CCA before the tail is added, so the tail was left out.
-
-* `plot_tRNA_structure()` and the functions that use it now show the whole amino acid label. The top of its box was cut off in every drawing.
-
-* clover now bundles Sprinzl coordinates for all 432 human (hg38) nuclear tRNAs in `sprinzl/hg38_global_coords.tsv.gz`, built by aligning each GtRNAdb mature tRNA sequence to the tRNAscan-SE eukaryotic covariance model, as for *E. coli*. Names follow GtRNAdb (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position. The build script is `data-raw/sprinzl-euk.R` (#23, #40).
-
-* clover now bundles Sprinzl coordinates for all 290 fly (*Drosophila melanogaster*, dm6) nuclear tRNAs in `sprinzl/dm6_global_coords.tsv.gz`, built from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Names spell the anticodon with T, as GtRNAdb does (for example `tRNA-Ala-TGC-1-1`). Selenocysteine tRNA is included; three of its bases have no position (#40).
-
-* Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).
-
-* The bundled budding yeast nuclear Sprinzl coordinates are rebuilt from GtRNAdb sequences with the tRNAscan-SE eukaryotic covariance model. Outside the 3' CCA, labels change in 78 of the 267 tRNAs, correcting a D-arm shift in 28 (Leu and Tyr) and a 4-nucleotide variable loop numbered 44, 46, 47, 48 in 35. The CCA tail is now labeled 74, 75, 76 in every tRNA. Five initiator Met tRNAs, tRNA-Asp-GTC-2-1 and two genes that GtRNAdb names tRNA-Und-NNN are added, for 275 in total. The table now has the same six columns as the *E. coli* table, and `global_index` is no longer shared across tRNAs. The yeast mitochondrial table is unchanged (#40, #43).
-
-* `plot_identity_structure()` and `plot_identity_panel()` find tRNAs in Sprinzl tables that spell the anticodon with T, as well as with U (#31).
-
-* clover now bundles draft Sprinzl coordinates for human, yeast and fly mitochondrial tRNAs, in `sprinzl/hg38_mito_global_coords.tsv.gz`, `sprinzl/sacCer_mito_draft_global_coords.tsv.gz` and `sprinzl/dm6_mito_draft_global_coords.tsv.gz`. They may change, because the choice of covariance models is not final. The existing yeast mitochondrial table is unchanged. Human and fly Ser-GCT, which have no D arm, are listed without positions, and heatmaps say when they leave them out (#40).
-
-* `add_trna_groups()` and `sum_trna_groups()` group similar tRNAs by anticodon, isodecoder or amino acid. Nuclear, mitochondrial, host and phage tRNAs are never put in one group. `find_split_groups()` finds groups whose tRNAs change in opposite directions, and `find_similar_trnas()` lists tRNAs within two bases of one with a different anticodon (#39).
-
 * `plot_by_genome()` and `summarize_by_genome()` show the charging or abundance of nuclear and mitochondrial tRNAs side by side (#39).
 
-* `prep_mod_heatmap()` matches yeast data whose names start with `nuc-`, such as `nuc-tRNA-Ala-UGC-1-1`, to the renamed yeast Sprinzl table, and tables that still have those names (#40).
-
-* Every `plot_*()` function except the deprecated `plot_arc_diagram()` now says what it leaves out. A message names each tRNA, base, modification or pair of positions and gives the reason, and a line below the plot counts them, such as "Not shown: 2 tRNAs". `show_left_out = FALSE` turns the line off. `plot_abundance_charging()` and `plot_bcerror_profile()` stop with an error if no tRNA name matches, instead of drawing an empty plot (#71).
-
-* Every `plot_*()` function except the deprecated `plot_arc_diagram()` now says under the plot what data it shows and which conditions, samples or tRNAs it covers, such as "Data: base-calling error, wt - tb". The new `source_note` argument, or `options(clover.source_note = )`, sets the line to `"short"` (the default), `"full"`, which adds cutoffs, what the marks mean and software versions, or `"none"`. Axis and legend titles name what was measured instead of the column, with the column name added when two panels of `plot_mod_landscape()` show the same quantity, and `plot_chord_ror()` labels its colors "More together" and "Less together" with the condition, instead of "Gained" and "Lost" (#74).
+* `plot_chord_or()` and `plot_chord_ror()` draw each chord in the color of its own pair, and color U in the nucleotide ring, when you supply `sprinzl_coords`. In clover 0.2.0 and earlier, pairs without a Sprinzl label (such as those with the charging position 999) were dropped but their colors were not, so later chords could take another pair's color and show "co-occurring" as "exclusive" or "gained" as "lost". Remake any chord diagram whose nucleotide ring has blank U positions (#62).
 
 * `plot_chord_or()` and `plot_chord_ror()` label position 999 "charging" when drawn without `sprinzl_coords` (#74).
 
-* `set_data_source()` records what the data in a table are, for tables made outside clover or after `dplyr::summarise()` (#74).
-
 * `plot_chord_or()` and `plot_chord_ror()` now draw pairs with charging, in a sector labeled "charging", when `sprinzl_coords` is given. In clover 0.2.0, these pairs disappear without a message. Bases with no Sprinzl number get their own sector, labeled `*` (#71).
+
+* `plot_identity_structure()` and `plot_identity_panel()` find tRNAs in Sprinzl tables that spell the anticodon with T, as well as with U (#31).
+
+* `plot_tRNA_structure()` now puts each modification on the right base when `modifications` lists another gene copy than the one drawn. For example, MODOMICS lists human tRNA-Ala-AGC-11-1, which has one base more than the drawn tRNA-Ala-AGC-1-1, so marks after position 17 landed one base too far. A message says which modifications moved, which can't be placed, and how many belong to other tRNAs.
+
+* `plot_tRNA_structure()` and the functions that use it now show the whole amino acid label. The top of its box was cut off in every drawing.
+
+* `plot_volcano()` labels its y axis "adjusted p-value", which is what it plots. In clover 0.2.0 and earlier, the axis said "p-value" although the points were the adjusted p-values in the `padj` column. The points and the cutoff line do not move (#62).
+
+* `prep_group_heatmap()` prepares a position heatmap with one row per anticodon, isodecoder or amino acid. Each value is the mean over the tRNAs that have the position, and positions where the tRNAs have different bases, or where some lack the position, are marked. If none of the tRNAs has Sprinzl numbers, it stops and names them, as `prep_mod_heatmap()` does (#39).
+
+* `prep_mod_heatmap()` matches yeast data whose names start with `nuc-`, such as `nuc-tRNA-Ala-UGC-1-1`, to the renamed yeast Sprinzl table, and tables that still have those names (#40).
 
 * `prep_mod_heatmap()` and `prep_group_heatmap()` say which tRNAs and bases they leave out, and why. In clover 0.2.0, `prep_mod_heatmap()` drops bases with no Sprinzl number, and tRNAs whose names are not in the Sprinzl table, without a message. If no name matches, both functions now stop with an error. `plot_mod_heatmap()` adds a line such as "Not shown: 6 bases in 4 tRNAs" below the plot and a `*` beside those tRNAs; `show_left_out = FALSE` turns this off. When every tRNA is for the same amino acid, the heatmap shows every base, and a base with no number gets its own column marked `*` and a boxed letter, which the line below the plot explains. The `bases` argument chooses either way (#71).
 
 * `prep_mod_heatmap()`, `plot_charging_diffs()`, `plot_charging_ratios()` and `plot_abundance_charging()` give every tRNA its own short label. In clover 0.2.0, `tRNA-Leu-CAG-1-1` and `tRNA-Leu-CAG-2-1` are both labeled `Leu-CAG`, so charging plots mix their data and a clustered heatmap stops with an error. In this version they are `Leu-CAG-1` and `Leu-CAG-2`. A label is lengthened only when another tRNA in the same data would share it, so one tRNA can have a shorter label in a plot of fewer tRNAs. Mitochondrial labels keep `mito-`, as in `mito-Leu-TAA`. In data that combine host and phage tRNAs, such as *E. coli* and T4, a phage tRNA that would share a label with a host tRNA keeps `phage-` (#39).
 
-* `prep_group_heatmap()` prepares a position heatmap with one row per anticodon, isodecoder or amino acid. Each value is the mean over the tRNAs that have the position, and positions where the tRNAs have different bases, or where some lack the position, are marked. If none of the tRNAs has Sprinzl numbers, it stops and names them, as `prep_mod_heatmap()` does (#39).
-
-* `create_clover()` and `read_pipeline_results()` now add what each tRNA is (`name`, `organism`, `genome`, `amino_acid`, `anticodon` and `reference`) as columns, taken from the names or from a table given in the new `reference_table` argument. Existing columns do not change. A message says how many tRNAs have no known genome, and how to supply it (#39).
-
-* `add_reference_info()` adds the same columns to a file read on its own, and `read_reference_table()` loads a reference table that was saved or corrected by hand (#39).
-
-* `create_reference_table()` makes a table with one row per entry in an alignment FASTA: which tRNA it is, its organism and genome, whether it is an `-uncharged` copy from an older reference, and how many bases sit on each side of the tRNA. It finds the tRNA by its sequence and assumes no adapter lengths, so it works on references built with any adapters, or none. Anything it cannot work out is left blank and reported. The genome can be `"nuclear"`, `"mitochondrial"`, `"chloroplast"`, `"host"` or `"phage"`, and chloroplast tRNAs have names that start with `cp-` (#39, #41).
-
-* `build_or_network()` and `plot_arc_diagram()` are deprecated and will be removed in a future release. Use `plot_chord_or()` or `plot_chord_ror()` instead.
-
-* `calc_fold_change()`, `cohens_d()`, `propagate_error_diff()` and `propagate_error_ratio()` are deprecated and will be removed in a future release. No other clover function uses them.
-
-* `compute_ror()` is deprecated and will be removed in a future release. Use `compute_ror_isodecoder()` instead, which keeps tRNAs apart rather than averaging a position pair across them.
-
-* `compute_ror_isodecoder()` returns a `log_ror` column, so its output can go straight to `plot_chord_ror()`.
-
 * `prep_mod_heatmap()` and `order_sprinzl_positions()` now put positions in the order they occur from 5' to 3'. Heatmaps of tRNAs with different lengths could show insertions such as `20a` after `22`, and both functions scrambled the variable arm (`e` positions). Heatmap columns and chord diagram sectors move for *E. coli*, T4 and T5; values do not change (#40).
+
+* `prep_mod_heatmap()` matches tRNA names to Sprinzl coordinates whether either one spells the anticodon with T or U (#40).
+
+* `read_bcerror()`, `read_charging()`, `read_odds_ratios()`, `read_sprinzl_coords()`, `summarize_mod_calls()` and `compute_odds_ratios()` stop when the input file lacks a column they need or has text where numbers belong. The error names the file and the columns. `read_bedmethyl()` stops when the file has fewer than 18 columns separated by tabs. In clover 0.2.0, an odds ratios file from another pipeline loaded with only a warning (#42).
+
+* `read_bcerror()` stops when the file has a column whose name ends in `_resid`, which holds error rates with the rates of unmodified tRNA subtracted. clover 0.2.0 dropped that column and returned the rates before subtraction as `error_rate`, with no message (#42).
 
 * `read_counts()` and `read_mod_annotations()` are deprecated and will be removed in a future release. Use `read_charging()` for per-tRNA counts, `modomics_mods()` for known modifications, or `readr::read_tsv()` for your own tables.
 
-* `trna_regions()` is deprecated and will be removed in a future release. Use the `region` column of `read_sprinzl_coords()` instead.
+* `set_data_source()` records what the data in a table are, for tables made outside clover or after `dplyr::summarise()` (#74).
 
-* `prep_mod_heatmap()` matches tRNA names to Sprinzl coordinates whether either one spells the anticodon with T or U (#40).
+* `trna_regions()` is deprecated and will be removed in a future release. Use the `region` column of `read_sprinzl_coords()` instead.
 
 # clover 0.2.0
 
