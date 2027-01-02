@@ -73,7 +73,8 @@ read counts and samples. For output of the aa-tRNA-seq pipeline, use
 <span>  charging <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  bcerror <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  odds_ratios <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  min_count <span class="op">=</span> <span class="fl">10</span></span>
+<span>  min_count <span class="op">=</span> <span class="fl">10</span>,</span>
+<span>  reference_table <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -100,15 +101,25 @@ out are absent from the object.</p></dd>
 kept in the count matrix. Default <code>10</code>. A message names the tRNAs left
 out.</p></dd>
 
+
+<dt id="arg-reference-table">reference_table<a class="anchor" aria-label="anchor" href="#arg-reference-table"></a></dt>
+<dd><p>Optional table that says what each tRNA is, such as its
+organism, genome and a name to use in plots: a data frame with a <code>ref</code>
+column, or a path to one. <code><a href="create_reference_table.html">create_reference_table()</a></code> makes one from the
+sequences that reads were aligned to. You can also write your own with any
+of its columns.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <a href="https://rdrr.io/pkg/SummarizedExperiment/man/SummarizedExperiment-class.html" class="external-link">SummarizedExperiment::SummarizedExperiment</a> with:</p><ul><li><p><strong>assay "counts"</strong>: count matrix, one row per tRNA and one column per
 sample</p></li>
 <li><p><strong>colData</strong>: <code>sample_info</code></p></li>
-<li><p><strong>rowData</strong>: the tRNA names, in <code>ref</code></p></li>
-<li><p><strong>metadata</strong>: list with <code>$charging</code>, <code>$bcerror</code> and <code>$odds_ratios</code>, for
-the tables you supplied</p></li>
+<li><p><strong>rowData</strong>: the tRNA names, in <code>ref</code>, and the columns of
+<code>reference_table</code> if you supplied one</p></li>
+<li><p><strong>metadata</strong>: list with <code>$charging</code>, <code>$bcerror</code>, <code>$odds_ratios</code> and
+<code>$reference_table</code>, for the tables you supplied. The first three also get
+the columns that <code><a href="add_reference_info.html">add_reference_info()</a></code> adds</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="columns-to-supply">Columns to supply<a class="anchor" aria-label="anchor" href="#columns-to-supply"></a></h2>

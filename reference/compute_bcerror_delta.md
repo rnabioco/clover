@@ -40,7 +40,8 @@ compute_bcerror_delta(
 ## Value
 
 A tibble with columns `ref`, `pos`, one column per condition level, and
-`delta` (the computed difference).
+`delta` (the computed difference). If `data` has a `name` column with
+each tRNA's name, it is kept.
 
 ## Examples
 

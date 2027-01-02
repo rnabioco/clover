@@ -2,6 +2,12 @@
 
 ## clover 0.3.0.9000 (development version)
 
+- [`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
+  has a new `reference_table` argument, as
+  [`create_clover()`](https://rnabioco.github.io/clover/reference/create_clover.md)
+  does, to record each tRNA’s organism, genome and name
+  ([\#111](https://github.com/rnabioco/clover/issues/111)).
+
 - [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)
   and
   [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md)
@@ -32,6 +38,23 @@
   them `mito-tRNA-Phe-GAA`. If a tRNA could be either of two gene
   copies, they leave it out and say why
   ([\#39](https://github.com/rnabioco/clover/issues/39)).
+
+- [`rename_trnas()`](https://rnabioco.github.io/clover/reference/rename_trnas.md)
+  gives tRNAs new names without aligning again, in a whole clover object
+  or in one table, from a list of old and new names or from a pattern.
+  Heatmaps, plot labels, groups and cloverleaf drawings use the new
+  names, and `ref` keeps the name from the alignment.
+  [`create_clover()`](https://rnabioco.github.io/clover/reference/create_clover.md),
+  [`read_pipeline_results()`](https://rnabioco.github.io/clover/reference/read_pipeline_results.md)
+  and
+  [`add_reference_info()`](https://rnabioco.github.io/clover/reference/add_reference_info.md)
+  now stop if a reference table gives different tRNAs the same name, and
+  [`compute_charging_diffs()`](https://rnabioco.github.io/clover/reference/compute_charging_diffs.md),
+  [`test_charging_diffs()`](https://rnabioco.github.io/clover/reference/test_charging_diffs.md)
+  and
+  [`compute_bcerror_delta()`](https://rnabioco.github.io/clover/reference/compute_bcerror_delta.md)
+  keep the `name` column
+  ([\#111](https://github.com/rnabioco/clover/issues/111)).
 
 ## clover 0.3.0
 

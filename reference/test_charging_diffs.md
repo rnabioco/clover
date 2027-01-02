@@ -102,6 +102,10 @@ A list of two tibbles. A positive change means more charging in the
 
   P-value and adjusted p-value of the relative change.
 
+- name:
+
+  The tRNA's `name`, if `charging_data` has that column.
+
 ## Details
 
 For each tRNA in each sample, the test takes the log odds of charging:
@@ -146,7 +150,7 @@ res$overall
 #>    <int>           <dbl>             <dbl>  <dbl>    <dbl>     <dbl>  <dbl>
 #> 1     95           0.343             0.463 -0.120   -0.258    0.0515  0.121
 res$per_trna
-#> # A tibble: 95 × 13
+#> # A tibble: 95 × 14
 #>    ref      ratio_numerator ratio_denominator    diff diff_low diff_high  pvalue
 #>    <chr>              <dbl>             <dbl>   <dbl>    <dbl>     <dbl>   <dbl>
 #>  1 phage-t…          0.347              0.703 -0.356    -0.494  -0.186   0.00122
@@ -160,6 +164,6 @@ res$per_trna
 #>  9 host-tR…          0.416              0.591 -0.175    -0.323  -0.00926 0.0408 
 #> 10 host-tR…          0.144              0.228 -0.0836   -0.138  -0.00524 0.0408 
 #> # ℹ 85 more rows
-#> # ℹ 6 more variables: padj <dbl>, relative_diff <dbl>, relative_low <dbl>,
-#> #   relative_high <dbl>, relative_pvalue <dbl>, relative_padj <dbl>
+#> # ℹ 7 more variables: padj <dbl>, relative_diff <dbl>, relative_low <dbl>,
+#> #   relative_high <dbl>, relative_pvalue <dbl>, relative_padj <dbl>, name <chr>
 ```

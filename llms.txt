@@ -123,6 +123,8 @@ for a complete walkthrough.
   : Find tRNAs that are nearly the same as another in the reference.
 - [`find_split_groups()`](https://rnabioco.github.io/clover/reference/find_split_groups.md)
   : Find groups whose tRNAs change in opposite directions.
+- [`rename_trnas()`](https://rnabioco.github.io/clover/reference/rename_trnas.md)
+  : Rename tRNAs without aligning again.
 - [`sum_trna_groups()`](https://rnabioco.github.io/clover/reference/sum_trna_groups.md)
   : Add up charging counts within groups of tRNAs.
 - [`summarize_by_genome()`](https://rnabioco.github.io/clover/reference/summarize_by_genome.md)

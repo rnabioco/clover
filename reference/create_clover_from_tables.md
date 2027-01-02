@@ -17,7 +17,8 @@ create_clover_from_tables(
   charging = NULL,
   bcerror = NULL,
   odds_ratios = NULL,
-  min_count = 10
+  min_count = 10,
+  reference_table = NULL
 )
 ```
 
@@ -42,6 +43,15 @@ create_clover_from_tables(
   Minimum total count across all samples for a tRNA to be kept in the
   count matrix. Default `10`. A message names the tRNAs left out.
 
+- reference_table:
+
+  Optional table that says what each tRNA is, such as its organism,
+  genome and a name to use in plots: a data frame with a `ref` column,
+  or a path to one.
+  [`create_reference_table()`](https://rnabioco.github.io/clover/reference/create_reference_table.md)
+  makes one from the sequences that reads were aligned to. You can also
+  write your own with any of its columns.
+
 ## Value
 
 A
@@ -53,10 +63,14 @@ with:
 
 - **colData**: `sample_info`
 
-- **rowData**: the tRNA names, in `ref`
+- **rowData**: the tRNA names, in `ref`, and the columns of
+  `reference_table` if you supplied one
 
-- **metadata**: list with `$charging`, `$bcerror` and `$odds_ratios`,
-  for the tables you supplied
+- **metadata**: list with `$charging`, `$bcerror`, `$odds_ratios` and
+  `$reference_table`, for the tables you supplied. The first three also
+  get the columns that
+  [`add_reference_info()`](https://rnabioco.github.io/clover/reference/add_reference_info.md)
+  adds
 
 ## Columns to supply
 

@@ -29,6 +29,10 @@ If your data come from another method or lab, use
 [`create_clover_from_tables()`](https://rnabioco.github.io/clover/reference/create_clover_from_tables.md)
 instead. Its help page lists the columns to supply.
 
+tRNA names come from the reference that reads were aligned to. To change
+them without aligning again, use
+[`rename_trnas()`](https://rnabioco.github.io/clover/reference/rename_trnas.md).
+
 ``` r
 
 config_path <- clover_example("ecoli/config.yaml")

@@ -81,6 +81,10 @@ A tibble with columns:
 
   Propagated SE: `sqrt(se_numerator^2 + se_denominator^2)`.
 
+- name:
+
+  The tRNA's `name`, if `charging_data` has that column.
+
 ## Details
 
 The reference must list each tRNA once. If it lists a tRNA twice, as `X`
@@ -101,7 +105,7 @@ compute_charging_diffs(
   numerator = "inf",
   denominator = "ctl"
 )
-#> # A tibble: 95 × 7
+#> # A tibble: 95 × 8
 #>    ref     ratio_numerator ratio_denominator se_numerator se_denominator    diff
 #>    <fct>             <dbl>             <dbl>        <dbl>          <dbl>   <dbl>
 #>  1 host-t…           0.274             0.333       0.0335        0.0371  -0.0597
@@ -115,5 +119,5 @@ compute_charging_diffs(
 #>  9 host-t…           0.277             0.385       0.0498        0.0278  -0.108 
 #> 10 host-t…           0.244             0.320       0.0307        0.0216  -0.0759
 #> # ℹ 85 more rows
-#> # ℹ 1 more variable: se_diff <dbl>
+#> # ℹ 2 more variables: se_diff <dbl>, name <chr>
 ```
