@@ -39,18 +39,12 @@ Open a file with \code{clover_example("sprinzl/<file>_global_coords.tsv.gz")}.\t
    \code{hg38_mito} \tab 22 human mitochondrial \tab draft \cr
    \code{sacCer_mito_draft} \tab 24 budding yeast mitochondrial \tab draft \cr
    \code{dm6_mito_draft} \tab 22 fly mitochondrial \tab draft \cr
-   \code{sacCer_mito} \tab 18 budding yeast mitochondrial \tab older \cr
 }
 
 
-All but the last are made by aligning each tRNA to a tRNAscan-SE covariance
-model with Infernal. Nuclear sequences come from GtRNAdb. Positions in the
-draft files may change, because the choice of models is not final.
-
-For yeast mitochondrial tRNAs, use \code{sacCer_mito_draft}. The older file comes
-from \href{https://github.com/lkwhite/tRNAs-in-space}{tRNAs-in-space}. It lacks
-the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
-of its positions are shifted by a base or two.
+All are made by aligning each tRNA to a tRNAscan-SE covariance model with
+Infernal. Nuclear sequences come from GtRNAdb. Positions in the draft files
+may change, because the choice of models is not final.
 }
 
 \examples{

@@ -65,8 +65,6 @@ test_that("order_sprinzl_positions follows every bundled tRNA from 5' to 3'", {
   )
 
   files <- list.files(clover_example("sprinzl"), "coords.tsv.gz$")
-  # Two tRNAs in this older table repeat a label
-  files <- setdiff(files, "sacCer_mito_global_coords.tsv.gz")
   for (file in files) {
     coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
     coords <- coords[!is.na(coords$sprinzl_label), ]
@@ -321,7 +319,7 @@ test_that("nuclear and mitochondrial tRNAs never share a name", {
     path <- paste0("sprinzl/", name, "_global_coords.tsv.gz")
     anticodon_to_rna(unique(read_sprinzl_coords(clover_example(path))$trna_id))
   }
-  mito <- ids("sacCer_mito")
+  mito <- ids("sacCer_mito_draft")
   expect_equal(grep("^mito-", mito, value = TRUE, invert = TRUE), character())
 
   for (name in c("sacCer", "hg38", "dm6")) {
