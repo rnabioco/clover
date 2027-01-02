@@ -99,6 +99,9 @@ describe_values <- function(data, cols, word) {
 }
 
 describe_trnas <- function(data) {
+  if ("ref" %in% names(data)) {
+    data$ref <- shown_names(data)
+  }
   describe_values(data, c("ref", "isodecoder", "group"), "tRNA")
 }
 

@@ -206,6 +206,7 @@ read_multi <- function(paths, reader) {
 #'   \item{diff}{Difference: `ratio_numerator - ratio_denominator`.}
 #'   \item{se_diff}{Propagated SE:
 #'     `sqrt(se_numerator^2 + se_denominator^2)`.}
+#'   \item{name}{The tRNA's `name`, if `charging_data` has that column.}
 #' }
 #'
 #' @export
@@ -291,6 +292,7 @@ compute_charging_diffs <- function(
     ) |>
     dplyr::filter(!is.na(.data$diff)) |>
     dplyr::mutate(ref = forcats::fct_reorder(.data$ref, .data$diff)) |>
+    keep_names(charging_data) |>
     record_source(
       list(
         . = new_entry(
@@ -389,6 +391,7 @@ check_one_entry <- function(charging_data, call = rlang::caller_env()) {
 #'     this tRNA would have if its log odds had moved with the median.}
 #'   \item{relative_pvalue, relative_padj}{P-value and adjusted p-value of the
 #'     relative change.}
+#'   \item{name}{The tRNA's `name`, if `charging_data` has that column.}
 #' }
 #'
 #' @export
@@ -491,6 +494,7 @@ test_charging_diffs <- function(
     relative_pvalue = relative$pvalue,
     relative_padj = relative$padj
   ) |>
+    keep_names(charging_data) |>
     dplyr::arrange(.data$pvalue) |>
     record_source(
       list(

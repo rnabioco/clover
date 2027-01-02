@@ -30,6 +30,7 @@
 tabulate_deseq <- function(data, lab_col = "ref", n = 10) {
   rlang::check_installed("gt", reason = "to create formatted tables.")
 
+  data[[lab_col]] <- shown_names(data, lab_col)
   tbl_data <- data |>
     dplyr::filter(!is.na(.data$padj)) |>
     dplyr::arrange(.data$pvalue) |>

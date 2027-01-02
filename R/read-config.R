@@ -210,6 +210,7 @@ load_pipeline_results <- function(
     reference_table <- default_reference_table(refs, config$fasta)
   } else {
     reference_table <- check_reference_table(reference_table)
+    check_shared_names(reference_table, call = NULL)
     warn_missing_refs(refs, reference_table)
   }
   inform_missing_genomes(refs, reference_table)

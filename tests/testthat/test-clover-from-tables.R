@@ -195,3 +195,40 @@ test_that("gaps in an optional table are warnings", {
     )
   )
 })
+
+test_that("a reference table says what each tRNA is", {
+  counts <- small_counts()
+  charging <- dplyr::transmute(
+    counts,
+    ref,
+    sample_id,
+    counts_charged = count,
+    counts_uncharged = 0
+  )
+  table <- data.frame(
+    ref = c("tRNA-Ala", "tRNA-Glu"),
+    name = c("tRNA-Ala", "mito-tRNA-Glu"),
+    genome = c("nuclear", "mitochondrial")
+  )
+  se <- create_clover_from_tables(
+    counts,
+    small_samples(),
+    charging = charging,
+    reference_table = table
+  )
+
+  info <- SummarizedExperiment::rowData(se)
+  expect_equal(info$ref, rownames(se))
+  expect_equal(info$name, table$name)
+  expect_equal(info$genome, table$genome)
+  expect_equal(
+    S4Vectors::metadata(se)$charging$genome,
+    rep(table$genome, each = 2)
+  )
+
+  renamed <- rename_trnas(se, c("tRNA-Ala" = "A"))
+  expect_equal(
+    SummarizedExperiment::rowData(renamed)$name,
+    c("A", "mito-tRNA-Glu")
+  )
+})

@@ -48,6 +48,7 @@ reference:
     - add_trna_groups
     - find_similar_trnas
     - find_split_groups
+    - rename_trnas
     - sum_trna_groups
     - summarize_by_genome
     - aggregate_or_isodecoder
