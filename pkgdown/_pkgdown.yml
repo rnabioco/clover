@@ -61,12 +61,12 @@ reference:
     - filter_linkages
     - compute_odds_ratios
     - summarize_mod_calls
-    - compute_ror_isodecoder
     - perform_pcoa
     - prepare_rewiring_matrix
     - run_deseq
     - tabulate_deseq
     - test_charging_diffs
+    - test_odds_ratio_diffs
     - tidy_deseq_results
 
   - title: Plot
@@ -128,6 +128,7 @@ reference:
     - calc_fold_change
     - cohens_d
     - compute_ror
+    - compute_ror_isodecoder
     - plot_arc_diagram
     - propagate_error_diff
     - propagate_error_ratio

@@ -23,6 +23,7 @@ clover compares tRNAs between samples sequenced on Oxford Nanopore instruments. 
 | `summary/tables/{sample}/{sample}.charging.cpm.tsv.gz` | Charged and uncharged read counts for each tRNA | `read_charging()` | Yes |
 | `summary/tables/{sample}/{sample}.bcerror.tsv.gz` | Base-calling error at each position: mismatches, insertions and deletions, divided by the reads covering it | `read_bcerror()` | Yes |
 | `summary/tables/{sample}/{sample}.odds_ratios_filtered.tsv.gz` | Odds ratios for pairs of positions, from modification calls. Position 999 stands for charging (the amino acid), because no real tRNA position reaches that number. By default, only pairs with at least 100 reads and an adjusted p-value of below 0.01 | `read_odds_ratios()` | Set `odds_ratios.enabled: true` |
+| `summary/tables/{sample}/{sample}.odds_ratios.tsv.gz` | The same table with every pair, including weak ones. Testing for changes between conditions needs this one | `read_odds_ratios()`, or `read_pipeline_results(types = "odds_ratios_unfiltered")` for all samples | Set `odds_ratios.enabled: true` |
 | `summary/modkit/{sample}/{sample}.pileup.bed.gz` | Percent of reads called modified at each position, by modification type | `read_bedmethyl()` | Yes |
 | `summary/modkit/{sample}/{sample}.mod_calls.tsv.gz` | The modification call for each read and position | `summarize_mod_calls()`, `compute_odds_ratios()` | Set `modkit.extract_calls: true` |
 | `manifest.json` | Versions of the pipeline, dorado and the base-calling model. clover takes only these from the file | `create_clover()`, `read_pipeline_results()` | Yes |
@@ -52,8 +53,8 @@ By default the pipeline asks dorado to call m5C, m6A, inosine, pseudouridine and
 | Where does base-calling error change? | `bcerror` | You average the replicates. clover subtracts the conditions and adds Sprinzl positions: `compute_bcerror_delta()`, `prep_mod_heatmap()` | `plot_bcerror_profile()`, `plot_mod_landscape()`, `plot_mod_heatmap()` |
 | Where do modification calls change? | `mod_calls` or `pileup` | Modified / all reads at each position, then the same subtraction | `plot_mod_heatmap()` |
 | Which modifications appear together in one sample? | `odds_ratios_filtered` | Strong, well-covered pairs: `clean_odds_ratios()`, `filter_linkages()` | `plot_chord_or()`, `plot_tRNA_structure()` |
-| Which pairs change between conditions? | `odds_ratios_filtered` | Difference in log odds ratio, for each tRNA: `aggregate_or_isodecoder()`, `compute_ror_isodecoder()` | `plot_chord_ror()` |
-| Which tRNAs change most in their pairs? | `odds_ratios_filtered` | The same difference for every tRNA, then one score each: `prepare_rewiring_matrix()`, `calculate_rewiring_scores()`, `perform_pcoa()` | `plot_pcoa_rewiring()` |
+| Which pairs change between conditions? | `odds_ratios` | Gene copies averaged in each sample, then a test of the change in log odds ratio with each sample counted once: `test_odds_ratio_diffs()` | `plot_chord_ror()` |
+| Which tRNAs change most in their pairs? | `odds_ratios` | The same difference for every tRNA, then one score each: `prepare_rewiring_matrix()`, `calculate_rewiring_scores()`, `perform_pcoa()` | `plot_pcoa_rewiring()` |
 
 ## The text under each plot
 

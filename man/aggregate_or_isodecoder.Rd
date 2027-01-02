@@ -24,6 +24,11 @@ and \code{n_copies}.
 Collapse per-gene odds ratios to isodecoder level by removing gene
 copy numbers from the reference name and summarizing across copies.
 }
+\details{
+If \code{data} holds several samples, they are summarized together with the gene
+copies, and \code{n_copies} counts both. To compare conditions, use
+\code{\link[=test_odds_ratio_diffs]{test_odds_ratio_diffs()}}.
+}
 \examples{
 df <- tibble::tibble(
   ref = c("tRNA-Ala-AGC-1-1", "tRNA-Ala-AGC-2-1"),

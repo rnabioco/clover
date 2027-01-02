@@ -14,7 +14,10 @@ read_pipeline_results(
 \item{config_path}{Path to a Snakemake \code{config.yaml} file.}
 
 \item{types}{Character vector of result types to load. Valid values:
-\code{"charging"}, \code{"bcerror"}, \code{"odds_ratios"}.}
+\code{"charging"}, \code{"bcerror"}, \code{"odds_ratios"}, \code{"odds_ratios_unfiltered"}.
+\code{"odds_ratios"} leaves out pairs with few reads or a weak link.
+\code{"odds_ratios_unfiltered"} has every pair, as \code{\link[=test_odds_ratio_diffs]{test_odds_ratio_diffs()}}
+needs. It is a much larger file, so it is read only when you ask for it.}
 
 \item{reference_table}{What each entry in the alignment reference is: a
 table from \code{\link[=create_reference_table]{create_reference_table()}} or \code{\link[=read_reference_table]{read_reference_table()}}, or a

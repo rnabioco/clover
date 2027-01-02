@@ -37,6 +37,13 @@ odds ratios; \code{log_ror} holds the same value under the name that
 \code{\link[=plot_chord_ror]{plot_chord_ror()}} uses.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated and will be removed in a future release, because
+its p-values are wrong: it counts gene copies as replicates and uses the
+standard deviation as the standard error. Use \code{\link[=test_odds_ratio_diffs]{test_odds_ratio_diffs()}}
+instead, and rerun earlier results.
+
 Compare isodecoder-level odds ratios between two conditions by
 computing the relative odds ratio (ROR) with z-score significance
 testing.

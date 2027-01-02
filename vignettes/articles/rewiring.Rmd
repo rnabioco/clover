@@ -28,9 +28,9 @@ This article demonstrates clover's modification rewiring analysis workflow.
 "Rewiring" refers to changes in modification co-occurrence patterns between
 conditions — some position pairs may gain or lose coordinated modification.
 
-The workflow operates at the **isodecoder** level, collapsing gene copies
-to increase statistical power. It uses the same *E. coli* T4 phage infection
-dataset as the main vignette.
+The workflow averages the gene copies of each tRNA within a sample, and counts
+each sample once. It uses the same *E. coli* T4 phage infection dataset as the
+main vignette.
 
 ## Load data
 
@@ -60,53 +60,48 @@ or_data <- metadata(se)$odds_ratios
 or_data$condition <- ifelse(grepl("ctl", or_data$sample_id), "ctl", "inf")
 ```
 
-## Clean and aggregate odds ratios
+Use the pipeline's unfiltered odds ratio tables for your own data. Load them with
+`read_pipeline_results(config_path, types = "odds_ratios_unfiltered")`. The
+bundled example has only the filtered tables, which leave out a pair from each
+sample in which its link is weak. So this article shows the steps, and its
+p-values don't say which pairs changed during infection.
 
-The raw odds ratios may contain infinite values from zero-cell contingency
-tables. `clean_odds_ratios()` caps these at a reasonable threshold.
+## Test which pairs change
+
+`test_odds_ratio_diffs()` compares the log odds ratio of each pair of positions
+between the two conditions. It tests the pairs that have at least 100 reads in
+every sample, and says how many it left out.
 
 ```{r}
-#| label: clean-or
-or_clean <- clean_odds_ratios(or_data)
-glimpse(or_clean)
+#| label: test-pairs
+change <- test_odds_ratio_diffs(
+  or_data,
+  numerator = "inf",
+  denominator = "ctl"
+)
+change
 ```
 
-Next, collapse per-gene odds ratios to the isodecoder level. This averages
-across gene copies (e.g., `tRNA-Glu-TTC-1-1` and `tRNA-Glu-TTC-2-1` become
-`tRNA-Glu-TTC`).
+`log_ror` is the change in log odds ratio: above 0, the two modifications occur
+on the same read more often in infected cells. `significant` says whether the
+adjusted p-value is below 0.05.
 
 ```{r}
-#| label: aggregate-isodecoder
-or_ctl <- or_clean |>
-  filter(condition == "ctl") |>
-  aggregate_or_isodecoder()
-
-or_inf <- or_clean |>
-  filter(condition == "inf") |>
-  aggregate_or_isodecoder()
-
-or_ctl
-```
-
-## Compare conditions with relative odds ratios
-
-`compute_ror_isodecoder()` computes the relative odds ratio (ROR) between
-two conditions with z-score significance testing.
-
-```{r}
-#| label: compute-ror
-ror <- compute_ror_isodecoder(or_inf, or_ctl)
-ror
+#| label: count-significant
+count(change, significant)
 ```
 
 ## Rewiring scores and dimensionality reduction
 
-Build a matrix of ROR values (isodecoders × position pairs) and compute
-per-isodecoder rewiring scores.
+Build a matrix of the changes, with a row for each tRNA and a column for each
+pair of positions, and score how much each tRNA changes. By default, the matrix
+keeps only significant changes. None are significant here, so
+`sig_only = FALSE` keeps every tested pair. The scores then include changes that
+may be noise.
 
 ```{r}
 #| label: rewiring-matrix
-mat <- prepare_rewiring_matrix(ror)
+mat <- prepare_rewiring_matrix(change, sig_only = FALSE)
 scores <- calculate_rewiring_scores(mat)
 scores |> arrange(desc(euclidean_magnitude))
 ```
@@ -123,21 +118,18 @@ plot_pcoa_rewiring(pcoa, scores)
 
 ## Network visualization
 
-Build a chord diagram from the ROR data to visualize modification rewiring
-between positions.
+Draw the changes in one tRNA as a chord diagram. Each link joins two positions
+whose log odds ratio changes by at least `ror_cutoff`, whether or not the change
+is significant.
 
 ```{r}
 #| label: fig-chord-ror
-#| fig.cap: "Chord diagram of modification rewiring between control and infected conditions."
+#| fig.cap: "Changes in which modifications occur together in tRNA-Gly-GCC, infected compared with control."
 #| fig.width: 6
 #| fig.height: 6
-ror_agg <- ror |>
-  dplyr::group_by(pos1, pos2) |>
-  dplyr::summarise(log_ror = mean(ror), .groups = "drop") |>
-  # summarise() drops the record of what the data are
-  set_data_source("modification calls", "inf - ctl")
-
-plot_chord_ror(ror_agg, title = "Modification rewiring: inf vs ctl")
+change |>
+  filter(isodecoder == "host-tRNA-Gly-GCC") |>
+  plot_chord_ror(ror_cutoff = 0.2, title = "tRNA-Gly-GCC: inf vs ctl")
 ```
 
 ## Session info

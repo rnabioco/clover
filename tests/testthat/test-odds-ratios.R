@@ -111,6 +111,7 @@ test_that("aggregate_or_isodecoder respects custom pattern", {
 })
 
 test_that("compute_ror_isodecoder computes correct ROR", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   num <- tibble::tibble(
     isodecoder = "tRNA-Ala",
     pos1 = 20,
@@ -144,6 +145,7 @@ test_that("compute_ror_isodecoder computes correct ROR", {
 })
 
 test_that("compute_ror_isodecoder caps extreme values", {
+  withr::local_options(lifecycle_verbosity = "quiet")
   num <- tibble::tibble(
     isodecoder = "tRNA-Ala",
     pos1 = 20,
@@ -222,4 +224,129 @@ test_that("compute_ror is deprecated", {
   expect_snapshot(
     . <- compute_ror(or_data, numerator = "inf", denominator = "ctl")
   )
+})
+
+test_that("compute_ror_isodecoder is deprecated", {
+  change <- tibble::tibble(
+    isodecoder = "tRNA-Ala-AGC",
+    pos1 = "20",
+    pos2 = "34",
+    mean_log_or = 1,
+    sd_log_or = 0.2
+  )
+  expect_snapshot(. <- compute_ror_isodecoder(change, change))
+})
+
+# Made-up log odds ratios: samples differ by sd 1, gene copies of one sample
+# by sd 0.1. The first `n_changed` pairs change by 8.
+made_up_pairs <- function(
+  n_pairs = 200,
+  n_samples = 3,
+  n_copies = 1,
+  n_changed = 0
+) {
+  tidyr::expand_grid(
+    pos1 = seq_len(n_pairs),
+    pos2 = 999,
+    condition = c("ctl", "trt"),
+    replicate = seq_len(n_samples)
+  ) |>
+    dplyr::mutate(
+      sample_id = paste0(condition, "-", replicate),
+      value = rnorm(dplyr::n()) +
+        ifelse(pos1 <= n_changed & condition == "trt", 8, 0)
+    ) |>
+    tidyr::expand_grid(copy = seq_len(n_copies)) |>
+    dplyr::mutate(
+      ref = paste0("tRNA-Ala-AGC-", copy, "-1"),
+      log_odds_ratio = value + rnorm(dplyr::n(), sd = 0.1),
+      total_obs = 500
+    )
+}
+
+test_pairs <- function(data, ...) {
+  test_odds_ratio_diffs(data, numerator = "trt", denominator = "ctl", ...)
+}
+
+test_that("test_odds_ratio_diffs finds the pairs that change", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  result <- test_pairs(made_up_pairs(n_changed = 5))
+  expect_setequal(result$pos1[result$p_adj < 0.05], 1:5)
+  expect_equal(result$significant, result$p_adj < 0.05)
+  expect_equal(mean(result$log_ror[result$significant]), 8, tolerance = 0.1)
+  expect_equal(unique(result$n_samples_num), 3)
+  expect_equal(unique(result$n_samples_den), 3)
+  expect_equal(unique(result$n_copies), 1)
+})
+
+test_that("test_odds_ratio_diffs does not count gene copies as samples", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  one <- made_up_pairs(n_changed = 5)
+  two <- dplyr::bind_rows(one, dplyr::mutate(one, ref = "tRNA-Ala-AGC-2-1"))
+  expected <- test_pairs(one)
+  result <- test_pairs(two)
+  expect_equal(unique(result$n_copies), 2)
+  expect_equal(
+    dplyr::select(result, -n_copies),
+    dplyr::select(expected, -n_copies)
+  )
+})
+
+test_that("test_odds_ratio_diffs gives p < 0.05 in 5% of unchanged pairs", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  share <- function(n_samples, n_copies) {
+    pairs <- made_up_pairs(5000, n_samples, n_copies)
+    mean(test_pairs(pairs)$p_value < 0.05)
+  }
+  expect_equal(share(2, 1), 0.05, tolerance = 0.2)
+  expect_equal(share(3, 1), 0.05, tolerance = 0.2)
+  expect_equal(share(3, 4), 0.05, tolerance = 0.2)
+})
+
+test_that("test_odds_ratio_diffs compares matched samples as pairs", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  shift <- c(-10, 0, 10)
+  pairs <- made_up_pairs(n_changed = 5) |>
+    dplyr::mutate(log_odds_ratio = log_odds_ratio + shift[replicate])
+  expect_equal(sum(test_pairs(pairs)$significant), 0)
+  matched <- test_pairs(pairs, pair_col = "replicate")
+  expect_setequal(matched$pos1[matched$p_adj < 0.05], 1:5)
+})
+
+test_that("test_odds_ratio_diffs says which pairs it leaves out", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  pairs <- made_up_pairs(n_pairs = 10)
+  first <- pairs$sample_id == "ctl-1"
+  pairs$total_obs[first & pairs$pos1 == 1] <- 20
+  pairs$log_odds_ratio[first & pairs$pos1 == 2] <- Inf
+  pairs <- pairs[!(first & pairs$pos1 %in% 3:4), ]
+  expect_snapshot(result <- test_pairs(pairs))
+  expect_setequal(result$pos1, 5:10)
+})
+
+test_that("test_odds_ratio_diffs warns about filtered tables", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  pairs <- made_up_pairs(n_pairs = 10)
+  pairs$p_adjusted <- 0.001
+  expect_snapshot(. <- test_pairs(pairs))
+  pairs$p_adjusted[1] <- 0.8
+  expect_no_warning(test_pairs(pairs))
+})
+
+test_that("test_odds_ratio_diffs stops when it can't test", {
+  skip_if_not_installed("limma")
+  withr::local_seed(1)
+  pairs <- made_up_pairs(n_pairs = 10)
+  expect_snapshot(error = TRUE, {
+    test_pairs(pairs[pairs$sample_id %in% c("ctl-1", "trt-1", "trt-2"), ])
+    test_pairs(dplyr::bind_rows(pairs, pairs[1, ]))
+    test_pairs(pairs[pairs$pos1 < 3, ])
+    test_pairs(pairs[names(pairs) != "total_obs"])
+  })
 })

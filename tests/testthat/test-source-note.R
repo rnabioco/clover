@@ -108,6 +108,7 @@ test_that("joined tables lose the comparison of the first one", {
 })
 
 test_that("the source follows charging and odds ratios to their plots", {
+  skip_if_not_installed("limma")
   results <- read_pipeline_results(clover_example("ecoli/config.yaml"))
   charging <- results$charging
   charging$condition <- sub(".*-(ctl|inf)-.*", "\\1", charging$sample_id)
@@ -123,11 +124,9 @@ test_that("the source follows charging and odds ratios to their plots", {
 
   pairs <- clean_odds_ratios(results$odds_ratios)
   pairs$condition <- sub(".*-(ctl|inf)-.*", "\\1", pairs$sample_id)
-  by_condition <- lapply(
-    split(pairs, pairs$condition),
-    aggregate_or_isodecoder
+  change <- suppressWarnings(
+    test_odds_ratio_diffs(pairs, numerator = "inf", denominator = "ctl")
   )
-  change <- compute_ror_isodecoder(by_condition$inf, by_condition$ctl)
   shown <- c("modification calls", "inf - ctl")
   expect_equal(describe_source(change), shown)
   scores <- change |>

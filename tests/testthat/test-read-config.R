@@ -149,6 +149,29 @@ test_that("list_pipeline_files constructs correct paths", {
   expect_true(all(grepl("bcerror\\.tsv\\.gz$", bcerror_files$path)))
 })
 
+test_that("read_pipeline_results reads the unfiltered odds ratios", {
+  dir <- withr::local_tempdir()
+  file.copy(clover_example("ecoli"), dir, recursive = TRUE)
+  config_path <- file.path(dir, "ecoli", "config.yaml")
+  config <- read_pipeline_config(config_path)
+  filtered <- list_pipeline_files(config, types = "odds_ratios")$path
+  unfiltered <- list_pipeline_files(config, types = "odds_ratios_unfiltered")
+  expect_equal(
+    basename(unfiltered$path[1]),
+    "wt-15-ctl-01.odds_ratios.tsv.gz"
+  )
+  file.rename(filtered, unfiltered$path)
+  results <- read_pipeline_results(
+    config_path,
+    types = "odds_ratios_unfiltered"
+  )
+  expect_named(results, "odds_ratios_unfiltered")
+  expect_equal(
+    unique(results$odds_ratios_unfiltered$sample_id),
+    config$samples$sample_id
+  )
+})
+
 test_that("list_pipeline_files validates types", {
   config <- list(
     samples = tibble::tibble(sample_id = "s1", data_path = "/d/s1"),

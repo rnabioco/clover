@@ -7,7 +7,9 @@
 read_odds_ratios(path)
 }
 \arguments{
-\item{path}{Path to a \verb{\{sample\}.odds_ratios_filtered.tsv.gz} file.}
+\item{path}{Path to a \verb{\{sample\}.odds_ratios.tsv.gz} or
+\verb{\{sample\}.odds_ratios_filtered.tsv.gz} file. The filtered file leaves out
+pairs with few reads or a weak link.}
 }
 \value{
 A tibble with columns including \code{ref}, \code{pos1}, \code{pos2},

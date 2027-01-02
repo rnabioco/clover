@@ -18,7 +18,7 @@ plot_chord_ror(
 )
 }
 \arguments{
-\item{ror_data}{A tibble from \code{\link[=compute_ror_isodecoder]{compute_ror_isodecoder()}} with columns
+\item{ror_data}{A tibble from \code{\link[=test_odds_ratio_diffs]{test_odds_ratio_diffs()}} with columns
 \code{pos1}, \code{pos2}, and \code{log_ror}. Filter it to one isodecoder first, as
 positions from different tRNAs are otherwise drawn together.}
 
@@ -62,22 +62,30 @@ odds ratios (ROR). Chords are colored by direction: gained dependencies
 \section{Data shown}{
 
 Changes between conditions in the odds ratios of modification calls. It
-starts from the \code{odds_ratios_filtered} files of the pipeline. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
+should start from the \code{odds_ratios} files of the pipeline, which have every
+pair. See \href{https://rnabioco.github.io/clover/articles/data.html}{What clover reads and makes}
 for every file and calculation.
 }
 
 \examples{
+\dontshow{if (requireNamespace("limma", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 \donttest{
 results <- read_pipeline_results(
   clover_example("ecoli/config.yaml"),
   types = "odds_ratios"
 )
-or_data <- clean_odds_ratios(results$odds_ratios)
-is_ctl <- grepl("ctl", or_data$sample_id)
-ror <- compute_ror_isodecoder(
-  aggregate_or_isodecoder(or_data[!is_ctl, ]),
-  aggregate_or_isodecoder(or_data[is_ctl, ])
+or_data <- results$odds_ratios
+or_data$condition <- ifelse(grepl("ctl", or_data$sample_id), "ctl", "inf")
+# Warns because the example holds only the filtered tables
+change <- test_odds_ratio_diffs(
+  or_data,
+  numerator = "inf",
+  denominator = "ctl"
 )
-plot_chord_ror(ror[grepl("Glu-TTC", ror$isodecoder), ])
+plot_chord_ror(
+  change[grepl("Gly-GCC", change$isodecoder), ],
+  ror_cutoff = 0.2
+)
 }
+\dontshow{\}) # examplesIf}
 }

@@ -56,7 +56,8 @@ read_pipeline_config <- function(config_path) {
 #'
 #' @param config A list returned by [read_pipeline_config()].
 #' @param types Character vector of result types. Valid values:
-#'   `"charging"`, `"bcerror"`, `"odds_ratios"`, `"align_stats"`.
+#'   `"charging"`, `"bcerror"`, `"odds_ratios"`, `"odds_ratios_unfiltered"`,
+#'   `"align_stats"`. By default, all but `"odds_ratios_unfiltered"`.
 #'
 #' @return A tibble with columns `sample_id`, `type`, and `path`.
 #'
@@ -69,12 +70,23 @@ list_pipeline_files <- function(
   config,
   types = c("charging", "bcerror", "odds_ratios", "align_stats")
 ) {
-  types <- match.arg(types, several.ok = TRUE)
+  types <- rlang::arg_match(
+    types,
+    c(
+      "charging",
+      "bcerror",
+      "odds_ratios",
+      "odds_ratios_unfiltered",
+      "align_stats"
+    ),
+    multiple = TRUE
+  )
 
   suffix_map <- c(
     charging = "charging.cpm",
     bcerror = "bcerror",
     odds_ratios = "odds_ratios_filtered",
+    odds_ratios_unfiltered = "odds_ratios",
     align_stats = "align_stats"
   )
 
@@ -112,7 +124,10 @@ list_pipeline_files <- function(
 #'
 #' @param config_path Path to a Snakemake `config.yaml` file.
 #' @param types Character vector of result types to load. Valid values:
-#'   `"charging"`, `"bcerror"`, `"odds_ratios"`.
+#'   `"charging"`, `"bcerror"`, `"odds_ratios"`, `"odds_ratios_unfiltered"`.
+#'   `"odds_ratios"` leaves out pairs with few reads or a weak link.
+#'   `"odds_ratios_unfiltered"` has every pair, as [test_odds_ratio_diffs()]
+#'   needs. It is a much larger file, so it is read only when you ask for it.
 #' @param reference_table What each entry in the alignment reference is: a
 #'   table from [create_reference_table()] or [read_reference_table()], or a
 #'   path to a saved one. If `NULL`, clover works out what it can from the
@@ -134,7 +149,11 @@ read_pipeline_results <- function(
   types = c("charging", "bcerror", "odds_ratios"),
   reference_table = NULL
 ) {
-  types <- match.arg(types, several.ok = TRUE)
+  types <- rlang::arg_match(
+    types,
+    c("charging", "bcerror", "odds_ratios", "odds_ratios_unfiltered"),
+    multiple = TRUE
+  )
   config <- read_pipeline_config(config_path)
   load_pipeline_results(config, types, reference_table)$results
 }
@@ -169,7 +188,7 @@ load_pipeline_results <- function(
 
     if (type == "charging") {
       read_charging_multi(paths)
-    } else if (type == "odds_ratios") {
+    } else if (type %in% c("odds_ratios", "odds_ratios_unfiltered")) {
       read_odds_ratios_multi(paths)
     } else {
       # Generic reader: read each file and bind with sample_id

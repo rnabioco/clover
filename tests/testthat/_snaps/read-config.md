@@ -3,8 +3,8 @@
     Code
       list_pipeline_files(config, types = "invalid_type")
     Condition
-      Error in `match.arg()`:
-      ! 'arg' should be one of "charging", "bcerror", "odds_ratios", "align_stats"
+      Error in `list_pipeline_files()`:
+      ! `types` must be one of "charging", "bcerror", "odds_ratios", "odds_ratios_unfiltered", or "align_stats", not "invalid_type".
 
 # read_pipeline_results names each missing file and its sample
 
