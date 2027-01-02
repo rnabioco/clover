@@ -32,3 +32,13 @@
       i A match needs 80% of the sequence aligned and 70% of the aligned bases identical.
       i The FASTA may lack these tRNAs, such as mitochondrial ones, or MODOMICS may list them under another amino acid.
 
+# one warning names modifications on a base that can't carry them (#87)
+
+    Code
+      result <- match_modomics_to_refs(list(entry), ref_seq, min_identity = 0.7)
+    Condition
+      Warning:
+      ! Found 1 modification on a base that can't carry it.
+      * Y on C9 of tRNA-Ala-AGC-1.
+      i The tRNA in the FASTA has another base there than the MODOMICS sequence. Check before you use it.
+
