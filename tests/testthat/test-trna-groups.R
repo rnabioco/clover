@@ -45,6 +45,7 @@ test_that("sum_trna_groups() keeps every read and works downstream", {
   diffs <- \(x) {
     d <- compute_charging_diffs(x, numerator = "inf", denominator = "ctl")
     d$ref <- sub("^host-", "", d$ref)
+    d$name <- NULL
     as.data.frame(d[order(d$ref), ])
   }
   expect_equal(

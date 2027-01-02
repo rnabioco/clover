@@ -193,6 +193,7 @@ add_reference_info <- function(data, reference_table) {
     cli_abort("{.arg data} must have a {.field ref} column.")
   }
   table <- check_reference_table(reference_table)
+  check_shared_names(table)
   warn_missing_refs(data$ref, table)
   join_reference_info(data, table)
 }

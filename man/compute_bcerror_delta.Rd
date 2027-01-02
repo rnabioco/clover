@@ -26,7 +26,8 @@ labels. Default \code{"condition"}.}
 }
 \value{
 A tibble with columns \code{ref}, \code{pos}, one column per condition
-level, and \code{delta} (the computed difference).
+level, and \code{delta} (the computed difference). If \code{data} has a \code{name}
+column with each tRNA's name, it is kept.
 }
 \description{
 Take a summarized bcerror tibble (with columns for reference, position,

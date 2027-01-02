@@ -827,7 +827,10 @@ place_mods_on_copy <- function(modifications, nucs, trna, organism) {
   if (organism != "T4_phage") {
     keep <- paste0(keep, "|phage")
   }
-  ref <- as.character(modifications$ref)
+  ref <- as.character(shown_names(modifications))
+  # A new name that doesn't say which tRNA it is can't place a modification
+  unclear <- is.na(parse_reference_names(ref)$name)
+  ref[unclear] <- as.character(modifications$ref)[unclear]
   id <- anticodon_to_rna(sub(
     paste0("^(?!(", keep, ")-).*?(?=tRNA-)"),
     "",

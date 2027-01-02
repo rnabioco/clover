@@ -1,5 +1,9 @@
 # clover 0.3.0.9000 (development version)
 
+* `create_clover_from_tables()` has a new `reference_table` argument, as `create_clover()` does, to record each tRNA's organism, genome and name (#111).
+
+* `rename_trnas()` gives tRNAs new names without aligning again, in a whole clover object or in one table, from a list of old and new names or from a pattern. Heatmaps, plot labels, groups and cloverleaf drawings use the new names, and `ref` keeps the name from the alignment. `create_clover()`, `read_pipeline_results()` and `add_reference_info()` now stop if a reference table gives different tRNAs the same name, and `compute_charging_diffs()`, `test_charging_diffs()` and `compute_bcerror_delta()` keep the `name` column (#111).
+
 # clover 0.3.0
 
 * Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).

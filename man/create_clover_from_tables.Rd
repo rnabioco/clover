@@ -10,7 +10,8 @@ create_clover_from_tables(
   charging = NULL,
   bcerror = NULL,
   odds_ratios = NULL,
-  min_count = 10
+  min_count = 10,
+  reference_table = NULL
 )
 }
 \arguments{
@@ -25,6 +26,12 @@ out are absent from the object.}
 \item{min_count}{Minimum total count across all samples for a tRNA to be
 kept in the count matrix. Default \code{10}. A message names the tRNAs left
 out.}
+
+\item{reference_table}{Optional table that says what each tRNA is, such as its
+organism, genome and a name to use in plots: a data frame with a \code{ref}
+column, or a path to one. \code{\link[=create_reference_table]{create_reference_table()}} makes one from the
+sequences that reads were aligned to. You can also write your own with any
+of its columns.}
 }
 \value{
 A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::SummarizedExperiment} with:
@@ -32,9 +39,11 @@ A \link[SummarizedExperiment:SummarizedExperiment]{SummarizedExperiment::Summari
 \item \strong{assay "counts"}: count matrix, one row per tRNA and one column per
 sample
 \item \strong{colData}: \code{sample_info}
-\item \strong{rowData}: the tRNA names, in \code{ref}
-\item \strong{metadata}: list with \verb{$charging}, \verb{$bcerror} and \verb{$odds_ratios}, for
-the tables you supplied
+\item \strong{rowData}: the tRNA names, in \code{ref}, and the columns of
+\code{reference_table} if you supplied one
+\item \strong{metadata}: list with \verb{$charging}, \verb{$bcerror}, \verb{$odds_ratios} and
+\verb{$reference_table}, for the tables you supplied. The first three also get
+the columns that \code{\link[=add_reference_info]{add_reference_info()}} adds
 }
 }
 \description{

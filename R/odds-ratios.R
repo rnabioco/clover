@@ -138,9 +138,10 @@ filter_linkages <- function(data, max_p = 0.01, min_obs = 100, min_lor = 1.0) {
 #' )
 #' aggregate_or_isodecoder(df)
 aggregate_or_isodecoder <- function(data, pattern = "-\\d+-\\d+$") {
+  trna <- shown_names(data)
   data |>
     dplyr::mutate(
-      isodecoder = stringr::str_replace(.data$ref, pattern, "")
+      isodecoder = stringr::str_replace(!!trna, pattern, "")
     ) |>
     dplyr::group_by(.data$isodecoder, .data$pos1, .data$pos2) |>
     dplyr::summarise(
