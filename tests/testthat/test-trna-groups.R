@@ -273,6 +273,25 @@ test_that("prep_group_heatmap() keeps genomes apart and draws", {
   expect_equal(nrow(built$data[[2]]), sum(result$mixed))
 })
 
+test_that("prep_group_heatmap() places mitochondrial tRNAs named mt-", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_mito_global_coords.tsv.gz")
+  )
+  coords <- coords[coords$trna_id != "mito-tRNA-Ser-GCT", ]
+  data <- tibble::tibble(ref = coords$trna_id, pos = coords$pos, delta = 0.1)
+  renamed <- dplyr::mutate(
+    data,
+    ref = paste0(sub("^mito-", "mt-", ref), "-1-1")
+  )
+  result <- suppressMessages(prep_group_heatmap(renamed, coords))
+  expected <- suppressMessages(prep_group_heatmap(data, coords))
+  expect_equal(
+    as.data.frame(result),
+    as.data.frame(expected),
+    ignore_attr = TRUE
+  )
+})
+
 test_that("prep_group_heatmap() explains what it cannot use", {
   x <- group_heatmap_example()
   extra <- dplyr::add_row(

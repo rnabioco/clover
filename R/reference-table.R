@@ -213,12 +213,10 @@ genome_marks <- tibble::tribble(
 
 known_genomes <- c("nuclear", "mitochondrial", "chloroplast", "host", "phage")
 
-# A regular expression for the marks of organelles that stay in `name`
+# A regular expression for the marks of organelles
 organelle_marks <- function() {
-  kept <- genome_marks$kept[
-    genome_marks$genome %in% c("mitochondrial", "chloroplast")
-  ]
-  paste(sub("-$", "", unique(kept)), collapse = "|")
+  organelle <- genome_marks$genome %in% c("mitochondrial", "chloroplast")
+  paste(genome_marks$mark[organelle], collapse = "|")
 }
 
 reference_sequences <- function(x) {
