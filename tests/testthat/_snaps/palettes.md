@@ -4,7 +4,7 @@
       aa_colors("jewel")
     Condition
       Error in `aa_colors()`:
-      ! `set` must be one of "original", "soft", "stallion", or "okabe_ito", not "jewel".
+      ! `set` must be one of "original", "sorbet", "candy", "lagoon", "okabe-orchard", or "stallion", not "jewel".
 
 # scale_aa() names values that are not amino acids, once
 

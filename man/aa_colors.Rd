@@ -4,18 +4,26 @@
 \alias{aa_colors}
 \title{Amino acid color palettes.}
 \usage{
-aa_colors(set = c("original", "soft", "stallion", "okabe_ito"))
+aa_colors(
+  set = c("original", "sorbet", "candy", "lagoon", "okabe-orchard", "stallion")
+)
 }
 \arguments{
 \item{set}{Which colors to return:
 \itemize{
-\item \code{"original"} (the default): the colors clover has always returned when no set is
-named.
-\item \code{"soft"}: gentle mid-tones.
+\item \code{"original"} (the default): the colors clover has always returned
+when no set is named.
+\item \code{"sorbet"}: gentle pinks, blues and greens.
+\item \code{"candy"}: bright colors, from
+\href{https://github.com/yeun/open-color}{Open Color} (MIT license).
+\item \code{"lagoon"}: cool blues and greens, from
+\href{https://github.com/tailwindlabs/tailwindcss}{Tailwind CSS} (MIT
+license).
+\item \code{"okabe-orchard"}: plum, orange, green and blue, in lighter and darker
+shades of the colorblind-friendly colors by Masataka Okabe and Kei Ito,
+with grays for the special group.
 \item \code{"stallion"}: stronger colors, from the \code{stallion} palette of the
 \href{https://github.com/GreenleafLab/ArchR}{ArchR} package (MIT license).
-\item \code{"okabe_ito"}: lighter and darker shades of the colorblind-friendly
-colors by Masataka Okabe and Kei Ito, with grays for the special group.
 }}
 }
 \value{
@@ -26,8 +34,8 @@ Return a named character vector of colors for the 20 standard amino
 acids plus fMet, Ile2, and SeC.
 }
 \details{
-In the \code{"soft"}, \code{"stallion"} and \code{"okabe_ito"} sets, each chemical group of
-amino acids has its own family of colors:
+In every set but \code{"original"}, each chemical group of amino acids has its own
+family of colors:
 \itemize{
 \item acidic: Asp, Glu
 \item basic: Arg, His, Lys
@@ -45,12 +53,14 @@ In every set, fMet, Ile2 and SeC have the colors of Met, Ile and Ser.
 }
 \examples{
 aa_colors()
-aa_colors("soft")
+aa_colors("sorbet")
 
 # See a whole set
-scales::show_col(aa_colors("soft"))
+scales::show_col(aa_colors("sorbet"))
+scales::show_col(aa_colors("candy"))
+scales::show_col(aa_colors("lagoon"))
+scales::show_col(aa_colors("okabe-orchard"))
 scales::show_col(aa_colors("stallion"))
-scales::show_col(aa_colors("okabe_ito"))
 }
 \seealso{
 \code{\link[=aa_shapes]{aa_shapes()}}, \code{\link[=scale_aa]{scale_aa()}}

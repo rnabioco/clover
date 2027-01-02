@@ -44,7 +44,7 @@ test_that("aa_colors() without a set returns the original colors", {
 })
 
 test_that("every set colors the same amino acids as the original", {
-  for (set in c("soft", "stallion", "okabe_ito")) {
+  for (set in c("sorbet", "candy", "lagoon", "okabe-orchard", "stallion")) {
     colors <- aa_colors(set)
     expect_named(colors, names(aa_colors()))
     expect_match(colors, "^#[0-9A-F]{6}$")
@@ -84,15 +84,15 @@ aa_plot <- function(aa, ...) {
 }
 
 test_that("scale_aa() draws modified amino acids hollow", {
-  drawn <- ggplot2::layer_data(aa_plot(c("Met", "fMet"), "soft"))
-  met <- aa_colors("soft")[["Met"]]
+  drawn <- ggplot2::layer_data(aa_plot(c("Met", "fMet"), "sorbet"))
+  met <- aa_colors("sorbet")[["Met"]]
   expect_equal(drawn$colour, c(met, met))
   expect_equal(drawn$fill, c(met, "white"))
   expect_equal(drawn$shape, rep(aa_shapes()[["Met"]], 2))
 })
 
 test_that("scale_aa() can leave shapes out", {
-  scales <- scale_aa("soft", shapes = FALSE)
+  scales <- scale_aa("sorbet", shapes = FALSE)
   aesthetics <- vapply(scales, \(x) x$aesthetics, character(1))
   expect_equal(aesthetics, c("colour", "fill"))
 
@@ -102,7 +102,7 @@ test_that("scale_aa() can leave shapes out", {
     scales
   expect_all_equal(
     ggplot2::layer_data(p)$fill,
-    aa_colors("soft")[["Met"]]
+    aa_colors("sorbet")[["Met"]]
   )
 })
 

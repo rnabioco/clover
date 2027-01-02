@@ -5,7 +5,7 @@
 \title{Color and shape amino acids in a ggplot.}
 \usage{
 scale_aa(
-  set = c("soft", "stallion", "okabe_ito", "original"),
+  set = c("sorbet", "candy", "lagoon", "okabe-orchard", "stallion", "original"),
   shapes = TRUE,
   name = "Amino acid"
 )
@@ -50,14 +50,16 @@ p <- ggplot(
 ) +
   geom_point(size = 3)
 
-p + scale_aa("soft")
+p + scale_aa("sorbet")
+p + scale_aa("candy")
+p + scale_aa("lagoon")
+p + scale_aa("okabe-orchard")
 p + scale_aa("stallion")
-p + scale_aa("okabe_ito")
 
 # Without shapes, for bars
 ggplot(charging, aes(aa, control, fill = aa)) +
   geom_col() +
-  scale_aa("soft", shapes = FALSE)
+  scale_aa("sorbet", shapes = FALSE)
 }
 \seealso{
 \code{\link[=aa_colors]{aa_colors()}}, \code{\link[=aa_shapes]{aa_shapes()}}
