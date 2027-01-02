@@ -53,7 +53,9 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0.9000" id="clover-0309000-development-version">clover 0.3.0.9000 (development version)<a class="anchor" aria-label="anchor" href="#clover-0309000-development-version"></a></h2>
-</div>
+<ul><li>
+<code><a href="../reference/modomics_mods.html">modomics_mods()</a></code> and <code><a href="../reference/fetch_modomics_mods.html">fetch_modomics_mods()</a></code> leave out bases that MODOMICS lists as unknown (<code>.</code>) and say how many there are. In clover 0.3.0 and earlier, they read each one as a modified A called <code>N</code>. They also report i6A at base 38 of <em>E. coli</em> tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because MODOMICS writes this i6A with three letters (<code>ZJS</code>). A new warning names each modification on a base that can’t carry it, such as a modified U on a C. In the bundled organisms, known modifications change in five tRNAs: <em>E. coli</em> Ser-TGA, phage T4 Ile2-CAT, and human Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1 (<a href="https://github.com/rnabioco/clover/issues/87" class="external-link">#87</a>).</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="clover-030">clover 0.3.0<a class="anchor" aria-label="anchor" href="#clover-030"></a></h2>
 <ul><li><p>Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with <code>nuc-</code> and now spell the anticodon with T, so <code>nuc-tRNA-Ala-UGC-1-1</code> is now <code>tRNA-Ala-TGC-1-1</code>, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep <code>mito-</code> (<a href="https://github.com/rnabioco/clover/issues/40" class="external-link">#40</a>).</p></li>

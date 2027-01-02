@@ -54,6 +54,17 @@ happens when the FASTA lacks the tRNA, for example a mitochondrial one,
 or when MODOMICS lists a sequence under another amino acid. Identical
 annotations are reported once.
 
+MODOMICS writes `.` for a base that nobody has identified. clover leaves
+these bases out, says how many there are, and counts them neither as a
+match nor as a mismatch.
+
+## Modifications on a different base
+
+The matched tRNA can have another base where MODOMICS has a
+modification, such as a C where MODOMICS has a modified U. clover keeps
+these modifications and one warning names up to 10 of them, so you can
+check them before you use them.
+
 ## Examples
 
 ``` r
@@ -74,6 +85,10 @@ modomics_mods(fa, "Escherichia coli")
 #>   identical.
 #> ℹ The FASTA may lack these tRNAs, such as mitochondrial ones, or MODOMICS may
 #>   list them under another amino acid.
+#> Warning: ! Found 1 modification on a base that can't carry it.
+#> • D on C19 of host-tRNA-Ser-GGA-1-1.
+#> ℹ The tRNA in the FASTA has another base there than the MODOMICS sequence.
+#>   Check before you use it.
 #> Found 339 modification annotations.
 #> # A tibble: 339 × 4
 #>    ref                     pos mod_full                 mod1 

@@ -2,6 +2,20 @@
 
 ## clover 0.3.0.9000 (development version)
 
+- [`modomics_mods()`](https://rnabioco.github.io/clover/reference/modomics_mods.md)
+  and
+  [`fetch_modomics_mods()`](https://rnabioco.github.io/clover/reference/fetch_modomics_mods.md)
+  leave out bases that MODOMICS lists as unknown (`.`) and say how many
+  there are. In clover 0.3.0 and earlier, they read each one as a
+  modified A called `N`. They also report i6A at base 38 of *E. coli*
+  tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because
+  MODOMICS writes this i6A with three letters (`ZJS`). A new warning
+  names each modification on a base that can’t carry it, such as a
+  modified U on a C. In the bundled organisms, known modifications
+  change in five tRNAs: *E. coli* Ser-TGA, phage T4 Ile2-CAT, and human
+  Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1
+  ([\#87](https://github.com/rnabioco/clover/issues/87)).
+
 ## clover 0.3.0
 
 - Breaking change: nuclear tRNA names in the bundled budding yeast

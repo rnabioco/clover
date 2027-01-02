@@ -68,6 +68,10 @@ mods <- fetch_modomics_mods(fa, "Escherichia coli")
 #>   identical.
 #> ℹ The FASTA may lack these tRNAs, such as mitochondrial ones, or MODOMICS may
 #>   list them under another amino acid.
+#> Warning: ! Found 1 modification on a base that can't carry it.
+#> • D on C19 of host-tRNA-Ser-GGA-1-1.
+#> ℹ The tRNA in the FASTA has another base there than the MODOMICS sequence.
+#>   Check before you use it.
 #> Found 339 modification annotations.
 mods
 #> # A tibble: 339 × 4
