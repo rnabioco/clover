@@ -347,3 +347,46 @@ test_that("the note under a heatmap explains boxed letters", {
   )$labels$caption
   expect_match(caption, "* on the axis, box in the plot:", fixed = TRUE)
 })
+
+test_that("match_trnas ignores a copy number only when one copy is possible", {
+  key <- \(trnas, table) match_trnas(trnas, table)$key
+  phe <- "mito-tRNA-Phe-GAA"
+
+  expect_equal(key("mt-tRNA-Phe-GAA-1-1", phe), phe)
+  expect_equal(key("mt-Phe-GAA", paste0(phe, "-1-1")), paste0(phe, "-1-1"))
+
+  # Two copies in the data, or signs of a second one
+  two <- paste0("mt-tRNA-Phe-GAA-", c("1-1", "2-1"))
+  expect_equal(key(two, phe), c(NA_character_, NA))
+  expect_equal(key(two, paste0(phe, c("-1-1", "-2-1"))), sub("mt", "mito", two))
+  expect_equal(key("mt-tRNA-Phe-GAA-2-1", phe), NA_character_)
+  expect_equal(key(c(phe, two[1]), phe), c(phe, NA))
+
+  # Two copies in the table
+  expect_equal(key("mt-Phe-GAA", paste0(phe, c("-1-1", "-2-1"))), NA_character_)
+  expect_equal(key("mt-tRNA-Phe-GAA-1-1", paste0(phe, "-2-1")), NA_character_)
+
+  # Nuclear copy numbers are never ignored
+  expect_equal(key("tRNA-Phe-GAA-1-1", "tRNA-Phe-GAA"), NA_character_)
+  expect_equal(key("tRNA-Phe-GAA", phe), NA_character_)
+  expect_equal(key("mt-Phe-GAA", "tRNA-Phe-GAA"), NA_character_)
+})
+
+test_that("tRNAs that could be either of two copies are named", {
+  sprinzl <- tibble::tibble(
+    trna_id = c("mito-tRNA-Phe-GAA", "mito-tRNA-Ala-TGC"),
+    pos = 1L,
+    sprinzl_label = "1"
+  )
+  data <- tibble::tibble(
+    ref = paste0("mt-tRNA-", c("Phe-GAA-1-1", "Phe-GAA-2-1", "Ala-TGC-1-1")),
+    pos = 1L,
+    delta = 0.1
+  )
+  expect_snapshot(result <- prep_mod_heatmap(data, sprinzl_coords = sprinzl))
+  expect_equal(result$ref, "mt-tRNA-Ala-TGC-1-1")
+  expect_snapshot(
+    error = TRUE,
+    prep_mod_heatmap(data[1:2, ], sprinzl_coords = sprinzl)
+  )
+})

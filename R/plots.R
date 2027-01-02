@@ -90,10 +90,18 @@ cluster_refs_by_group <- function(
 }
 
 # Spell tRNA names one way on both sides of a match to a Sprinzl table: U in the
-# anticodon, and no "nuc-", which older yeast references and tables use.
-# "mito-" stays, so nuclear and mitochondrial tRNAs never match each other.
+# anticodon, no "nuc-", which older yeast references and tables use, and
+# "mito-tRNA-" for "mt-tRNA-" or "mt-". The "mito-" keeps nuclear and
+# mitochondrial tRNAs from ever matching each other.
 sprinzl_match_name <- function(x) {
-  dna_to_rna_anticodon(sub("^nuc-", "", x))
+  x <- sub("^nuc-", "", x)
+  x <- sub(
+    "^(mito|mt)-(tRNA-)?(?=[A-Za-z]+[0-9]?-[ACGTUN]{3}(-[0-9]+)*$)",
+    "mito-tRNA-",
+    x,
+    perl = TRUE
+  )
+  anticodon_to_rna(x)
 }
 
 #' Prepare data for [plot_mod_heatmap()].
@@ -127,6 +135,15 @@ sprinzl_match_name <- function(x) {
 #'   an extra base there, but the two bases may not match. `"auto"` (default)
 #'   shows all bases when every tRNA is for the same amino acid.
 #'
+#' @section How mitochondrial names are matched:
+#' The bundled tables name mitochondrial tRNAs like `mito-tRNA-Phe-GAA`. Names
+#' in `data` that start with `mt-`, such as `mt-Phe-GAA` or
+#' `mt-tRNA-Phe-GAA-1-1`, match them too, and stay as they are in the result.
+#' The numbers at the end say which gene copy a tRNA is. clover ignores a
+#' `-1-1` that only one side has. When there are signs of a second copy, such
+#' as `-2-1`, it can't tell which copy is meant, so it leaves the tRNA out and
+#' says so. A mitochondrial name never matches a nuclear tRNA.
+#'
 #' @return A tibble ready for [plot_mod_heatmap()], with
 #'   `sprinzl_label` as an ordered factor and optionally `has_mod` and
 #'   `trna_label` columns.
@@ -153,11 +170,6 @@ prep_mod_heatmap <- function(
   bases = c("auto", "standard", "all")
 ) {
   bases <- match.arg(bases)
-  # Strip prefix and spell names the same way on both sides for Sprinzl matching
-  result <- dplyr::mutate(
-    data,
-    trna_id = sprinzl_match_name(sub(strip_prefix, "", .data[[ref_col]]))
-  )
 
   # Join Sprinzl coordinates
   placed <- place_bases(
@@ -166,7 +178,11 @@ prep_mod_heatmap <- function(
     sprinzl_coords = sprinzl_coords,
     bases = bases
   )
-  result$sprinzl_label <- placed$bases$column
+  result <- dplyr::mutate(
+    data,
+    trna_id = placed$bases$trna_id,
+    sprinzl_label = placed$bases$column
+  )
   if ("global_index" %in% names(sprinzl_coords)) {
     result$global_index <- placed$bases$global_index
   }

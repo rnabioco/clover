@@ -4,6 +4,10 @@
 
 * `modomics_mods()` and `fetch_modomics_mods()` leave out bases that MODOMICS lists as unknown (`.`) and say how many there are. In clover 0.3.0 and earlier, they read each one as a modified A called `N`. They also report i6A at base 38 of *E. coli* tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because MODOMICS writes this i6A with three letters (`ZJS`). A new warning names each modification on a base that can't carry it, such as a modified U on a C. In the bundled organisms, known modifications change in five tRNAs: *E. coli* Ser-TGA, phage T4 Ile2-CAT, and human Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1 (#87).
 
+* `plot_tRNA_structure()` no longer draws modifications of mitochondrial tRNAs named like `mt-tRNA-Ala-TGC-1-1`, `mt-Ala-TGC` or `mito-hg38-Ala-TGC` on the nuclear tRNA with the same anticodon. It skips them and says so, as it already did for `mito-tRNA-Ala-TGC` (#39).
+
+* `prep_mod_heatmap()` and `prep_group_heatmap()` place mitochondrial tRNAs whose names start with `mt-`, such as `mt-Phe-GAA` or `mt-tRNA-Phe-GAA-1-1`. In clover 0.3.0, they left these tRNAs out with a warning, because the Sprinzl coordinates name them `mito-tRNA-Phe-GAA`. If a tRNA could be either of two gene copies, they leave it out and say why (#39).
+
 # clover 0.3.0
 
 * Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).
