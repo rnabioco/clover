@@ -291,8 +291,9 @@ test_that("modomics_mods warns once for the bundled E. coli tRNAs (#82)", {
     }
   )
 
-  expect_length(messages, 1)
-  expect_match(messages, "Left out \\d+ MODOMICS sequences")
+  expect_length(messages[grepl("MODOMICS sequences with", messages)], 1)
+  expect_length(messages[grepl("on a base that can't carry", messages)], 1)
+  expect_length(messages, 2)
 })
 
 test_that("match_modomics_to_refs reports duplicate entries once", {
@@ -562,6 +563,113 @@ test_that("modomics_mods annotates the yeast mitochondrial initiator tRNA", {
 
   expect_equal(unname(fmet$mod1), c("D", "D", "m1G", "m5U", "Y", "Y"))
   expect_equal(labels, c("16", "20", "37", "54", "55", "72"))
+})
+
+test_that("modomics_mods leaves out bases that MODOMICS lists as unknown (#87)", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  expect_message(
+    mods <- modomics_mods(fa, "Enterobacteria phage T4"),
+    "Left out 1 base that MODOMICS lists as unknown"
+  )
+
+  ile <- mods[mods$ref == "phage-tRNA-Ile2-CAT", ]
+  expect_gt(nrow(ile), 0)
+  expect_false(35L %in% ile$pos)
+  expect_false("N" %in% mods$mod1)
+})
+
+test_that("modomics_mods reads ZJS in E. coli tRNA-Ser-UGA as i6A (#87)", {
+  skip_if_not_installed("pwalign")
+
+  fa <- read_fasta(clover_example("ecoli/trna_only.fa.gz"))
+  fa <- fa["host-tRNA-Ser-TGA-1-1"]
+  mods <- suppressWarnings(
+    suppressMessages(modomics_mods(fa, "Escherichia coli"))
+  )
+
+  expect_contains(mods$mod1[mods$pos == 38], "i6A")
+  expect_false("Ym" %in% mods$mod1)
+})
+
+test_that("fetch_modomics_sequences corrects ZJS in record 1478 only (#87)", {
+  skip_if_not_installed("jsonlite")
+
+  local_mocked_bindings(
+    load_or_fetch = function(...) {
+      paste0(
+        '{"1478": {"subtype": "Ser", "anticodon": "NGA", "seq": "GAZJSAA"}, ',
+        '"1": {"subtype": "Ser", "anticodon": "NGA", "seq": "GAZJSAA"}}'
+      )
+    }
+  )
+  seqs <- fetch_modomics_sequences("Escherichia coli")
+
+  expect_equal(unname(seqs$seq), c("GA\u0427AA", "GAZJSAA"))
+  expect_equal(
+    unname(
+      extract_mod_positions(seqs$seq[1], load_cached_modifications())$mod1
+    ),
+    "i6A"
+  )
+})
+
+test_that("fetch_modomics_modifications gives no base to a symbol for any base", {
+  skip_if_not_installed("jsonlite")
+
+  local_mocked_bindings(
+    load_or_fetch = function(...) {
+      paste0(
+        '{"1": {"new_abbrev": ".", "short_name": "N", ',
+        '"name": "any ribonucleoside residue", ',
+        '"reference_moiety": ["A", "C", "G", "U"]}}'
+      )
+    }
+  )
+  mod_dict <- fetch_modomics_modifications()
+
+  expect_equal(unname(mod_dict$reference_moiety), NA_character_)
+  expect_equal(strip_modifications("AU.C", mod_dict), "AUNC")
+  expect_equal(nrow(extract_mod_positions("AU.C", mod_dict)), 0)
+})
+
+test_that("an unknown base is not counted as a mismatch (#87)", {
+  skip_if_not_installed("pwalign")
+
+  entry <- list(
+    subtype = "Ala",
+    anticodon = "AGC",
+    mods = dplyr::tibble(pos = 8L, mod_full = "dihydrouridine", mod1 = "D"),
+    plain_seq = "GGGCAAAUNUCCCGGGAAAUUU"
+  )
+  ref_seq <- Biostrings::DNAStringSet("GGGCAAATCTCCCGGGAAATTT")
+  names(ref_seq) <- "tRNA-Ala-AGC-1"
+
+  result <- match_modomics_to_refs(list(entry), ref_seq, min_identity = 1)
+  expect_equal(result$pos, 8L)
+})
+
+test_that("one warning names modifications on a base that can't carry them (#87)", {
+  skip_if_not_installed("pwalign")
+
+  entry <- list(
+    subtype = "Ala",
+    anticodon = "AGC",
+    mods = dplyr::tibble(
+      pos = c(8L, 9L),
+      mod_full = c("dihydrouridine", "pseudouridine"),
+      mod1 = c("D", "Y")
+    ),
+    plain_seq = "GGGCAAAUUUCCCGGGAAAUUU"
+  )
+  ref_seq <- Biostrings::DNAStringSet("GGGCAAATCTCCCGGGAAATTT")
+  names(ref_seq) <- "tRNA-Ala-AGC-1"
+
+  expect_snapshot(
+    result <- match_modomics_to_refs(list(entry), ref_seq, min_identity = 0.7)
+  )
+  expect_equal(result$pos, c(8L, 9L))
 })
 
 test_that("modomics_mods falls back for unsupported organism", {

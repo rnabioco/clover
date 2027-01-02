@@ -32,6 +32,16 @@
 #' lacks the tRNA, for example a mitochondrial one, or when MODOMICS lists a
 #' sequence under another amino acid. Identical annotations are reported once.
 #'
+#' MODOMICS writes `.` for a base that nobody has identified. clover leaves
+#' these bases out, says how many there are, and counts them neither as a match
+#' nor as a mismatch.
+#'
+#' @section Modifications on a different base:
+#' The matched tRNA can have another base where MODOMICS has a modification,
+#' such as a C where MODOMICS has a modified U. clover keeps these modifications
+#' and one warning names up to 10 of them, so you can check them before you use
+#' them.
+#'
 #' @export
 #'
 #' @examples
@@ -114,7 +124,20 @@ modomics_organisms <- function() {
   gsub("_", " ", tools::file_path_sans_ext(rds_files))
 }
 
+# The MODOMICS symbol for "any ribonucleoside residue", a base not identified
+unknown_base <- "."
+
 build_modomics_entries <- function(modomics_seqs, mod_dict) {
+  n_unknown <- sum(
+    unlist(strsplit(modomics_seqs$seq, "")) == unknown_base,
+    na.rm = TRUE
+  )
+  if (n_unknown > 0) {
+    cli::cli_inform(
+      "Left out {n_unknown} base{?s} that MODOMICS lists as unknown."
+    )
+  }
+
   purrr::map(
     seq_len(nrow(modomics_seqs)),
     function(i) {
@@ -270,6 +293,10 @@ fetch_modomics_modifications <- function(cache_dir = NULL) {
         if (is.null(rm_val) || length(rm_val) == 0) {
           return(NA_character_)
         }
+        # Several bases mean that the symbol does not say which one it is
+        if (length(rm_val) > 1) {
+          return(NA_character_)
+        }
         base <- rm_val[[1]]
         if (base %in% c("A", "U", "G", "C", "T")) base else NA_character_
       }
@@ -307,7 +334,7 @@ fetch_modomics_sequences <- function(organism, cache_dir = NULL) {
     ))
   }
 
-  dplyr::tibble(
+  seqs <- dplyr::tibble(
     subtype = purrr::map_chr(
       entries,
       \(e) e$subtype %||% NA_character_
@@ -321,6 +348,17 @@ fetch_modomics_sequences <- function(organism, cache_dir = NULL) {
       \(e) e$seq %||% NA_character_
     )
   )
+  seqs$seq <- correct_modomics_seqs(seqs$seq, names(entries))
+  seqs
+}
+
+# MODOMICS record 1478 (E. coli tRNA-Ser-UGA, from PDB structure 8JOZ) spells
+# one base as ZJS, the PDB's three-letter code for i6A. Every other symbol is a
+# single character, and the MODOMICS symbol for i6A is U+0427.
+correct_modomics_seqs <- function(seq, id) {
+  is_1478 <- id %in% "1478"
+  seq[is_1478] <- sub("ZJS", "\u0427", seq[is_1478], fixed = TRUE)
+  seq
 }
 
 load_or_fetch <- function(url, cache_dir, cache_key) {
@@ -377,7 +415,7 @@ extract_mod_positions <- function(seq, mod_dict) {
 
   for (i in seq_along(chars)) {
     ch <- chars[i]
-    if (ch %in% standard_bases) {
+    if (ch %in% c(standard_bases, unknown_base)) {
       next
     }
 
@@ -465,10 +503,11 @@ match_modomics_to_refs <- function(
 
     scores <- pwalign::score(alns)
     n_matches <- pwalign::nmatch(alns)
-    aln_widths <- nchar(as.character(
-      pwalign::alignedPattern(alns)
-    ))
-    identities <- n_matches / aln_widths
+    aligned <- as.character(pwalign::alignedPattern(alns))
+    aln_widths <- nchar(aligned)
+    # An unknown base is neither a match nor a mismatch
+    n_known <- nchar(gsub("N", "", aligned, fixed = TRUE))
+    identities <- n_matches / pmax(n_known, 1)
     coverage <- aln_widths / nchar(entry$plain_seq)
 
     valid <- identities >= min_identity & coverage >= min_coverage
@@ -488,9 +527,16 @@ match_modomics_to_refs <- function(
     best_aln <- alns[best]
     best_ref <- fasta_names[candidate_idx[best]]
 
-    transferred <- transfer_positions(best_aln, entry$mods)
+    mods <- entry$mods
+    mods$modomics_base <- substring(dna_seq, mods$pos, mods$pos)
+    transferred <- transfer_positions(best_aln, mods)
     if (nrow(transferred) > 0) {
       transferred$ref <- best_ref
+      transferred$ref_base <- substring(
+        as.character(candidate_fa[[best]]),
+        transferred$pos,
+        transferred$pos
+      )
       results[[i]] <- transferred
     }
   }
@@ -512,9 +558,46 @@ match_modomics_to_refs <- function(
     ))
   }
 
+  warn_other_base(result)
+
   result |>
     dplyr::select("ref", "pos", "mod_full", "mod1") |>
     dplyr::distinct()
+}
+
+# One warning for every modification placed on a base that can't carry it
+warn_other_base <- function(result) {
+  other <- result |>
+    dplyr::filter(
+      .data$modomics_base != .data$ref_base,
+      .data$modomics_base != "N",
+      .data$ref_base != "N"
+    ) |>
+    dplyr::distinct(.data$ref, .data$pos, .data$mod1, .data$ref_base)
+  if (nrow(other) == 0) {
+    return(invisible())
+  }
+  named <- paste0(
+    other$mod1,
+    " on ",
+    other$ref_base,
+    other$pos,
+    " of ",
+    other$ref
+  )
+  shown <- utils::head(named, 10)
+  more <- length(named) - length(shown)
+  listed <- paste0(
+    paste(shown, collapse = ", "),
+    if (more > 0) paste0(", and ", more, " more")
+  )
+  cli::cli_warn(c(
+    "!" = "Found {nrow(other)} modification{?s} on a base that can't carry
+      {cli::qty(nrow(other))}{?it/them}.",
+    "*" = "{listed}.",
+    "i" = "The tRNA in the FASTA has another base there than the MODOMICS
+      sequence. Check before you use {cli::qty(nrow(other))}{?it/them}."
+  ))
 }
 
 # One warning for every MODOMICS sequence that no reference matched
