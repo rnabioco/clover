@@ -110,3 +110,20 @@ test_that("perform_pcoa respects k parameter", {
   expect_true("PC3" %in% names(result$coordinates))
   expect_length(result$variance_explained, 3)
 })
+
+test_that("prepare_rewiring_matrix says how many pairs have no p-value", {
+  df <- tibble::tibble(
+    isodecoder = "tRNA-Ala",
+    pos1 = c(20, 34),
+    pos2 = c(34, 58),
+    ror = c(1.5, -0.8),
+    significant = c(TRUE, NA)
+  )
+  expect_snapshot(mat <- prepare_rewiring_matrix(df))
+  expect_equal(ncol(mat), 1)
+})
+
+test_that("perform_pcoa explains when there is too little to plot", {
+  mat <- matrix(1:4, nrow = 2, dimnames = list(c("a", "b"), c("c", "d")))
+  expect_snapshot(perform_pcoa(mat), error = TRUE)
+})

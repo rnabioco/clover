@@ -43,7 +43,9 @@ read_charging <- function(path) {
 #' The function stops if the file lacks the tRNA name or one of the other
 #' columns listed under Value.
 #'
-#' @param path Path to a `{sample}.odds_ratios_filtered.tsv.gz` file.
+#' @param path Path to a `{sample}.odds_ratios.tsv.gz` or
+#'   `{sample}.odds_ratios_filtered.tsv.gz` file. The filtered file leaves out
+#'   pairs with few reads or a weak link.
 #'
 #' @return A tibble with columns including `ref`, `pos1`, `pos2`,
 #'   `odds_ratio`, `log_odds_ratio`, `p_value`, and `total_obs`.
@@ -436,7 +438,7 @@ test_charging_diffs <- function(
 
   charging_data <- charging_data |>
     dplyr::filter(.data[[condition_col]] %in% c(numerator, denominator))
-  samples <- charging_test_samples(
+  samples <- check_test_samples(
     charging_data,
     condition_col,
     numerator,
@@ -446,15 +448,7 @@ test_charging_diffs <- function(
   log_odds <- charging_log_odds(charging_data, samples$sample_id, min_count)
 
   is_numerator <- as.numeric(samples$condition == numerator)
-  design <- if (is.null(pair_col)) {
-    cbind(1, is_numerator)
-  } else {
-    cbind(stats::model.matrix(~ factor(samples$pair)), is_numerator)
-  }
-  colnames(design) <- c(
-    paste0("baseline", seq_len(ncol(design) - 1)),
-    "change"
-  )
+  design <- change_design(samples, numerator, pair_col)
 
   # Overall: one number per sample
   typical <- apply(log_odds, 2, stats::median)
@@ -476,8 +470,8 @@ test_charging_diffs <- function(
   )
 
   # Per tRNA: total change, then change relative to the sample median
-  total <- fit_charging_change(log_odds, design)
-  relative <- fit_charging_change(sweep(log_odds, 2, typical), design)
+  total <- fit_change(log_odds, design)
+  relative <- fit_change(sweep(log_odds, 2, typical), design)
   base <- unname(rowMeans(log_odds[, is_numerator == 0, drop = FALSE]))
   expected <- base + overall_change
   per_trna <- tibble::tibble(
@@ -517,7 +511,7 @@ test_charging_diffs <- function(
 }
 
 # One row per sample, checked against what the test needs
-charging_test_samples <- function(
+check_test_samples <- function(
   charging_data,
   condition_col,
   numerator,
@@ -572,6 +566,21 @@ charging_test_samples <- function(
   samples
 }
 
+# Design matrix whose last column, "change", is numerator minus denominator
+change_design <- function(samples, numerator, pair_col) {
+  is_numerator <- as.numeric(samples$condition == numerator)
+  design <- if (is.null(pair_col)) {
+    cbind(1, is_numerator)
+  } else {
+    cbind(stats::model.matrix(~ factor(samples$pair)), is_numerator)
+  }
+  colnames(design) <- c(
+    paste0("baseline", seq_len(ncol(design) - 1)),
+    "change"
+  )
+  design
+}
+
 # tRNA by sample matrix of log(charged / uncharged)
 charging_log_odds <- function(
   charging_data,
@@ -619,7 +628,7 @@ charging_log_odds <- function(
   )
 }
 
-fit_charging_change <- function(log_odds, design) {
+fit_change <- function(log_odds, design) {
   fit <- limma::eBayes(limma::lmFit(log_odds, design))
   change <- unname(fit$coefficients[, "change"])
   se <- unname(sqrt(fit$s2.post) * fit$stdev.unscaled[, "change"])

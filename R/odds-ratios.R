@@ -113,6 +113,10 @@ filter_linkages <- function(data, max_p = 0.01, min_obs = 100, min_lor = 1.0) {
 #' Collapse per-gene odds ratios to isodecoder level by removing gene
 #' copy numbers from the reference name and summarizing across copies.
 #'
+#' If `data` holds several samples, they are summarized together with the gene
+#' copies, and `n_copies` counts both. To compare conditions, use
+#' [test_odds_ratio_diffs()].
+#'
 #' @param data A tibble with columns `ref`, `pos1`, `pos2`,
 #'   `log_or_clean` (from [clean_odds_ratios()]), `p_value`, and
 #'   `total_obs`.
@@ -163,7 +167,262 @@ aggregate_or_isodecoder <- function(data, pattern = "-\\d+-\\d+$") {
     )
 }
 
+#' Test whether pairs of modifications change between conditions.
+#'
+#' For each tRNA and pair of positions, test whether two modifications occur on
+#' the same read more or less often in one condition than in the other. Each
+#' sample counts once, however many gene copies a tRNA has.
+#'
+#' @section How it works:
+#' The function averages the log odds ratios of a tRNA's gene copies within each
+#' sample, which gives one value per sample. It then compares the conditions
+#' with a moderated t-test from limma, as [test_charging_diffs()] does, and
+#' adjusts the p-values across all tested pairs.
+#'
+#' A pair is tested only if it has at least `min_obs` reads in every sample. For
+#' a tRNA with several gene copies, this applies to each copy. A message says
+#' how many were left out, and why.
+#'
+#' @section Input:
+#' Use the pipeline's unfiltered `{sample}.odds_ratios.tsv.gz` files, which you
+#' can load with `read_pipeline_results(types = "odds_ratios_unfiltered")`. The
+#' `odds_ratios_filtered` files leave out a pair from each sample in which its
+#' link is weak, so a pair that disappears in one condition can't be tested.
+#' The function warns when the table looks filtered.
+#'
+#' @param odds_data A tibble of odds ratio data for all samples, from
+#'   [read_odds_ratios_multi()] or [read_pipeline_results()], with an added
+#'   condition column. Must contain `ref`, `sample_id`, `pos1`, `pos2`,
+#'   `log_odds_ratio`, `total_obs`, and the column named by `condition_col`.
+#' @param condition_col Column name (string) for condition labels. Default
+#'   `"condition"`.
+#' @param numerator Value of `condition_col` for the numerator condition.
+#' @param denominator Value of `condition_col` for the denominator condition.
+#' @param pair_col Column name (string) that says which samples were collected
+#'   as a pair, for example two halves of one culture. Each pair of samples
+#'   needs one sample per condition. Default `NULL` treats all samples as
+#'   independent.
+#' @param min_obs Minimum reads covering both positions in every sample. Default
+#'   `100`.
+#' @param pattern Regular expression for the part of `ref` that tells gene
+#'   copies apart. Default `"-\\d+-\\d+$"`, so `tRNA-Ala-AGC-1-1` and
+#'   `tRNA-Ala-AGC-2-1` are averaged as `tRNA-Ala-AGC`.
+#' @param alpha Largest adjusted p-value called significant. Default `0.05`.
+#'
+#' @return A tibble with one row per tRNA and pair of positions, sorted by
+#'   p-value:
+#' \describe{
+#'   \item{isodecoder}{tRNA name without its gene copy numbers.}
+#'   \item{pos1, pos2}{The two positions.}
+#'   \item{mean_log_or_num, mean_log_or_den}{Mean log odds ratio in the
+#'     `numerator` and `denominator` condition.}
+#'   \item{log_ror}{Change in log odds ratio. Above 0, the two modifications
+#'     occur together more often in the `numerator` condition.}
+#'   \item{ror}{The same value as `log_ror`, under the name that
+#'     [prepare_rewiring_matrix()] uses.}
+#'   \item{ci_lower, ci_upper}{95% confidence interval of the change.}
+#'   \item{p_value, p_adj}{P-value and Benjamini-Hochberg adjusted p-value.}
+#'   \item{significant}{Whether `p_adj` is below `alpha`.}
+#'   \item{n_samples_num, n_samples_den}{Number of samples in each condition.}
+#'   \item{n_copies}{Number of gene copies averaged within each sample.}
+#' }
+#'
+#' @export
+#'
+#' @examplesIf requireNamespace("limma", quietly = TRUE)
+#' # Made-up data: 20 pairs in 3 control and 3 treated samples
+#' set.seed(1)
+#' odds_data <- tidyr::expand_grid(
+#'   ref = "tRNA-Ala-AGC-1-1",
+#'   pos1 = 1:20,
+#'   pos2 = 34,
+#'   sample_id = c("ctl-1", "ctl-2", "ctl-3", "trt-1", "trt-2", "trt-3")
+#' )
+#' odds_data$condition <- sub("-.*", "", odds_data$sample_id)
+#' odds_data$log_odds_ratio <- rnorm(120, sd = 0.2) +
+#'   ifelse(odds_data$pos1 == 1 & odds_data$condition == "trt", 2, 0)
+#' odds_data$total_obs <- 500
+#' test_odds_ratio_diffs(odds_data, numerator = "trt", denominator = "ctl")
+test_odds_ratio_diffs <- function(
+  odds_data,
+  condition_col = "condition",
+  numerator,
+  denominator,
+  pair_col = NULL,
+  min_obs = 100,
+  pattern = "-\\d+-\\d+$",
+  alpha = 0.05
+) {
+  check_installed("limma", reason = "to test changes in odds ratios.")
+
+  key <- c("ref", "pos1", "pos2")
+  needed <- c(
+    key,
+    "sample_id",
+    "log_odds_ratio",
+    "total_obs",
+    condition_col,
+    pair_col
+  )
+  missing_cols <- setdiff(needed, names(odds_data))
+  if (length(missing_cols) > 0) {
+    cli_abort("Column{?s} {.val {missing_cols}} not found in {.arg odds_data}.")
+  }
+
+  kept <- odds_data |>
+    dplyr::filter(.data[[condition_col]] %in% c(numerator, denominator))
+  samples <- check_test_samples(
+    kept,
+    condition_col,
+    numerator,
+    denominator,
+    pair_col
+  )
+  if (anyDuplicated(kept[c(key, "sample_id")]) > 0) {
+    cli_abort(
+      "{.arg odds_data} must have one row per tRNA, pair of positions and
+        sample."
+    )
+  }
+  warn_filtered_pairs(kept)
+
+  complete <- keep_complete_pairs(kept, nrow(samples), min_obs)
+
+  # One value per sample: gene copies are averaged, not counted as samples
+  by_sample <- complete |>
+    dplyr::mutate(isodecoder = stringr::str_replace(.data$ref, pattern, "")) |>
+    dplyr::summarise(
+      log_or = mean(.data$log_odds_ratio),
+      n_copies = dplyr::n(),
+      .by = c("isodecoder", "pos1", "pos2", "sample_id")
+    ) |>
+    tidyr::pivot_wider(names_from = "sample_id", values_from = "log_or")
+  if (nrow(by_sample) < 3) {
+    cli_abort(
+      c(
+        "At least 3 pairs of positions need {min_obs} reads in every sample.",
+        "x" = "{nrow(by_sample)} pair{?s} {?has/have} enough reads."
+      )
+    )
+  }
+  log_or <- as.matrix(by_sample[samples$sample_id])
+
+  is_numerator <- samples$condition == numerator
+  fit <- fit_change(log_or, change_design(samples, numerator, pair_col))
+
+  by_sample |>
+    dplyr::transmute(
+      isodecoder = .data$isodecoder,
+      pos1 = .data$pos1,
+      pos2 = .data$pos2,
+      mean_log_or_num = unname(rowMeans(log_or[, is_numerator])),
+      mean_log_or_den = unname(rowMeans(log_or[, !is_numerator])),
+      log_ror = fit$change,
+      ror = fit$change,
+      ci_lower = fit$low,
+      ci_upper = fit$high,
+      p_value = fit$pvalue,
+      p_adj = fit$padj,
+      significant = .data$p_adj < alpha,
+      n_samples_num = sum(is_numerator),
+      n_samples_den = sum(!is_numerator),
+      n_copies = .data$n_copies
+    ) |>
+    dplyr::arrange(.data$p_value) |>
+    record_source(
+      list(
+        . = new_entry(
+          find_entry(odds_data)$type,
+          compared = paste(numerator, "-", denominator)
+        )
+      ),
+      filters = paste(
+        "Kept: pairs with at least",
+        min_obs,
+        "reads in every sample"
+      ),
+      from = odds_data
+    )
+}
+
+# An unfiltered table always has some pairs with no clear link
+warn_filtered_pairs <- function(data, call = rlang::caller_env()) {
+  p_col <- intersect(c("p_adjusted", "p_value"), names(data))[1]
+  if (is.na(p_col) || !isTRUE(max(data[[p_col]]) < 0.05)) {
+    return(invisible())
+  }
+  cli_warn(
+    c(
+      "{.arg odds_data} looks filtered: every {.field {p_col}} is below 0.05.",
+      "x" = "Pairs whose link is weak in some samples are missing, so the
+        results are incomplete and the changes can be biased.",
+      "i" = "Load the unfiltered files with
+        {.code read_pipeline_results(types = \"odds_ratios_unfiltered\")}."
+    ),
+    call = call
+  )
+}
+
+# Keep each tRNA and pair that can be used in every sample, so that all samples
+# are averaged over the same gene copies
+keep_complete_pairs <- function(data, n_samples, min_obs) {
+  checked <- data |>
+    dplyr::mutate(
+      n_present = dplyr::n(),
+      any_infinite = any(!is.finite(.data$log_odds_ratio)),
+      enough = all(!is.na(.data$total_obs) & .data$total_obs >= min_obs),
+      .by = c("ref", "pos1", "pos2")
+    ) |>
+    dplyr::mutate(
+      why = dplyr::case_when(
+        .data$n_present < n_samples ~ "absent",
+        !.data$enough ~ "few_reads",
+        .data$any_infinite ~ "infinite",
+        .default = "kept"
+      )
+    )
+
+  pairs <- dplyr::distinct(
+    checked,
+    .data$ref,
+    .data$pos1,
+    .data$pos2,
+    .data$why
+  )
+  n <- table(factor(pairs$why, c("absent", "few_reads", "infinite", "kept")))
+  total <- nrow(pairs)
+  left_out <- total - n[["kept"]]
+  if (left_out > 0) {
+    bullets <- c(
+      if (n[["absent"]] > 0) {
+        "{n[['absent']]} not listed in every sample"
+      },
+      if (n[["few_reads"]] > 0) {
+        "{n[['few_reads']]} with fewer than {min_obs} reads in at least one
+          sample"
+      },
+      if (n[["infinite"]] > 0) {
+        "{n[['infinite']]} with a missing or infinite log odds ratio"
+      }
+    )
+    cli_inform(c(
+      "!" = "Left out {left_out} of {total} pair{?s} of positions:",
+      stats::setNames(bullets, rep("*", length(bullets)))
+    ))
+  }
+
+  dplyr::filter(checked, .data$why == "kept")
+}
+
 #' Compute relative odds ratio at isodecoder level.
+#'
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated and will be removed in a future release, because
+#' its p-values are wrong: it counts gene copies as replicates and uses the
+#' standard deviation as the standard error. Use [test_odds_ratio_diffs()]
+#' instead, and rerun earlier results.
 #'
 #' Compare isodecoder-level odds ratios between two conditions by
 #' computing the relative odds ratio (ROR) with z-score significance
@@ -212,6 +471,11 @@ compute_ror_isodecoder <- function(
   p_method = "BH",
   alpha = 0.05
 ) {
+  lifecycle::deprecate_warn(
+    "0.4.0",
+    "compute_ror_isodecoder()",
+    "test_odds_ratio_diffs()"
+  )
   joined <- dplyr::inner_join(
     dplyr::select(
       data_num,
@@ -266,7 +530,7 @@ compute_ror_isodecoder <- function(
 #' `r lifecycle::badge("deprecated")`
 #'
 #' This function is deprecated and will be removed in a future release.
-#' Use [compute_ror_isodecoder()] instead. It keeps tRNAs apart, while
+#' Use [test_odds_ratio_diffs()] instead. It keeps tRNAs apart, while
 #' `compute_ror()` averages the same position pair across tRNAs.
 #'
 #' Compare modification co-occurrence between two conditions by computing
@@ -311,7 +575,7 @@ compute_ror <- function(
   lifecycle::deprecate_warn(
     "0.3.0",
     "compute_ror()",
-    "compute_ror_isodecoder()"
+    "test_odds_ratio_diffs()"
   )
   # Filter by minimum observations
   filtered <- odds_data |>

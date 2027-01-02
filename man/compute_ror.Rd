@@ -39,7 +39,7 @@ A tibble with columns: \code{pos1}, \code{pos2}, \code{or_numerator},
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 
 This function is deprecated and will be removed in a future release.
-Use \code{\link[=compute_ror_isodecoder]{compute_ror_isodecoder()}} instead. It keeps tRNAs apart, while
+Use \code{\link[=test_odds_ratio_diffs]{test_odds_ratio_diffs()}} instead. It keeps tRNAs apart, while
 \code{compute_ror()} averages the same position pair across tRNAs.
 
 Compare modification co-occurrence between two conditions by computing

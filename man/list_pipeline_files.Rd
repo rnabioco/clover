@@ -13,7 +13,8 @@ list_pipeline_files(
 \item{config}{A list returned by \code{\link[=read_pipeline_config]{read_pipeline_config()}}.}
 
 \item{types}{Character vector of result types. Valid values:
-\code{"charging"}, \code{"bcerror"}, \code{"odds_ratios"}, \code{"align_stats"}.}
+\code{"charging"}, \code{"bcerror"}, \code{"odds_ratios"}, \code{"odds_ratios_unfiltered"},
+\code{"align_stats"}. By default, all but \code{"odds_ratios_unfiltered"}.}
 }
 \value{
 A tibble with columns \code{sample_id}, \code{type}, and \code{path}.

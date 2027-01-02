@@ -8,7 +8,7 @@ prepare_rewiring_matrix(data, sig_only = TRUE, value_cap = 10)
 }
 \arguments{
 \item{data}{A tibble with columns \code{isodecoder}, \code{pos1}, \code{pos2}, and
-\code{ror}. Typically the output of \code{\link[=compute_ror_isodecoder]{compute_ror_isodecoder()}}.}
+\code{ror}. Typically the output of \code{\link[=test_odds_ratio_diffs]{test_odds_ratio_diffs()}}.}
 
 \item{sig_only}{Logical; filter to rows where \code{significant} is
 \code{TRUE}? Default \code{TRUE}.}

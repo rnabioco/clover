@@ -1,10 +1,18 @@
 # clover 0.3.0.9000 (development version)
 
+* `compute_ror_isodecoder()` is deprecated, because its p-values are wrong: it counts gene copies as replicates and uses the standard deviation as the standard error. Use `test_odds_ratio_diffs()` instead, and rerun earlier results, including rewiring matrices, scores and PCoA plots made from them. The message from `compute_ror()`, which was already deprecated, now names `test_odds_ratio_diffs()` too (#118).
+
 * `modomics_mods()` and `fetch_modomics_mods()` leave out bases that MODOMICS lists as unknown (`.`) and say how many there are. In clover 0.3.0 and earlier, they read each one as a modified A called `N`. They also report i6A at base 38 of *E. coli* tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because MODOMICS writes this i6A with three letters (`ZJS`). A new warning names each modification on a base that can't carry it, such as a modified U on a C. In the bundled organisms, known modifications change in five tRNAs: *E. coli* Ser-TGA, phage T4 Ile2-CAT, and human Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1 (#87).
+
+* `perform_pcoa()` says what is missing when there are too few tRNAs or pairs of positions to plot, and `prepare_rewiring_matrix()` says how many pairs it leaves out because they have no p-value (#118).
 
 * `plot_tRNA_structure()` no longer draws modifications of mitochondrial tRNAs named like `mt-tRNA-Ala-TGC-1-1`, `mt-Ala-TGC` or `mito-hg38-Ala-TGC` on the nuclear tRNA with the same anticodon. It skips them and says so, as it already did for `mito-tRNA-Ala-TGC` (#39).
 
 * `prep_mod_heatmap()` and `prep_group_heatmap()` place mitochondrial tRNAs whose names start with `mt-`, such as `mt-Phe-GAA` or `mt-tRNA-Phe-GAA-1-1`. In clover 0.3.0, they left these tRNAs out with a warning, because the Sprinzl coordinates name them `mito-tRNA-Phe-GAA`. If a tRNA could be either of two gene copies, they leave it out and say why (#39).
+
+* `read_pipeline_results()` and `list_pipeline_files()` accept `types = "odds_ratios_unfiltered"`, which loads the pipeline's odds ratio tables with every pair of positions (#118).
+
+* `test_odds_ratio_diffs()` tests whether two modifications occur on the same read more or less often in one condition than in another. Each sample counts once, however many gene copies a tRNA has, and samples can be compared as matched pairs. It needs the unfiltered odds ratio tables, and warns when it is given filtered ones. It needs the limma package (#118).
 
 # clover 0.3.0
 

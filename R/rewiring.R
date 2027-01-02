@@ -7,7 +7,7 @@
 #' columns are position pair comparisons.
 #'
 #' @param data A tibble with columns `isodecoder`, `pos1`, `pos2`, and
-#'   `ror`. Typically the output of [compute_ror_isodecoder()].
+#'   `ror`. Typically the output of [test_odds_ratio_diffs()].
 #' @param sig_only Logical; filter to rows where `significant` is
 #'   `TRUE`? Default `TRUE`.
 #' @param value_cap Maximum absolute ROR value. Values beyond this are
@@ -29,6 +29,13 @@
 #' prepare_rewiring_matrix(df)
 prepare_rewiring_matrix <- function(data, sig_only = TRUE, value_cap = 10) {
   if (sig_only) {
+    untested <- sum(is.na(data$significant))
+    if (untested > 0) {
+      cli_inform(c(
+        "!" = "Left out {untested} of {nrow(data)} pair{?s} of positions with no
+          p-value."
+      ))
+    }
     data <- dplyr::filter(data, .data$significant)
   }
 
@@ -125,6 +132,15 @@ calculate_rewiring_scores <- function(mat) {
 #' )
 #' perform_pcoa(mat)
 perform_pcoa <- function(mat, k = 2) {
+  if (nrow(mat) <= k || ncol(mat) < k) {
+    cli_abort(c(
+      "PCoA with {k} dimension{?s} needs at least {k + 1} tRNAs and {k} pair{?s}
+        of positions.",
+      "x" = "{.arg mat} has {nrow(mat)} tRNA{?s} and {ncol(mat)} pair{?s}.",
+      "i" = "If few changes are significant, use {.code sig_only = FALSE} in
+        {.fn prepare_rewiring_matrix} to keep every tested pair."
+    ))
+  }
   dist_mat <- stats::dist(mat, method = "euclidean")
   pcoa <- stats::cmdscale(dist_mat, k = k, eig = TRUE)
 
