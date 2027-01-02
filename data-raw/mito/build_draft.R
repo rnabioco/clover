@@ -3,8 +3,7 @@
 # build_draft() also works for chloroplast tRNAs, with genome = "cp".
 #
 # Drafts for review: the model choices below are suggestions that nobody has
-# approved yet. The tables are bundled with "draft" in their names, and the
-# existing yeast table, sacCer_mito_global_coords.tsv.gz, is not replaced.
+# approved yet. The tables are bundled with "draft" in their names.
 # data-raw/mito/draft/ lists the model and the unnumbered bases of each tRNA.
 #
 #   Rscript data-raw/mito/build_draft.R <tRNAscan-SE lib/models folder>

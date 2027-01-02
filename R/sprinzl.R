@@ -19,16 +19,10 @@
 #' | `hg38_mito` | 22 human mitochondrial | draft |
 #' | `sacCer_mito_draft` | 24 budding yeast mitochondrial | draft |
 #' | `dm6_mito_draft` | 22 fly mitochondrial | draft |
-#' | `sacCer_mito` | 18 budding yeast mitochondrial | older |
 #'
-#' All but the last are made by aligning each tRNA to a tRNAscan-SE covariance
-#' model with Infernal. Nuclear sequences come from GtRNAdb. Positions in the
-#' draft files may change, because the choice of models is not final.
-#'
-#' For yeast mitochondrial tRNAs, use `sacCer_mito_draft`. The older file comes
-#' from [tRNAs-in-space](https://github.com/lkwhite/tRNAs-in-space). It lacks
-#' the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
-#' of its positions are shifted by a base or two.
+#' All are made by aligning each tRNA to a tRNAscan-SE covariance model with
+#' Infernal. Nuclear sequences come from GtRNAdb. Positions in the draft files
+#' may change, because the choice of models is not final.
 #'
 #' @param path Path to a coordinate TSV file (may be gzipped).
 #'

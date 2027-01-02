@@ -67,11 +67,7 @@ Listed, not fixed.
    `sprinzl-corrections.R` renumbered its T arm.
 7. Fly D and T loops: many are short, and the models number the same bases
    differently. Only Val-TAC gets the same positions from all four models.
-8. Clover's bundled yeast mitochondrial table lacks Asn, Gln, Pro, Trp, fMet
-   and Thr-TAG. Of its 18 tRNAs, 14 include CCA and 4 don't. Compared with the
-   general model, Glu-TTC, Leu-TAA and Lys-TTT are shifted by a base or two
-   through much of the tRNA, though the anticodon is at 34-36 in all 18.
-9. Yeast gene ends: NCBI's annotation runs 1 to 5 bases past tRNAscan-SE's for
+8. Yeast gene ends: NCBI's annotation runs 1 to 5 bases past tRNAscan-SE's for
    most genes. tRNAdb's sequences match tRNAscan-SE's.
-10. Fly gene ends: Arg-TCG, Asn-GTT, Pro-TGG, Thr-TGT and Val-TAC differ between
+9. Fly gene ends: Arg-TCG, Asn-GTT, Pro-TGG, Thr-TGT and Val-TAC differ between
     NCBI and tRNAscan-SE. tRNAdb's sequences match tRNAscan-SE's.

@@ -79,7 +79,7 @@ mito_example <- function(table, rename) {
 }
 
 test_that("prep_mod_heatmap places mitochondrial tRNAs named mt-", {
-  tables <- c("hg38_mito", "dm6_mito_draft", "sacCer_mito_draft", "sacCer_mito")
+  tables <- c("hg38_mito", "dm6_mito_draft", "sacCer_mito_draft")
   spellings <- list(
     \(x) paste0("mt-tRNA-", x, "-1-1"),
     \(x) paste0("mt-", x),

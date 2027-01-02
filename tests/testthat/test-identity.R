@@ -294,7 +294,7 @@ test_that("find_sprinzl_id keeps nuclear and mitochondrial tRNAs apart", {
     clover_example("sprinzl/sacCer_global_coords.tsv.gz")
   )["trna_id"]
   mito <- read_sprinzl_coords(
-    clover_example("sprinzl/sacCer_mito_global_coords.tsv.gz")
+    clover_example("sprinzl/sacCer_mito_draft_global_coords.tsv.gz")
   )["trna_id"]
   both <- rbind(mito, nuclear)
 
