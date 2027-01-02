@@ -633,3 +633,25 @@ test_that("modifications that can't be placed on the drawn copy are named", {
   )
   expect_equal(drawn_mods(svg, "tRNA-Ala-AGC", "Homo sapiens"), 10L)
 })
+
+test_that("mitochondrial modifications are never drawn on a nuclear tRNA", {
+  mods <- dplyr::tibble(
+    ref = c(
+      "mt-tRNA-Ala-TGC-1-1",
+      "mt-Ala-TGC",
+      "mito-hg38-Ala-TGC",
+      "tRNA-Ala-TGC-1-1"
+    ),
+    pos = c(9L, 10L, 16L, 26L),
+    mod1 = "m1A"
+  )
+  expect_message(
+    svg <- plot_tRNA_structure(
+      "tRNA-Ala-TGC",
+      "Homo sapiens",
+      modifications = mods
+    ),
+    "Skipped 3 modifications of 3 other"
+  )
+  expect_equal(drawn_mods(svg, "tRNA-Ala-TGC", "Homo sapiens"), 26L)
+})

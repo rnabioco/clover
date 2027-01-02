@@ -67,6 +67,65 @@ test_that("prep_mod_heatmap matches old yeast names that start with nuc-", {
   expect_equal(both$ref, old_names$ref)
 })
 
+mito_example <- function(table, rename) {
+  coords <- read_sprinzl_coords(
+    clover_example(paste0("sprinzl/", table, "_global_coords.tsv.gz"))
+  )
+  short <- sub("^mito-tRNA-", "", chartr("U", "T", coords$trna_id))
+  list(
+    coords = coords,
+    data = tibble::tibble(ref = rename(short), pos = coords$pos, delta = 0.1)
+  )
+}
+
+test_that("prep_mod_heatmap places mitochondrial tRNAs named mt-", {
+  tables <- c("hg38_mito", "dm6_mito_draft", "sacCer_mito_draft", "sacCer_mito")
+  spellings <- list(
+    \(x) paste0("mt-tRNA-", x, "-1-1"),
+    \(x) paste0("mt-", x),
+    \(x) paste0("mito-tRNA-", x, "-1-1"),
+    \(x) paste0("mito-tRNA-", x)
+  )
+  for (table in tables) {
+    for (rename in spellings) {
+      x <- mito_example(table, rename)
+      result <- suppressMessages(suppressWarnings(
+        prep_mod_heatmap(x$data, sprinzl_coords = x$coords)
+      ))
+      # Ser-GCT without a D arm has no positions to place it at
+      numbered <- !is.na(x$coords$sprinzl_label) & x$coords$sprinzl_label != ""
+      expect_setequal(result$ref, x$data$ref[numbered])
+    }
+  }
+})
+
+test_that("prep_mod_heatmap never matches mitochondrial and nuclear tRNAs", {
+  nuclear <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  nuclear_data <- tibble::tibble(
+    ref = nuclear$trna_id,
+    pos = nuclear$pos,
+    delta = 0.1
+  )
+  mito <- mito_example("hg38_mito", \(x) paste0("mt-tRNA-", x, "-1-1"))
+
+  # Each set against the other's table
+  expect_error(prep_mod_heatmap(mito$data, sprinzl_coords = nuclear))
+  expect_error(prep_mod_heatmap(nuclear_data, sprinzl_coords = mito$coords))
+
+  # Both together
+  result <- suppressMessages(suppressWarnings(prep_mod_heatmap(
+    rbind(nuclear_data, mito$data),
+    sprinzl_coords = rbind(nuclear, mito$coords)
+  )))
+  expect_equal(
+    startsWith(result$ref, "mt-"),
+    startsWith(result$trna_id, "mito-")
+  )
+  expect_equal(dplyr::n_distinct(result$ref[startsWith(result$ref, "mt-")]), 21)
+})
+
 test_that("prep_mod_heatmap orders bundled E. coli positions 5' to 3'", {
   bcerror <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
   delta <- compute_bcerror_delta(bcerror$bcerror_summary, delta = wt - tb)

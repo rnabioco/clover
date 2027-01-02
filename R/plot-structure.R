@@ -837,7 +837,9 @@ place_mods_on_copy <- function(modifications, nucs, trna, organism) {
   family <- sub("-[0-9]+(-[0-9]+)?$", "", id)
   named <- grepl("tRNA-[A-Za-z0-9]+-[ACGUN]{3}$", family)
 
-  other <- named & family != anticodon_to_rna(trna)
+  # No drawing is of an organelle tRNA
+  organelle <- grepl(paste0("^(", organelle_marks(), ")-"), ref)
+  other <- organelle | (named & family != anticodon_to_rna(trna))
   if (any(other)) {
     n_trnas <- dplyr::n_distinct(ref[other])
     cli::cli_inform(c(
