@@ -4,6 +4,7 @@
 .Ruserdata
 docs
 *.tsv
+!data-raw/*.tsv
 inst/doc
 **/.quarto/
 figure/

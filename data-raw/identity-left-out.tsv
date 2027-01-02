@@ -1,0 +1,16 @@
+type	amino_acid	organism	element	source	reason
+determinant	Arg	Escherichia coli	G2-C71	Giege and Eriani 2023, Table 1	No Arg tRNA of this organism has it
+determinant	Arg	Escherichia coli	U73	Giege and Eriani 2023, Table 1	No Arg tRNA of this organism has it
+determinant	Leu	Saccharomyces cerevisiae	C3-G70	Giege and Eriani 2023, Table 1	No Leu tRNA of this organism has it
+determinant	Thr	Escherichia coli	G5-C68	Giege and Eriani 2023, Table 1	No Thr tRNA of this organism has it
+determinant	Thr	Homo sapiens	U3-A70	Giege and Eriani 2023, Table 1	No Thr tRNA of this organism has it
+determinant	Thr	Saccharomyces cerevisiae	G5-C68	Giege and Eriani 2023, Table 1	No Thr tRNA of this organism has it
+determinant	Thr	Homo sapiens	G5-C68	Giege and Eriani 2023, Table 1	No Thr tRNA of this organism has it
+determinant	Thr	Saccharomyces cerevisiae	U73	Giege and Eriani 2023, Table 1	No Thr tRNA of this organism has it
+determinant	Trp	Saccharomyces cerevisiae	U5.G68	Giege and Eriani 2023, Table 1	No Trp tRNA of this organism has it
+determinant	Trp	Saccharomyces cerevisiae	G5-C68	Giege and Eriani 2023, Table 1	No Trp tRNA of this organism has it
+determinant	Trp	Homo sapiens	G5-C68	Giege and Eriani 2023, Table 1	No Trp tRNA of this organism has it
+determinant	Met	Saccharomyces cerevisiae, Homo sapiens	tertiary interaction	Giege and Eriani 2023, Table 1	The paper doesn't say which bases
+determinant	iMet	Saccharomyces cerevisiae, Homo sapiens	tertiary interaction	Giege and Eriani 2023, Table 1	The paper doesn't say which bases
+antideterminant	Arg	Escherichia coli	A36	Giege and Eriani 2023, Table 3	No Arg tRNA of this organism has it
+antideterminant	Ser	Saccharomyces cerevisiae	G37	Giege and Eriani 2023, Table 3	No Ser tRNA of this organism has it

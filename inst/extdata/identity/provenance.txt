@@ -1,0 +1,17 @@
+Identity elements: determinants.rds, antideterminants.rds, organism_map.rds
+
+Source    Giege R, Eriani G (2023) The tRNA identity landscape for
+          aminoacylation and beyond. Nucleic Acids Research 51(4):1528-1570,
+          doi:10.1093/nar/gkad007 (PMC9976931). Table 1 (determinants),
+          Table 3 (antideterminants), Table 4 (universal), Figure 2
+          (strength), and the text.
+Also used Hamann and Hou 1997, doi:10.1021/bi970517w (Cys A13-A22)
+          Nameki 1995, doi:10.1093/nar/23.15.2831 (yeast Thr A73)
+          Peterson and Uhlenbeck 1992, doi:10.1021/bi00157a028 (Phe G10-C25)
+          These three were read as abstracts.
+Input     data-raw/identity-determinants.tsv, read from Table 1 by script and
+          extended by hand from the text; data-raw/identity-antideterminants.tsv
+Sequences The Sprinzl tables of E. coli, yeast and human bundled with clover
+Script    data-raw/identity.R
+Left out  data-raw/identity-left-out.tsv, with a reason for each element
+Date      2027-01-01

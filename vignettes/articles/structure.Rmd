@@ -344,11 +344,13 @@ structure_html(svg)
 
 `plot_identity_structure()` overlays experimentally validated aminoacylation
 identity elements (from Giege & Eriani, 2023) onto the cloverleaf. Strong
-determinants are outlined in red, weak determinants in blue.
+determinants are outlined in red, weak determinants in blue. Only bases that
+this tRNA has are outlined, and a message names the others. The `source` column
+of `identity_elements()` says where each element comes from.
 
 This requires Sprinzl coordinates to map element positions onto the tRNA
-sequence. Bundled coordinate files are available for *E. coli*,
-*S. cerevisiae*, and phages T4 and T5.
+sequence. Identity elements and coordinates are bundled for *E. coli*,
+*S. cerevisiae* and human.
 
 ```{r}
 #| label: identity-single

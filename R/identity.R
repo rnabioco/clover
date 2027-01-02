@@ -12,27 +12,43 @@
 #'   `"Homo sapiens"`). Use [identity_organisms()] to list supported
 #'   organisms.
 #' @param amino_acid Optional character vector of 3-letter amino acid
-#'   codes to filter by (e.g., `"Ala"`, `"Arg"`). If `NULL` (default),
-#'   returns elements for all amino acids.
+#'   codes to filter by (e.g., `"Ala"`, `"Arg"`), or `"fMet"` or `"iMet"` for
+#'   initiator tRNA. If `NULL` (default), returns elements for all amino acids.
 #' @param type Which element types to return: `"both"` (default),
 #'   `"determinant"`, or `"antideterminant"`.
 #'
 #' @return A tibble with columns:
-#'   - `amino_acid`: 3-letter amino acid code
+#'   - `amino_acid`: 3-letter amino acid code. Initiator tRNAs have their own
+#'     rows, `"fMet"` in *E. coli* and `"iMet"` in yeast and human
+#'   - `organism`: the organism the row applies to
 #'   - `domain`: evolutionary domain (`"Bacteria"` or `"Eukarya"`)
-#'   - `sprinzl_pos`: Sprinzl position number (integer; `NA` for
-#'     structural determinants like the long variable arm; `-1` for
-#'     the His G\eqn{_{-1}} position)
-#'   - `nucleotide`: expected base (A/C/G/U, or `NA` if variable)
+#'   - `sprinzl_pos`: Sprinzl position as text, because some positions have a
+#'     letter (`"20a"`). `"-1"` is the extra base of tRNA-His, and `NA` marks
+#'     elements without a position of their own, such as the long variable arm
+#'   - `nucleotide`: the base that is recognized (A/C/G/U). `"A/G"` means
+#'     either base, `"Y"` C or U, `"R"` A or G, and `"N"` any base
 #'   - `region`: tRNA structural region name
 #'   - `type`: `"determinant"` or `"antideterminant"`
-#'   - `strength`: `"strong"` or `"weak"` (determinants only)
+#'   - `strength`: `"strong"` for positions drawn in red in Figure 2 of the
+#'     paper, which are strong and conserved, otherwise `"weak"`
+#'     (determinants only)
 #'   - `pair_pos`: partner Sprinzl position for base pairs (`NA`
 #'     for single-nucleotide elements)
-#'   - `pair_type`: `"wc"` or `"wobble"` (`NA` for unpaired)
+#'   - `pair_type`: `"wc"`, `"wobble"`, `"tertiary"` or `"mismatch"` (`NA` for
+#'     unpaired)
 #'   - `against_aars`: aaRS blocked (antideterminants only)
-#'   - `universal`: `TRUE` if conserved across all domains
+#'   - `universal`: `TRUE` if Table 4 of the paper lists the base as conserved
+#'     in all three domains of life (determinants only)
 #'   - `description`: human-readable description
+#'   - `source`: the table, figure or study the row comes from
+#'
+#' @section How rows are assigned to an organism:
+#' The paper pools the species studied in each domain of life. clover gives an
+#' organism an element only if at least one of its tRNAs for that amino acid
+#' has the named bases, so a row can rest on experiments in a related species.
+#' The paper has no determinants for Gln and Glu in yeast and human, Lys in
+#' yeast, and Asn in human. Asking for one of these gives no rows and a
+#' message.
 #'
 #' @section Limitations:
 #' Selenocysteine tRNA (SeC, anticodon UCA) is not currently
@@ -62,9 +78,8 @@ identity_elements <- function(
   type <- match.arg(type)
 
   org_map <- load_identity_organism_map()
-  domain <- org_map$domain[org_map$organism == organism]
 
-  if (length(domain) == 0) {
+  if (!organism %in% org_map$organism) {
     supported <- paste0(
       "'",
       org_map$organism,
@@ -80,41 +95,28 @@ identity_elements <- function(
     )
   }
 
-  result <- dplyr::tibble(
-    amino_acid = character(),
-    domain = character(),
-    sprinzl_pos = integer(),
-    nucleotide = character(),
-    region = character(),
-    type = character(),
-    strength = character(),
-    pair_pos = integer(),
-    pair_type = character(),
-    against_aars = character(),
-    universal = logical(),
-    description = character()
-  )
+  result <- list()
 
   if (type %in% c("both", "determinant")) {
     dets <- load_cached_determinants()
-    dets <- dets[dets$domain == domain, ]
     dets$type <- "determinant"
     dets$against_aars <- NA_character_
-    result <- dplyr::bind_rows(result, dets)
+    result$dets <- dets
   }
 
   if (type %in% c("both", "antideterminant")) {
     antis <- load_cached_antideterminants()
-    antis <- antis[antis$domain == domain, ]
     antis$type <- "antideterminant"
     antis$strength <- NA_character_
     antis$universal <- NA
-    result <- dplyr::bind_rows(result, antis)
+    result$antis <- antis
   }
 
-  result <- result |>
+  result <- dplyr::bind_rows(result)
+  result <- result[result$organism == organism, ] |>
     dplyr::select(
       "amino_acid",
+      "organism",
       "domain",
       "sprinzl_pos",
       "nucleotide",
@@ -125,11 +127,18 @@ identity_elements <- function(
       "pair_type",
       "against_aars",
       "universal",
-      "description"
+      "description",
+      "source"
     )
 
   if (!is.null(amino_acid)) {
     result <- result[result$amino_acid %in% amino_acid, ]
+    none <- setdiff(amino_acid, result$amino_acid)
+    if (type != "antideterminant" && length(none) > 0) {
+      cli::cli_inform(
+        "No published identity elements for {.val {none}} in {organism}."
+      )
+    }
   }
 
   result
@@ -242,10 +251,12 @@ tertiary_contacts <- function(organism) {
 #'   (must match a `trna_id` value in `sprinzl_coords`).
 #'
 #' @return The input `elements` tibble with an added `pos` column
-#'   containing the 1-based sequence position. Rows where the
-#'   Sprinzl position does not exist in the target tRNA (including
-#'   His G\eqn{_{-1}} at `sprinzl_pos = -1` and structural
-#'   determinants with `sprinzl_pos = NA`) are dropped.
+#'   containing the 1-based sequence position. Elements that this tRNA doesn't
+#'   have are dropped, and a message names them: those at a position the tRNA
+#'   lacks, those where the tRNA has another base, base pairs that match at one
+#'   position only, and elements without a position, such as the long variable
+#'   arm. If the tRNA has one of several alternatives at a position, the others
+#'   are dropped without a message.
 #'
 #' @export
 #'
@@ -267,29 +278,41 @@ map_identity_to_trna <- function(elements, sprinzl_coords, trna_id) {
     )
   }
 
-  # Convert sprinzl_pos to character for joining with sprinzl_label
-  elements$sprinzl_int <- as.character(elements$sprinzl_pos)
+  position <- as.character(elements$sprinzl_pos)
+  at <- match(position, coords$sprinzl_label, incomparables = NA)
+  has_base <- !is.na(at) &
+    matches_base(elements$nucleotide, coords$residue[at])
 
-  merged <- dplyr::inner_join(
-    elements,
-    coords[, c("sprinzl_label", "pos")],
-    by = c("sprinzl_int" = "sprinzl_label")
+  # A base pair counts only if the tRNA has both of its bases
+  partner <- match(
+    paste(elements$pair_pos, position, elements$description),
+    paste(position, elements$pair_pos, elements$description)
   )
+  partner[is.na(elements$pair_pos)] <- NA
+  keep <- has_base & (is.na(partner) | has_base[partner])
 
-  merged$sprinzl_int <- NULL
+  mapped <- elements[keep, ]
+  mapped$pos <- coords$pos[at[keep]]
 
-  absent <- elements[!elements$sprinzl_int %in% coords$sprinzl_label, ]
+  dropped <- !keep & !position %in% position[keep]
+  absent <- elements[dropped, ]
   left_out <- new_left_out(
     kind = rep("identity element", nrow(absent)),
     trna = rep(trna_id, nrow(absent)),
-    item = paste0(absent$nucleotide, absent$sprinzl_pos),
-    why = rep(
-      "Identity element at a position this tRNA doesn't have",
-      nrow(absent)
+    item = dplyr::if_else(
+      is.na(absent$sprinzl_pos),
+      absent$description,
+      paste0(absent$nucleotide, absent$sprinzl_pos)
+    ),
+    why = dplyr::case_when(
+      is.na(absent$sprinzl_pos) ~ "Identity element without a position",
+      is.na(at[dropped]) ~
+        "Identity element at a position this tRNA doesn't have",
+      TRUE ~ "Identity element where this tRNA has another base or pair"
     )
   )
   inform_left_out(left_out)
-  set_left_out(merged, left_out)
+  set_left_out(mapped, left_out)
 }
 
 #' Plot tRNA structure with identity element overlays
@@ -351,7 +374,8 @@ plot_identity_structure <- function(
   ...
 ) {
   if (is.null(amino_acid)) {
-    amino_acid <- strsplit(trna, "-")[[1]][2]
+    # Ile2 is a second tRNA-Ile, not another amino acid
+    amino_acid <- sub("[0-9]+$", "", strsplit(trna, "-")[[1]][2])
   }
 
   if (is.null(trna_id)) {
@@ -674,6 +698,19 @@ anticodon_to_rna <- function(x) {
     "(?<=tRNA-[A-Za-z0-9]{1,9}-)[ACGTUN]{3}",
     \(anticodon) chartr("T", "U", anticodon)
   )
+}
+
+# Does a tRNA's base agree with the base an identity element names? A base that
+# isn't known, on either side, agrees with everything.
+matches_base <- function(nucleotide, residue) {
+  codes <- c(R = "A/G", Y = "C/U")
+  coded <- nucleotide %in% names(codes)
+  nucleotide[coded] <- codes[nucleotide[coded]]
+  residue <- chartr("T", "U", residue)
+  is.na(nucleotide) |
+    nucleotide == "N" |
+    !residue %in% c("A", "C", "G", "U") |
+    purrr::map2_lgl(strsplit(nucleotide, "/"), residue, \(x, y) y %in% x)
 }
 
 load_cached_determinants <- function() {

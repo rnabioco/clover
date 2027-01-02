@@ -1,0 +1,13 @@
+amino_acid	applies_to	element	against_aars	source	note
+Trp	Escherichia coli	A1-U72	MetRS	Table 3	depends on context
+Leu	Escherichia coli	C2-G71	SerRS	Table 3	
+Ile	Escherichia coli	C34	MetRS	Table 3	lysidine, k2C
+Arg	Escherichia coli	A36	TrpRS	Table 3	
+Ser	Escherichia coli	G73	LeuRS	Table 3	
+Ser	Escherichia coli	G73	TyrRS	Table 3	
+Ala	Saccharomyces cerevisiae	G3.U70	ThrRS	Table 3	
+Ile	Saccharomyces cerevisiae	U30.G40	LysRS	Table 3	tested in an amber suppressor against E. coli LysRS
+Asn	Saccharomyces cerevisiae	A37	AspRS	Table 3	t6A
+Ser	Saccharomyces cerevisiae	G37	LeuRS	Table 3	
+Asp	Saccharomyces cerevisiae	G37	ArgRS	Table 3	m1G
+Leu	Homo sapiens	A73	SerRS	Table 3	
