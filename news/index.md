@@ -16,6 +16,23 @@
   Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1
   ([\#87](https://github.com/rnabioco/clover/issues/87)).
 
+- [`plot_tRNA_structure()`](https://rnabioco.github.io/clover/reference/plot_tRNA_structure.md)
+  no longer draws modifications of mitochondrial tRNAs named like
+  `mt-tRNA-Ala-TGC-1-1`, `mt-Ala-TGC` or `mito-hg38-Ala-TGC` on the
+  nuclear tRNA with the same anticodon. It skips them and says so, as it
+  already did for `mito-tRNA-Ala-TGC`
+  ([\#39](https://github.com/rnabioco/clover/issues/39)).
+
+- [`prep_mod_heatmap()`](https://rnabioco.github.io/clover/reference/prep_mod_heatmap.md)
+  and
+  [`prep_group_heatmap()`](https://rnabioco.github.io/clover/reference/prep_group_heatmap.md)
+  place mitochondrial tRNAs whose names start with `mt-`, such as
+  `mt-Phe-GAA` or `mt-tRNA-Phe-GAA-1-1`. In clover 0.3.0, they left
+  these tRNAs out with a warning, because the Sprinzl coordinates name
+  them `mito-tRNA-Phe-GAA`. If a tRNA could be either of two gene
+  copies, they leave it out and say why
+  ([\#39](https://github.com/rnabioco/clover/issues/39)).
+
 ## clover 0.3.0
 
 - Breaking change: nuclear tRNA names in the bundled budding yeast

@@ -77,6 +77,17 @@ A tibble ready for
 with `sprinzl_label` as an ordered factor and optionally `has_mod` and
 `trna_label` columns.
 
+## How mitochondrial names are matched
+
+The bundled tables name mitochondrial tRNAs like `mito-tRNA-Phe-GAA`.
+Names in `data` that start with `mt-`, such as `mt-Phe-GAA` or
+`mt-tRNA-Phe-GAA-1-1`, match them too, and stay as they are in the
+result. The numbers at the end say which gene copy a tRNA is. clover
+ignores a `-1-1` that only one side has. When there are signs of a
+second copy, such as `-2-1`, it can't tell which copy is meant, so it
+leaves the tRNA out and says so. A mitochondrial name never matches a
+nuclear tRNA.
+
 ## Examples
 
 ``` r

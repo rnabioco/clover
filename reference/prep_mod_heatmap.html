@@ -134,6 +134,18 @@ shows all bases when every tRNA is for the same amino acid.</p></dd>
 <code>sprinzl_label</code> as an ordered factor and optionally <code>has_mod</code> and
 <code>trna_label</code> columns.</p>
     </div>
+    <div class="section level2">
+    <h2 id="how-mitochondrial-names-are-matched">How mitochondrial names are matched<a class="anchor" aria-label="anchor" href="#how-mitochondrial-names-are-matched"></a></h2>
+
+
+<p>The bundled tables name mitochondrial tRNAs like <code>mito-tRNA-Phe-GAA</code>. Names
+in <code>data</code> that start with <code>mt-</code>, such as <code>mt-Phe-GAA</code> or
+<code>mt-tRNA-Phe-GAA-1-1</code>, match them too, and stay as they are in the result.
+The numbers at the end say which gene copy a tRNA is. clover ignores a
+<code>-1-1</code> that only one side has. When there are signs of a second copy, such
+as <code>-2-1</code>, it can't tell which copy is meant, so it leaves the tRNA out and
+says so. A mitochondrial name never matches a nuclear tRNA.</p>
+    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
