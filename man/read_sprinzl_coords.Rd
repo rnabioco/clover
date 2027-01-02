@@ -53,6 +53,17 @@ the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
 of its positions are shifted by a base or two.
 }
 
+\section{Bases with no number}{
+
+Some bases have no Sprinzl number, so plots that line up tRNAs by number
+leave them out and say so. \code{clover_example("sprinzl/bases_without_number.tsv")}
+lists every one of them in the bundled files. Its \code{reading} column says
+whether the tRNA has more bases there than there are numbers (\verb{extra base}),
+the table is wrong (\verb{table mistake}), or the whole tRNA has no numbers
+(\verb{no D arm}), and \code{reason} says why. The readings come from each tRNA's
+sequence and base pairs, not from published structures.
+}
+
 \examples{
 path <- clover_example("sprinzl/sacCer_global_coords.tsv.gz")
 coords <- read_sprinzl_coords(path)

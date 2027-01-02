@@ -1,0 +1,94 @@
+table	trna_id	pos	residue	after	reading	reason
+dm6	tRNA-SeC-TCA-1-1	10	A	9	extra base	The numbering has room for seven pairs in the acceptor stem. The stem of this tRNA is longer, which leaves two more bases before position 10 than there are numbers for.
+dm6	tRNA-SeC-TCA-1-1	11	A	9	extra base	The numbering has room for seven pairs in the acceptor stem. The stem of this tRNA is longer, which leaves two more bases before position 10 than there are numbers for.
+dm6	tRNA-SeC-TCA-1-1	78	C	64	extra base	The numbering has room for seven pairs in the acceptor stem. The stem of this tRNA is longer, and this base can pair with G9 in the extra part.
+dm6_mito_draft	mito-tRNA-Lys-CTT	51	A	53	extra base	The T loop has eight bases, and there are numbers for seven.
+dm6_mito_draft	mito-tRNA-Ser-GCT	NA	NA	NA	no D arm	The numbering expects a D arm. This tRNA has none, so none of its bases has a number.
+ecoliK12	tRNA-SeC-UCA-1-1	8	C	7	extra base	The numbering has room for seven pairs in the acceptor stem. This tRNA has eight, and this base and G84 are the eighth.
+ecoliK12	tRNA-SeC-UCA-1-1	9	G	7	table mistake	This base comes right before number 9, and no base in this tRNA has number 8. The table skipped a base it had a number for.
+ecoliK12	tRNA-SeC-UCA-1-1	57	G	e4	table mistake	The loop of the variable arm has five numbers, e1 to e5. The script that built this table only knows e1 to e4, so it left the fifth base without a number.
+ecoliK12	tRNA-SeC-UCA-1-1	58	C	e4	extra base	The loop of the variable arm has six bases, and there are numbers for five, e1 to e5.
+ecoliK12	tRNA-SeC-UCA-1-1	84	G	65	extra base	The numbering has room for seven pairs in the acceptor stem. This tRNA has eight, and this base and C8 are the eighth.
+ecoliK12	tRNA-Ser-GCU-1-1	57	A	e4	table mistake	The loop of the variable arm has five numbers, e1 to e5. The script that built this table only knows e1 to e4, so it left the fifth base without a number.
+hg38	tRNA-Asn-GTT-25-1	43	T	41	extra base	One base too many in the anticodon stem. The bases on either side of it pair with the other strand, and this one has no partner.
+hg38	tRNA-Gly-GCC-5-1	51	C	53	extra base	The T loop has eight bases, and there are numbers for seven.
+hg38	tRNA-Leu-CAA-5-1	45	T	44	extra base	The variable loop has six bases, and there are numbers for five, 44 to 48.
+hg38	tRNA-Leu-CAA-6-1	22	T	20b	extra base	Three bases lie between positions 20 and 21, and there are numbers for two, 20a and 20b.
+hg38	tRNA-Phe-GAA-4-1	42	T	41	extra base	One base too many in the anticodon stem. The bases on either side of it pair with the other strand, and this one has no partner.
+hg38	tRNA-Phe-GAA-6-1	42	T	41	extra base	One base too many in the anticodon stem. The bases on either side of it pair with the other strand, and this one has no partner.
+hg38	tRNA-SeC-TCA-1-1	10	A	9	extra base	The numbering has room for seven pairs in the acceptor stem. The stem of this tRNA is longer, which leaves two more bases before position 10 than there are numbers for.
+hg38	tRNA-SeC-TCA-1-1	11	T	9	extra base	The numbering has room for seven pairs in the acceptor stem. The stem of this tRNA is longer, which leaves two more bases before position 10 than there are numbers for.
+hg38	tRNA-SeC-TCA-1-1	78	C	64	extra base	The numbering has room for seven pairs in the acceptor stem. The stem of this tRNA is longer, and this base can pair with G9 in the extra part.
+hg38	tRNA-Ser-GCT-6-1	8	C	7	extra base	Four bases lie between the acceptor stem and the D stem, and there are numbers for two, 8 and 9.
+hg38	tRNA-Ser-GCT-6-1	9	C	7	extra base	Four bases lie between the acceptor stem and the D stem, and there are numbers for two, 8 and 9.
+hg38	tRNA-Thr-CGT-5-1	42	T	41	extra base	One base too many in the anticodon stem. The bases on either side of it pair with the other strand, and this one has no partner.
+hg38_mito	mito-tRNA-Lys-TTT	55	C	59	extra base	The T loop has nine bases, and there are numbers for seven.
+hg38_mito	mito-tRNA-Lys-TTT	56	A	59	extra base	The T loop has nine bases, and there are numbers for seven.
+hg38_mito	mito-tRNA-Ser-GCT	NA	NA	NA	no D arm	The numbering expects a D arm. This tRNA has none, so none of its bases has a number.
+phageT4	tRNA-Ile2-CAU	23	C	22	extra base	One base too many in the D stem. The bases on either side of it pair with the other strand, and this one has no partner.
+phageT4	tRNA-Pro-UGG	74	A	72	extra base	Two bases lie between the acceptor stem and the CCA end, and there is a number for one, 73.
+sacCer_mito	mito-tRNA-Ala-UGC	13	A	12	table mistake	The table goes from number 12 to 14 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ala-UGC	18	T	17	table mistake	The table goes from number 17 to 18 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ala-UGC	23	G	21	table mistake	The table goes from number 21 to 23 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ala-UGC	29	C	27	table mistake	The table goes from number 27 to 29 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ala-UGC	43	T	41	table mistake	The table goes from number 41 to 43 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Asp-GUC	16	T	15	table mistake	The table goes from number 15 to 22 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Asp-GUC	17	A	15	table mistake	The table goes from number 15 to 22 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Asp-GUC	18	G	15	table mistake	The table goes from number 15 to 22 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Asp-GUC	19	T	15	table mistake	The table goes from number 15 to 22 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Asp-GUC	20	A	15	table mistake	The table goes from number 15 to 22 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Cys-GCA	26	A	26	table mistake	The table goes from number 26 to 29 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Cys-GCA	27	T	26	table mistake	The table goes from number 26 to 29 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Cys-GCA	29	A	29	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Cys-GCA	41	T	40	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Cys-GCA	47	T	48	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Cys-GCA	48	T	48	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	1	G	NA	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	4	C	1	table mistake	The table gives number 2 to two bases. Plots use the first, so this one counts as having no number. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	21	A	19	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	22	C	19	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	37	A	36	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	38	T	36	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	39	G	36	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	40	T	36	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Glu-UUC	73	C	72	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Gly-UCC	17	T	16	table mistake	The table goes from number 16 to 18 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-His-GUG	26	T	26	table mistake	The table goes from number 26 to 28 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Leu-UAA	2	C	1	table mistake	The table gives number 1 to two bases. Plots use the first, so this one counts as having no number. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Leu-UAA	22	G	20	table mistake	The table goes from number 20 to 21 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Leu-UAA	23	A	20	table mistake	The table goes from number 20 to 21 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Leu-UAA	39	A	37	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Leu-UAA	40	T	37	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Lys-UUU	50	T	52	extra base	One base too many in the T stem. The bases on either side of it pair with the other strand, and this one has no partner.
+sacCer_mito	mito-tRNA-Met-CAU	50	T	48	extra base	One base too many in the T stem. The bases on either side of it pair with the other strand, and this one has no partner.
+sacCer_mito	mito-tRNA-Met-CAU	66	C	64	table mistake	The table goes from number 64 to 66 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Phe-GAA	50	T	51	extra base	One base too many in the T stem. The bases on either side of it pair with the other strand, and this one has no partner.
+sacCer_mito	mito-tRNA-Ser-GCU	10	A	9	table mistake	The table goes from number 9 to 14 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	11	C	9	table mistake	The table goes from number 9 to 14 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	12	T	9	table mistake	The table goes from number 9 to 14 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	22	G	21	table mistake	The table goes from number 21 to 26 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	23	T	21	table mistake	The table goes from number 21 to 26 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	24	G	21	table mistake	The table goes from number 21 to 26 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	48	T	e13	table mistake	The table goes from number e13 to e1 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-GCU	57	T	46	table mistake	The table goes from number 46 to 48 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	13	G	12	table mistake	The table goes from number 12 to 14 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	20	T	20	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	23	A	21	table mistake	The table goes from number 21 to 23 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	46	T	44	table mistake	The table goes from number 44 to e11 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	54	A	e3	table mistake	The table goes from number e3 to e24 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	55	T	e3	table mistake	The table goes from number e3 to e24 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Ser-UGA	56	T	e3	table mistake	The table goes from number e3 to e24 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Thr-UGU	17	T	16	table mistake	The table goes from number 16 to 18 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Thr-UGU	31	T	30	table mistake	The table goes from number 30 to 32 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Thr-UGU	39	T	38	table mistake	The table goes from number 38 to 40 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Tyr-GUA	11	T	10	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Tyr-GUA	27	G	24	table mistake	The table has the numbers near this base in the wrong place, and left this base without one. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Tyr-GUA	54	G	e3	table mistake	The table goes from number e3 to e23 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Val-UAC	13	T	12	table mistake	The table goes from number 12 to 14 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito	mito-tRNA-Val-UAC	22	T	21	table mistake	The table goes from number 21 to 23 and skips this base, although at least one number in between is unused. The newer table, sacCer_mito_draft, gives it a number.
+sacCer_mito_draft	mito-tRNA-Lys-TTT	50	T	51	extra base	One base too many in the T stem. The bases on either side of it pair with the other strand, and this one has no partner.
+sacCer_mito_draft	mito-tRNA-Met-CAT	50	T	49	extra base	One base too many in the T stem. The bases on either side of it pair with the other strand, and this one has no partner.
+sacCer_mito_draft	mito-tRNA-Phe-GAA	50	T	51	extra base	One base too many in the T stem. The bases on either side of it pair with the other strand, and this one has no partner.
+sacCer_mito_draft	mito-tRNA-Ser-GCT	25	G	26	extra base	Two bases lie between the D stem and the anticodon stem, and there is a number for one, 26.
+sacCer_mito_draft	mito-tRNA-Ser-GCT	47	T	e13	table mistake	The table treats this base as one too many in the stem of the variable arm. But GAATT pairs with AATTC there with no base left over, and there are numbers for all five pairs.
+sacCer_mito_draft	mito-tRNA-Thr-TAG	32	T	32	extra base	The anticodon loop has eight bases, and there are numbers for seven.

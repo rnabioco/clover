@@ -1,5 +1,7 @@
 # clover 0.3.0.9000 (development version)
 
+* clover now lists every base that has no number in its bundled Sprinzl tables, in `sprinzl/bases_without_number.tsv`. For each base, the file says whether the tRNA has an extra base or the table has a mistake, and why. Open it with `clover_example()` (#71).
+
 * `modomics_mods()` and `fetch_modomics_mods()` leave out bases that MODOMICS lists as unknown (`.`) and say how many there are. In clover 0.3.0 and earlier, they read each one as a modified A called `N`. They also report i6A at base 38 of *E. coli* tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because MODOMICS writes this i6A with three letters (`ZJS`). A new warning names each modification on a base that can't carry it, such as a modified U on a C. In the bundled organisms, known modifications change in five tRNAs: *E. coli* Ser-TGA, phage T4 Ile2-CAT, and human Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1 (#87).
 
 # clover 0.3.0
