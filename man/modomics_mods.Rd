@@ -45,6 +45,18 @@ identical bases. Sequences that match no tRNA this well are left out, and
 one warning says how many and names up to 10. This happens when the FASTA
 lacks the tRNA, for example a mitochondrial one, or when MODOMICS lists a
 sequence under another amino acid. Identical annotations are reported once.
+
+MODOMICS writes \code{.} for a base that nobody has identified. clover leaves
+these bases out, says how many there are, and counts them neither as a match
+nor as a mismatch.
+}
+
+\section{Modifications on a different base}{
+
+The matched tRNA can have another base where MODOMICS has a modification,
+such as a C where MODOMICS has a modified U. clover keeps these modifications
+and one warning names up to 10 of them, so you can check them before you use
+them.
 }
 
 \examples{
