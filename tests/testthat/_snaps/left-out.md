@@ -51,3 +51,23 @@
       ! No tRNA in `data` has Sprinzl numbers in `sprinzl_coords`.
       i `sprinzl_coords` lists "mito-tRNA-Ser-GCT" without numbers, so there are no positions to plot.
 
+# tRNAs that could be either of two copies are named
+
+    Code
+      result <- prep_mod_heatmap(data, sprinzl_coords = sprinzl)
+    Condition
+      Warning:
+      ! Not shown: 2 tRNAs
+      * More than one gene copy, and the Sprinzl table doesn't say which it has: mt-tRNA-Phe-GAA-1-1; mt-tRNA-Phe-GAA-2-1
+
+---
+
+    Code
+      prep_mod_heatmap(data[1:2, ], sprinzl_coords = sprinzl)
+    Condition
+      Error in `prep_mod_heatmap()`:
+      ! No tRNA name in `data` matches `sprinzl_coords`.
+      i `data` has names like "mt-tRNA-Phe-GAA-1-1".
+      i `sprinzl_coords` has names like "mito-tRNA-Phe-GAA".
+      i More than one gene copy, and the Sprinzl table doesn't say which it has
+
