@@ -17,8 +17,8 @@ identity_elements(
 organisms.}
 
 \item{amino_acid}{Optional character vector of 3-letter amino acid
-codes to filter by (e.g., \code{"Ala"}, \code{"Arg"}). If \code{NULL} (default),
-returns elements for all amino acids.}
+codes to filter by (e.g., \code{"Ala"}, \code{"Arg"}), or \code{"fMet"} or \code{"iMet"} for
+initiator tRNA. If \code{NULL} (default), returns elements for all amino acids.}
 
 \item{type}{Which element types to return: \code{"both"} (default),
 \code{"determinant"}, or \code{"antideterminant"}.}
@@ -26,21 +26,29 @@ returns elements for all amino acids.}
 \value{
 A tibble with columns:
 \itemize{
-\item \code{amino_acid}: 3-letter amino acid code
+\item \code{amino_acid}: 3-letter amino acid code. Initiator tRNAs have their own
+rows, \code{"fMet"} in \emph{E. coli} and \code{"iMet"} in yeast and human
+\item \code{organism}: the organism the row applies to
 \item \code{domain}: evolutionary domain (\code{"Bacteria"} or \code{"Eukarya"})
-\item \code{sprinzl_pos}: Sprinzl position number (integer; \code{NA} for
-structural determinants like the long variable arm; \code{-1} for
-the His G\eqn{_{-1}} position)
-\item \code{nucleotide}: expected base (A/C/G/U, or \code{NA} if variable)
+\item \code{sprinzl_pos}: Sprinzl position as text, because some positions have a
+letter (\code{"20a"}). \code{"-1"} is the extra base of tRNA-His, and \code{NA} marks
+elements without a position of their own, such as the long variable arm
+\item \code{nucleotide}: the base that is recognized (A/C/G/U). \code{"A/G"} means
+either base, \code{"Y"} C or U, \code{"R"} A or G, and \code{"N"} any base
 \item \code{region}: tRNA structural region name
 \item \code{type}: \code{"determinant"} or \code{"antideterminant"}
-\item \code{strength}: \code{"strong"} or \code{"weak"} (determinants only)
+\item \code{strength}: \code{"strong"} for positions drawn in red in Figure 2 of the
+paper, which are strong and conserved, otherwise \code{"weak"}
+(determinants only)
 \item \code{pair_pos}: partner Sprinzl position for base pairs (\code{NA}
 for single-nucleotide elements)
-\item \code{pair_type}: \code{"wc"} or \code{"wobble"} (\code{NA} for unpaired)
+\item \code{pair_type}: \code{"wc"}, \code{"wobble"}, \code{"tertiary"} or \code{"mismatch"} (\code{NA} for
+unpaired)
 \item \code{against_aars}: aaRS blocked (antideterminants only)
-\item \code{universal}: \code{TRUE} if conserved across all domains
+\item \code{universal}: \code{TRUE} if Table 4 of the paper lists the base as conserved
+in all three domains of life (determinants only)
 \item \code{description}: human-readable description
+\item \code{source}: the table, figure or study the row comes from
 }
 }
 \description{
@@ -49,6 +57,16 @@ and antideterminants) for tRNA aminoacylation, based on data from
 Giege & Eriani (2023). Elements are defined per amino acid family
 using Sprinzl numbering.
 }
+\section{How rows are assigned to an organism}{
+
+The paper pools the species studied in each domain of life. clover gives an
+organism an element only if at least one of its tRNAs for that amino acid
+has the named bases, so a row can rest on experiments in a related species.
+The paper has no determinants for Gln and Glu in yeast and human, Lys in
+yeast, and Asn in human. Asking for one of these gives no rows and a
+message.
+}
+
 \section{Limitations}{
 
 Selenocysteine tRNA (SeC, anticodon UCA) is not currently

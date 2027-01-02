@@ -15,6 +15,7 @@ test_that("identity_elements returns expected columns and types", {
     result,
     c(
       "amino_acid",
+      "organism",
       "domain",
       "sprinzl_pos",
       "nucleotide",
@@ -25,18 +26,19 @@ test_that("identity_elements returns expected columns and types", {
       "pair_type",
       "against_aars",
       "universal",
-      "description"
+      "description",
+      "source"
     )
   )
 
   expect_type(result$amino_acid, "character")
   expect_type(result$domain, "character")
-  expect_type(result$sprinzl_pos, "integer")
+  expect_type(result$sprinzl_pos, "character")
   expect_type(result$nucleotide, "character")
   expect_type(result$region, "character")
   expect_type(result$type, "character")
   expect_type(result$strength, "character")
-  expect_type(result$pair_pos, "integer")
+  expect_type(result$pair_pos, "character")
   expect_type(result$pair_type, "character")
   expect_type(result$against_aars, "character")
   expect_type(result$universal, "logical")
@@ -70,56 +72,105 @@ test_that("Ala G3-U70 wobble pair is present for Bacteria", {
   g3 <- result[result$sprinzl_pos == 3 & !is.na(result$sprinzl_pos), ]
   expect_equal(nrow(g3), 1)
   expect_equal(g3$nucleotide, "G")
-  expect_equal(g3$pair_pos, 70L)
+  expect_equal(g3$pair_pos, "70")
   expect_equal(g3$pair_type, "wobble")
   expect_true(g3$universal)
 })
 
-test_that("determinants name bases that the bundled tRNAs have", {
+test_that("every element names bases that the organism's tRNAs have", {
   absent <- function(organism, file) {
     coords <- read_sprinzl_coords(clover_example(file.path("sprinzl", file)))
-    aa <- sub("^(nuc-)?tRNA-([A-Za-z]+).*", "\\2", coords$trna_id)
-    aa <- sub("^(f|i)Met$", "Met", aa)
+    aa <- sub("^tRNA-([A-Za-z]+).*", "\\1", coords$trna_id)
     base <- chartr("T", "U", coords$residue)
 
-    dets <- identity_elements(organism, type = "determinant")
+    elements <- identity_elements(organism)
     # The bundled tables have no label for G-1 of tRNA-His
-    dets <- dets[!is.na(dets$nucleotide) & dets$sprinzl_pos > 0, ]
-    key <- paste(dets$amino_acid, dets$sprinzl_pos)
-    known <- key %in% paste(aa, coords$sprinzl_label)
-    found <- paste(key, dets$nucleotide) %in%
-      paste(aa, coords$sprinzl_label, base)
-    paste(key, dets$nucleotide)[known & !found]
+    elements <- elements[!elements$sprinzl_pos %in% c(NA, "-1"), ]
+    found <- purrr::pmap_lgl(
+      elements[c("amino_acid", "sprinzl_pos", "nucleotide")],
+      \(amino_acid, sprinzl_pos, nucleotide) {
+        at <- aa == amino_acid & coords$sprinzl_label %in% sprinzl_pos
+        any(at) && any(matches_base(rep(nucleotide, sum(at)), base[at]))
+      }
+    )
+    paste0(elements$amino_acid, " ", elements$description)[!found]
   }
 
-  # These match Table 1 of Giege & Eriani (2023), but E. coli has the pair
-  # the other way round (#102)
-  unsettled <- c("Arg 2 G", "Arg 71 C", "Phe 10 C", "Phe 25 G")
-  ecoli <- absent("Escherichia coli", "ecoliK12_global_coords.tsv.gz")
-  expect_setequal(ecoli, unsettled)
-
-  yeast <- absent("Saccharomyces cerevisiae", "sacCer_global_coords.tsv.gz")
-  expect_equal(yeast, character())
+  expect_equal(
+    absent("Escherichia coli", "ecoliK12_global_coords.tsv.gz"),
+    character()
+  )
+  expect_equal(
+    absent("Saccharomyces cerevisiae", "sacCer_global_coords.tsv.gz"),
+    character()
+  )
+  expect_equal(
+    absent("Homo sapiens", "hg38_global_coords.tsv.gz"),
+    character()
+  )
 })
 
-test_that("corrected determinants have the published bases", {
-  bases <- function(organism, amino_acid, positions) {
-    dets <- identity_elements(organism, amino_acid, type = "determinant")
-    dets$nucleotide[match(positions, dets$sprinzl_pos)]
+test_that("every element has a source", {
+  for (organism in identity_organisms()) {
+    sources <- identity_elements(organism)$source
+    expect_match(sources, "Table|Text|doi:")
   }
+})
 
-  expect_equal(bases("Escherichia coli", "Gln", 10), "G")
-  expect_equal(bases("Escherichia coli", "Met", c(2, 71)), c("G", "C"))
-  expect_equal(bases("Escherichia coli", "Thr", c(2, 71)), c("C", "G"))
-  expect_equal(bases("Escherichia coli", "Trp", c(1, 72, 73)), c("A", "U", "G"))
-  expect_equal(bases("Escherichia coli", "Val", 20), "G")
+test_that("determinants have the published bases", {
+  bases <- function(organism, amino_acid) {
+    dets <- identity_elements(organism, amino_acid, type = "determinant")
+    dets <- dets[!is.na(dets$sprinzl_pos), ]
+    sort(paste0(dets$nucleotide, dets$sprinzl_pos))
+  }
+  ecoli <- "Escherichia coli"
+  yeast <- "Saccharomyces cerevisiae"
+  human <- "Homo sapiens"
 
-  expect_equal(bases("Homo sapiens", "His", 73), "A")
-  expect_equal(bases("Homo sapiens", "Pro", 73), "C")
-  expect_equal(bases("Homo sapiens", "Trp", c(1, 72, 73)), c("G", "C", "A"))
-  expect_equal(bases("Homo sapiens", "Tyr", c(1, 72)), c("C", "G"))
-  # A in human, C or U in yeast
-  expect_equal(bases("Homo sapiens", "Arg", 20), NA_character_)
+  expect_setequal(
+    bases(ecoli, "Trp"),
+    c(
+      paste0(c("A", "G", "G", "G", "G"), 1:5),
+      paste0(c("C", "C", "C", "C", "U"), 68:72),
+      c("A9", "C34", "C35", "A36", "G73")
+    )
+  )
+  expect_contains(bases(ecoli, "Pro"), c("U17a", "G72"))
+  expect_contains(bases(ecoli, "Leu"), "A20a")
+  # Table 1 prints C10-G25, the study it cites has G10 and C25
+  expect_contains(bases(ecoli, "Phe"), c("G10", "C25"))
+
+  # Yeast and human differ
+  expect_contains(bases(yeast, "Arg"), "C/U20")
+  expect_contains(bases(human, "Arg"), "A20")
+  expect_contains(bases(yeast, "Thr"), "A73")
+  expect_contains(bases(human, "Thr"), "U73")
+  expect_contains(bases(human, "Trp"), c("U5", "G68"))
+  expect_setequal(bases(yeast, "His"), c("G-1", "G34", "U35", "A73"))
+})
+
+test_that("universal elements are those of Table 4", {
+  dets <- identity_elements("Saccharomyces cerevisiae", type = "determinant")
+  dets <- dets[dets$universal & !is.na(dets$sprinzl_pos), ]
+  by_aa <- split(dets$sprinzl_pos, dets$amino_acid)
+  expect_setequal(by_aa$Cys, c("34", "35", "36", "73"))
+  expect_setequal(by_aa$Ala, c("3", "70"))
+  expect_null(by_aa$Asp)
+})
+
+test_that("initiator tRNA has its own determinants", {
+  elongator <- identity_elements("Escherichia coli", "Met", "determinant")
+  initiator <- identity_elements("Escherichia coli", "fMet", "determinant")
+  expect_contains(elongator$sprinzl_pos, c("4", "69"))
+  expect_contains(initiator$sprinzl_pos, c("2", "71", "32"))
+  expect_length(intersect(c("2", "71", "32"), elongator$sprinzl_pos), 0)
+})
+
+test_that("identity_elements says when nothing is published", {
+  expect_snapshot(
+    result <- identity_elements("Homo sapiens", c("Gln", "Ala"), "determinant")
+  )
+  expect_equal(unique(result$amino_acid), "Ala")
 })
 
 test_that("identity_elements errors for unsupported organism", {
@@ -129,19 +180,13 @@ test_that("identity_elements errors for unsupported organism", {
   )
 })
 
-test_that("Eukarya organisms return identical elements", {
-  sc <- identity_elements("Saccharomyces cerevisiae")
-  hs <- identity_elements("Homo sapiens")
-  expect_equal(sc, hs)
-})
-
 test_that("all 20 amino acids have Bacteria determinants", {
   result <- identity_elements(
     "Escherichia coli",
     type = "determinant"
   )
   aa_list <- sort(unique(result$amino_acid))
-  expect_length(aa_list, 20)
+  expect_length(setdiff(aa_list, "fMet"), 20)
 })
 
 test_that("map_identity_to_trna converts Sprinzl to seq positions", {
@@ -168,9 +213,32 @@ test_that("map_identity_to_trna converts Sprinzl to seq positions", {
 
   # G3-U70 should map; G-1 and G20 should be dropped
   mapped_sprinzl <- result$sprinzl_pos
-  expect_true(3L %in% mapped_sprinzl)
-  expect_true(70L %in% mapped_sprinzl)
-  expect_false(-1L %in% mapped_sprinzl)
+  expect_contains(mapped_sprinzl, c("3", "70"))
+  expect_length(intersect(c("-1", "20"), mapped_sprinzl), 0)
+})
+
+test_that("map_identity_to_trna keeps only elements the tRNA has", {
+  elements <- dplyr::tibble(
+    amino_acid = "Arg",
+    sprinzl_pos = c("3", "70", "20a", "20a", "36", NA),
+    nucleotide = c("C", "G", "C", "U", "A/G", NA),
+    pair_pos = c("70", "3", NA, NA, NA, NA),
+    description = c("C3-G70", "C3-G70", "C20a", "U20a", "A/G36", "long arm")
+  )
+  mock_coords <- dplyr::tibble(
+    trna_id = "tRNA-Arg-TCG",
+    pos = 1:4,
+    sprinzl_label = c("3", "20a", "36", "70"),
+    residue = c("C", "T", "G", "A")
+  )
+
+  # 3 matches but its partner 70 doesn't, and U20a is the C20a alternative
+  expect_snapshot(
+    result <- map_identity_to_trna(elements, mock_coords, "tRNA-Arg-TCG")
+  )
+  expect_equal(result$sprinzl_pos, c("20a", "36"))
+  expect_equal(result$nucleotide, c("U", "A/G"))
+  expect_equal(result$pos, 2:3)
 })
 
 test_that("find_sprinzl_id matches structure name to Sprinzl ID", {
@@ -241,6 +309,28 @@ test_that("plot_identity_structure finds E. coli tRNAs", {
   svg <- plot_identity_structure("tRNA-Glu-TTC", "Escherichia coli", coords)
   expect_match(svg, "\\.svg$")
   expect_gt(file.size(svg), 0)
+})
+
+test_that("plot_identity_structure outlines initiator and Ile2 tRNAs", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/ecoliK12_global_coords.tsv.gz")
+  )
+  for (trna in c("tRNA-fMet-CAT", "tRNA-Ile2-CAT")) {
+    svg <- suppressMessages(
+      plot_identity_structure(trna, "Escherichia coli", coords)
+    )
+    expect_match(paste(readLines(svg), collapse = ""), "#E41A1C")
+  }
+})
+
+test_that("plot_identity_structure draws a tRNA without known elements", {
+  coords <- read_sprinzl_coords(
+    clover_example("sprinzl/hg38_global_coords.tsv.gz")
+  )
+  svg <- suppressMessages(
+    plot_identity_structure("tRNA-Gln-CTG", "Homo sapiens", coords)
+  )
+  expect_no_match(paste(readLines(svg), collapse = ""), "#E41A1C")
 })
 
 test_that("plot_identity_structure produces SVG file", {

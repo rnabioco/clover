@@ -18,10 +18,12 @@ by \code{\link[=read_sprinzl_coords]{read_sprinzl_coords()}}.}
 }
 \value{
 The input \code{elements} tibble with an added \code{pos} column
-containing the 1-based sequence position. Rows where the
-Sprinzl position does not exist in the target tRNA (including
-His G\eqn{_{-1}} at \code{sprinzl_pos = -1} and structural
-determinants with \code{sprinzl_pos = NA}) are dropped.
+containing the 1-based sequence position. Elements that this tRNA doesn't
+have are dropped, and a message names them: those at a position the tRNA
+lacks, those where the tRNA has another base, base pairs that match at one
+position only, and elements without a position, such as the long variable
+arm. If the tRNA has one of several alternatives at a position, the others
+are dropped without a message.
 }
 \description{
 Converts Sprinzl positions in identity element data to 1-based

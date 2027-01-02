@@ -1,0 +1,240 @@
+amino_acid	applies_to	element	source	strength	note
+Ala	Bacteria	G2-C71	Table 1		
+Ala	Bacteria	G3.U70	Table 1		
+Ala	Bacteria	G4-C69	Table 1		
+Ala	Bacteria	G20	Table 1		
+Ala	Bacteria	A73	Table 1		
+Ala	Eukarya	G3.U70	Table 1		
+Arg	Bacteria	G2-C71	Table 1		
+Arg	Bacteria	C3-G70	Table 1		
+Arg	Bacteria	A20	Table 1		
+Arg	Bacteria	C35	Table 1		
+Arg	Bacteria	U/G36	Table 1		
+Arg	Bacteria	A/G73	Table 1		
+Arg	Bacteria	U73	Table 1		
+Arg	Saccharomyces cerevisiae	C/U20	Table 1 and text	weak	weak effect in yeast; modified base when U
+Arg	Homo sapiens	A20	Text and Figure 2		shown in hamster
+Arg	Eukarya	C20a	Table 1		
+Arg	Eukarya	U20a	Table 1		
+Arg	Eukarya	A/C35	Table 1		
+Arg	Eukarya	A/U/G36	Table 1		
+Arg	Eukarya	A38	Table 1		
+Asn	Bacteria	G34	Table 1		
+Asn	Bacteria	U35	Table 1		
+Asn	Bacteria	U36	Table 1		
+Asn	Bacteria	A37	Table 1		modified base
+Asn	Bacteria	G73	Table 1		
+Asn	Saccharomyces cerevisiae	G34	Text and Figure 2		
+Asn	Saccharomyces cerevisiae	U35	Text and Figure 2		
+Asn	Saccharomyces cerevisiae	U36	Text and Figure 2		
+Asn	Saccharomyces cerevisiae	G73	Text and Figure 2		
+Asp	Bacteria	G1-C72	Text and Figure 2		
+Asp	Bacteria	G2-C71	Text and Figure 2		
+Asp	Bacteria	G10	Table 1		
+Asp	Bacteria	G34	Table 1		modified base
+Asp	Bacteria	U35	Table 1		
+Asp	Bacteria	C36	Table 1		
+Asp	Bacteria	C38	Table 1		
+Asp	Bacteria	G73	Table 1		
+Asp	Eukarya	G10.U25	Table 1		
+Asp	Eukarya	G34	Table 1		
+Asp	Eukarya	U35	Table 1		
+Asp	Eukarya	C36	Table 1		
+Asp	Eukarya	G73	Table 1		
+Cys	Bacteria	G2-C71	Table 1		
+Cys	Bacteria	C3-G70	Table 1		
+Cys	Escherichia coli	A13xA22	Hamann and Hou 1997, doi:10.1021/bi970517w; Table 1 prints it in the Eukarya row		shapes the G15-G48 pair
+Cys	Escherichia coli	G15:G48	Text; Table 1 prints it in the Eukarya row		
+Cys	Bacteria	G34	Table 1		
+Cys	Bacteria	C35	Table 1		
+Cys	Bacteria	A36	Table 1		
+Cys	Bacteria	U73	Table 1		
+Cys	Eukarya	G34	Table 1		
+Cys	Eukarya	C35	Table 1		
+Cys	Eukarya	A36	Table 1		
+Cys	Eukarya	U73	Table 1		
+Gln	Bacteria	U1-A72	Table 1		
+Gln	Bacteria	G2-C71	Table 1		
+Gln	Bacteria	G3-C70	Table 1		
+Gln	Bacteria	G10	Table 1		
+Gln	Bacteria	C25	Text and Figure 2		pairs with G10
+Gln	Bacteria	U34	Table 1		modified base
+Gln	Bacteria	U35	Table 1		
+Gln	Bacteria	G36	Table 1		
+Gln	Bacteria	A37	Table 1		
+Gln	Bacteria	U38	Table 1		
+Gln	Bacteria	G73	Table 1		
+Glu	Bacteria	G1-C72	Table 1		
+Glu	Bacteria	U2-A71	Table 1		
+Glu	Bacteria	U11-A24	Text and Figure 2		
+Glu	Bacteria	U13.G22	Text and Figure 2		base triple with A46
+Glu	Bacteria	U34	Table 1		modified base
+Glu	Bacteria	U35	Table 1		
+Glu	Bacteria	C36	Table 1		
+Glu	Bacteria	A37	Table 1		
+Glu	Bacteria	A46	Text and Figure 2		base triple with U13 and G22
+Glu	Bacteria	-47	Table 1		base 47 is absent
+Gly	Bacteria	G1-C72	Table 1		
+Gly	Bacteria	C2-G71	Table 1		
+Gly	Bacteria	G3-C70	Table 1		
+Gly	Bacteria	C35	Table 1		
+Gly	Bacteria	C36	Table 1		
+Gly	Bacteria	U73	Table 1		
+Gly	Eukarya	G1-C72	Table 1		
+Gly	Eukarya	C2-G71	Table 1		
+Gly	Eukarya	G3-C70	Table 1		
+Gly	Eukarya	G10:Y25:G45	Table 1		
+Gly	Eukarya	C35	Table 1		
+Gly	Eukarya	C36	Table 1		
+Gly	Eukarya	A/U73	Table 1		
+His	Bacteria	G-1	Table 1		
+His	Bacteria	G34	Table 1		
+His	Bacteria	U35	Table 1		
+His	Bacteria	G36	Table 1		
+His	Bacteria	C73	Table 1		
+His	Eukarya	G-1	Table 1		
+His	Eukarya	G34	Table 1		
+His	Eukarya	U35	Table 1		
+His	Eukarya	A73	Table 1		
+Ile	Bacteria	C4-G69	Table 1		
+Ile	Bacteria	U12-A23	Table 1		
+Ile	Bacteria	G16	Table 1		
+Ile	Bacteria	U20	Table 1		modified base
+Ile	Escherichia coli	U20a	Table 1, as U21		modified base; E. coli has A21, and its second modified U is at 20a
+Ile	Bacteria	C29-G41	Table 1		
+Ile	Bacteria	C/G34	Table 1		modified base
+Ile	Bacteria	A35	Table 1		
+Ile	Bacteria	U36	Table 1		
+Ile	Bacteria	A37	Table 1		modified base
+Ile	Bacteria	A38	Table 1		
+Ile	Bacteria	A73	Table 1		
+Ile	Saccharomyces cerevisiae	A34	Table 1, as any base, and text		inosine
+Ile	Homo sapiens	N34	Table 1		any base, modified
+Ile	Eukarya	A35	Table 1		
+Ile	Eukarya	U36	Table 1		
+Leu	Bacteria	A15:U48	Text and Figure 2		
+Leu	Bacteria	A20a	Table 1		
+Leu	Bacteria	A73	Table 1		
+Leu	Bacteria	long variable arm	Table 1		
+Leu	Eukarya	C3-G70	Table 1		
+Leu	Eukarya	A4-U69	Table 1		
+Leu	Eukarya	G5-C68	Table 1		
+Leu	Eukarya	U8:A14	Table 1		
+Leu	Eukarya	A73	Table 1		
+Leu	Eukarya	long variable arm	Table 1		
+Lys	Bacteria	U34	Table 1		
+Lys	Bacteria	U35	Table 1		
+Lys	Bacteria	U36	Table 1		
+Lys	Bacteria	A73	Table 1		
+Lys	Homo sapiens	U34	Text and Figure 2		
+Lys	Homo sapiens	U35	Text and Figure 2		
+Lys	Homo sapiens	U36	Text and Figure 2		
+Met	Bacteria	U4-A69	Table 1		
+Met	Bacteria	A5-U68	Table 1		
+Met	Bacteria	C34	Table 1		
+Met	Bacteria	A35	Table 1		
+Met	Bacteria	U36	Table 1		
+Met	Bacteria	A73	Table 1		
+Met	Eukarya	C34	Table 1		
+Met	Eukarya	A35	Table 1		
+Met	Eukarya	U36	Table 1		
+Met	Eukarya	A73	Table 1		
+Phe	Escherichia coli	G10-C25	Peterson and Uhlenbeck 1992, doi:10.1021/bi00157a028; Table 1 prints C10-G25		
+Phe	Bacteria	U20	Table 1		modified base
+Phe	Bacteria	A26:G44	Table 1		
+Phe	Bacteria	G34	Table 1		
+Phe	Bacteria	A35	Table 1		
+Phe	Bacteria	A36	Table 1		
+Phe	Bacteria	U45	Table 1		
+Phe	Bacteria	U59	Table 1		
+Phe	Bacteria	A73	Table 1		
+Phe	Eukarya	G20	Table 1		
+Phe	Homo sapiens	G30-C40	Text and Figure 2		
+Phe	Homo sapiens	A31-U39	Text and Figure 2		
+Phe	Eukarya	G34	Table 1		
+Phe	Eukarya	A35	Table 1		
+Phe	Eukarya	A36	Table 1		
+Phe	Eukarya	G37	Text and Table 2; Table 1 prints A37		modified base, wybutosine
+Phe	Eukarya	A73	Table 1		
+Pro	Bacteria	C1	Text and Figure 2		pairs with G72
+Pro	Bacteria	G15:C48	Table 1		
+Pro	Bacteria	U17a	Table 1		
+Pro	Bacteria	G35	Table 1		
+Pro	Bacteria	G36	Table 1		
+Pro	Bacteria	G37	Table 1		
+Pro	Bacteria	G49	Table 1		
+Pro	Bacteria	G72	Table 1		
+Pro	Bacteria	A73	Table 1		
+Pro	Eukarya	G35	Table 1		
+Pro	Eukarya	G36	Table 1		
+Pro	Eukarya	C73	Table 1		
+Ser	Bacteria	G2-C71	Table 1		
+Ser	Bacteria	R4-Y69	Table 1		
+Ser	Bacteria	C11-G24	Table 1		
+Ser	Bacteria	G30-C40	Table 1		
+Ser	Bacteria	C72	Table 1		
+Ser	Bacteria	G73	Table 1		
+Ser	Bacteria	long variable arm	Table 1		
+Ser	Eukarya	G73	Table 1		
+Ser	Eukarya	long variable arm	Table 1		
+Thr	Bacteria	G1-C72	Table 1		
+Thr	Bacteria	C2-G71	Table 1		
+Thr	Bacteria	G4-C69	Table 1		
+Thr	Bacteria	G5-C68	Table 1		
+Thr	Bacteria	G34	Table 1		
+Thr	Bacteria	G35	Table 1		
+Thr	Bacteria	U36	Table 1		
+Thr	Eukarya	G1-C72	Table 1		
+Thr	Eukarya	U3-A70	Table 1		
+Thr	Eukarya	G5-C68	Table 1		
+Thr	Eukarya	G35	Table 1		
+Thr	Eukarya	U36	Table 1		
+Thr	Eukarya	U73	Table 1		
+Thr	Saccharomyces cerevisiae	A73	Text and Figure 2; Nameki 1995, doi:10.1093/nar/23.15.2831		G73 or C73 impairs charging, U73 does not
+Trp	Bacteria	A1-U72	Table 1		
+Trp	Bacteria	G2-C71	Table 1		
+Trp	Bacteria	G3-C70	Table 1		
+Trp	Bacteria	G4-C69	Table 1		
+Trp	Bacteria	G5-C68	Table 1		
+Trp	Bacteria	A9	Table 1		
+Trp	Bacteria	C34	Table 1		
+Trp	Bacteria	C35	Table 1		
+Trp	Bacteria	A36	Table 1		
+Trp	Bacteria	G73	Table 1		
+Trp	Eukarya	G1-C72	Table 1		
+Trp	Eukarya	U5.G68	Table 1		Table 1 note: shown in human
+Trp	Eukarya	G5-C68	Table 1		Table 1 note: shown in B. subtilis
+Trp	Eukarya	C34	Table 1		
+Trp	Eukarya	C35	Table 1		
+Trp	Eukarya	A36	Table 1		
+Trp	Eukarya	A73	Table 1		
+Tyr	Bacteria	G1-C72	Text and Figure 2		
+Tyr	Bacteria	G34	Table 1		modified base
+Tyr	Bacteria	U35	Table 1		
+Tyr	Bacteria	A73	Table 1		
+Tyr	Eukarya	C1-G72	Table 1		
+Tyr	Eukarya	G34	Table 1		
+Tyr	Eukarya	U35	Table 1		modified base
+Tyr	Eukarya	A73	Table 1		
+Val	Bacteria	G3-C70	Table 1		
+Val	Bacteria	U4-A69	Table 1		
+Val	Bacteria	G20	Text and Figure 2		
+Val	Bacteria	A35	Table 1		
+Val	Bacteria	C36	Table 1		
+Val	Bacteria	G45	Text and Figure 2		
+Val	Bacteria	A73	Table 1		
+Val	Eukarya	A35	Table 1		
+Val	Eukarya	A73	Table 1		
+fMet	Bacteria	G2-C71	Table 1		initiator tRNA only
+fMet	Bacteria	C3-G70	Table 1		initiator tRNA only
+fMet	Bacteria	C32	Table 1		initiator tRNA only
+fMet	Bacteria	U33	Table 1		initiator tRNA only
+fMet	Bacteria	C34	Table 1		
+fMet	Bacteria	A35	Table 1		
+fMet	Bacteria	U36	Table 1		
+fMet	Bacteria	A37	Table 1		initiator tRNA only
+fMet	Bacteria	A73	Table 1		
+iMet	Eukarya	C34	Table 1		
+iMet	Eukarya	A35	Table 1		
+iMet	Eukarya	U36	Table 1		
+iMet	Eukarya	A73	Table 1		
