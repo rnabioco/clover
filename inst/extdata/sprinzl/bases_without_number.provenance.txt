@@ -1,0 +1,15 @@
+table: bases_without_number.tsv
+built: 2027-01-01
+script: data-raw/bases-without-number.R
+readings: from each tRNA's sequence and base pairs, not from published structures; sacCer_mito by comparison with sacCer_mito_draft
+tables read (file, md5):
+  dm6_global_coords.tsv.gz 33cd6cfd846a008a9b10066725e8c4f0
+  dm6_mito_draft_global_coords.tsv.gz 52620e58c6273e0cdb380b74dc02d724
+  ecoliK12_global_coords.tsv.gz 2e7f362ce284db27e219309f9ad6a871
+  hg38_global_coords.tsv.gz d0fa90d31d75d894c61c09a0e52a05d1
+  hg38_mito_global_coords.tsv.gz 1990c84d75a67792790455f8cd128e77
+  phageT4_global_coords.tsv.gz 5379c919222c15a855f1a572c28a9f1f
+  phageT5_global_coords.tsv.gz 73a89f953aef947ae78b12bbf3465aff
+  sacCer_global_coords.tsv.gz 89b1c2f24c6823622b202f13ee8e139c
+  sacCer_mito_draft_global_coords.tsv.gz 852d569669348a60b84a7b85d9ffd457
+  sacCer_mito_global_coords.tsv.gz 0b5b7197d4ca8e314d664c10a570728d

@@ -1,5 +1,7 @@
 # clover 0.3.0.9000 (development version)
 
+* clover now lists every base that has no number in its bundled Sprinzl tables, in `sprinzl/bases_without_number.tsv`. For each base, the file says whether the tRNA has an extra base or the table has a mistake, and why. Open it with `clover_example()` (#71).
+
 # clover 0.3.0
 
 * Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).

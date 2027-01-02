@@ -30,6 +30,15 @@
 #' the tRNAs for Asn, Gln, Pro and Trp, the initiator Met and Thr-TAG, and some
 #' of its positions are shifted by a base or two.
 #'
+#' @section Bases with no number:
+#' Some bases have no Sprinzl number, so plots that line up tRNAs by number
+#' leave them out and say so. `clover_example("sprinzl/bases_without_number.tsv")`
+#' lists every one of them in the bundled files. Its `reading` column says
+#' whether the tRNA has more bases there than there are numbers (`extra base`),
+#' the table is wrong (`table mistake`), or the whole tRNA has no numbers
+#' (`no D arm`), and `reason` says why. The readings come from each tRNA's
+#' sequence and base pairs, not from published structures.
+#'
 #' @param path Path to a coordinate TSV file (may be gzipped).
 #'
 #' @return A tibble with columns:

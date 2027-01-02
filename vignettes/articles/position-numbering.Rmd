@@ -151,7 +151,8 @@ the 87 *E. coli* and 8 phage T4 tRNAs.
 
 Five of the eight unnumbered bases are in selenocysteine tRNA, which the method
 doesn't fit. The other three are single bases in *E. coli* Ser-GCU-1-1, T4 Pro-UGG and
-T4 Ile2-CAU.
+T4 Ile2-CAU. clover lists every base with no number, in all of its tables, with the
+reason: open `clover_example("sprinzl/bases_without_number.tsv")`.
 
 **The anticodon check is the strongest one.** The authors of the model
 [masked the anticodons](https://doi.org/10.1093/nar/gkab688) before building it,

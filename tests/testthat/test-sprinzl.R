@@ -441,3 +441,33 @@ test_that("tRNAs corrected by hand have their stems numbered", {
     "TTCATTGGA"
   )
 })
+
+test_that("every bundled base without a number has a reason on record", {
+  record <- readr::read_tsv(
+    clover_example("sprinzl/bases_without_number.tsv"),
+    show_col_types = FALSE
+  )
+  expect_setequal(
+    record$reading,
+    c("extra base", "table mistake", "no D arm")
+  )
+  expect_equal(sum(is.na(record$reason)), 0)
+
+  suffix <- "_global_coords.tsv.gz"
+  files <- list.files(clover_example("sprinzl"), paste0(suffix, "$"))
+  found <- lapply(files, \(file) {
+    read_sprinzl_coords(clover_example(file.path("sprinzl", file))) |>
+      add_base_columns() |>
+      dplyr::filter(!numbered) |>
+      # A tRNA with no numbers at all has one row, without a position
+      dplyr::mutate(
+        pos = replace(pos, is.na(column), NA),
+        residue = replace(residue, is.na(column), NA)
+      ) |>
+      dplyr::distinct(trna_id, pos, residue) |>
+      dplyr::mutate(table = sub(suffix, "", file, fixed = TRUE))
+  })
+  name_bases <- \(x) paste(x$table, x$trna_id, x$residue, x$pos)
+  expect_setequal(name_bases(record), name_bases(dplyr::bind_rows(found)))
+  expect_equal(anyDuplicated(name_bases(record)), 0)
+})
