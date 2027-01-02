@@ -1,5 +1,9 @@
 # clover 0.3.0.9000 (development version)
 
+* `plot_tRNA_structure()` no longer draws modifications of mitochondrial tRNAs named like `mt-tRNA-Ala-TGC-1-1`, `mt-Ala-TGC` or `mito-hg38-Ala-TGC` on the nuclear tRNA with the same anticodon. It skips them and says so, as it already did for `mito-tRNA-Ala-TGC` (#39).
+
+* `prep_mod_heatmap()` and `prep_group_heatmap()` place mitochondrial tRNAs whose names start with `mt-`, such as `mt-Phe-GAA` or `mt-tRNA-Phe-GAA-1-1`. In clover 0.3.0, they left these tRNAs out with a warning, because the Sprinzl coordinates name them `mito-tRNA-Phe-GAA`. If a tRNA could be either of two gene copies, they leave it out and say why (#39).
+
 # clover 0.3.0
 
 * Breaking change: nuclear tRNA names in the bundled budding yeast Sprinzl coordinates no longer start with `nuc-` and now spell the anticodon with T, so `nuc-tRNA-Ala-UGC-1-1` is now `tRNA-Ala-TGC-1-1`, as in GtRNAdb. Code that looks up yeast tRNAs by the old names needs updating. Mitochondrial names keep `mito-` (#40).

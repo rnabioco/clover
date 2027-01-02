@@ -434,7 +434,10 @@ prep_group_heatmap <- function(
   placed <- place_bases(values$trna, values$pos, positions, bases)
   positions <- add_base_columns(positions) |>
     dplyr::mutate(
-      trna = .data$trna_id,
+      # The name in the data, which can differ from the one in the table
+      trna = placed$matches$trna[
+        match(sprinzl_match_name(.data$trna_id), placed$matches$key)
+      ],
       sprinzl_label = if (placed$every_base) {
         .data$column
       } else {

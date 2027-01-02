@@ -58,6 +58,17 @@ Join Sprinzl coordinates to a bcerror delta tibble, optionally
 annotate known modifications, order positions from 5' to 3' with
 \code{\link[=order_sprinzl_positions]{order_sprinzl_positions()}}, and shorten tRNA names for display.
 }
+\section{How mitochondrial names are matched}{
+
+The bundled tables name mitochondrial tRNAs like \code{mito-tRNA-Phe-GAA}. Names
+in \code{data} that start with \verb{mt-}, such as \code{mt-Phe-GAA} or
+\code{mt-tRNA-Phe-GAA-1-1}, match them too, and stay as they are in the result.
+The numbers at the end say which gene copy a tRNA is. clover ignores a
+\code{-1-1} that only one side has. When there are signs of a second copy, such
+as \code{-2-1}, it can't tell which copy is meant, so it leaves the tRNA out and
+says so. A mitochondrial name never matches a nuclear tRNA.
+}
+
 \examples{
 bcerror_rds <- readRDS(clover_example("ecoli/bcerror_summary.rds"))
 bcerror_delta <- compute_bcerror_delta(

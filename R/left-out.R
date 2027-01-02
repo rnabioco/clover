@@ -156,35 +156,83 @@ show_every_base <- function(bases, trnas) {
   !anyNA(amino_acid) && dplyr::n_distinct(amino_acid) == 1
 }
 
-# Compare the names in the data with those in a Sprinzl table. Stop when none
-# match, as the plot would be empty.
-find_unmatched_trnas <- function(trnas, table_names, call = parent.frame()) {
+# Find each tRNA's name in a Sprinzl table, one row per tRNA. `key` is the name
+# as sprinzl_match_name() spells it, or NA with the reason in `why`.
+#
+# A mitochondrial genome usually has one gene for each tRNA, so some references
+# end its name in "-1-1" and others leave that out. Names that differ only in
+# this match, unless there are signs of another copy.
+match_trnas <- function(trnas, table_names) {
   trnas <- unique(trnas)
-  unmatched <- trnas[
-    !sprinzl_match_name(trnas) %in% sprinzl_match_name(table_names)
-  ]
-  if (length(trnas) > 0 && length(unmatched) == length(trnas)) {
+  name <- sprinzl_match_name(trnas)
+  table <- unique(sprinzl_match_name(table_names))
+  key <- ifelse(name %in% table, name, NA_character_)
+  why <- ifelse(
+    is.na(key),
+    paste0(
+      "Name not in the Sprinzl table, which has names like ",
+      table_names[1]
+    ),
+    NA_character_
+  )
+
+  drop_copy <- function(x) {
+    ifelse(startsWith(x, "mito-"), sub("(-[0-9]+)+$", "", x), NA_character_)
+  }
+  family <- drop_copy(name)
+  table_family <- drop_copy(table)
+  for (i in which(is.na(key) & !is.na(family))) {
+    numbered <- name[i] != family[i]
+    # Two different numbers are two different copies
+    found <- if (numbered) {
+      intersect(family[i], table)
+    } else {
+      table[table_family %in% family[i]]
+    }
+    if (length(found) == 0) {
+      next
+    }
+    in_data <- unique(name[family %in% family[i]])
+    first_copy <- paste0(family[i], c("", "-1", "-1-1"))
+    if (
+      length(found) == 1 &&
+        length(in_data) == 1 &&
+        all(c(name[i], found) %in% first_copy)
+    ) {
+      key[i] <- found
+      why[i] <- NA_character_
+    } else {
+      why[i] <- if (numbered) {
+        "More than one gene copy, and the Sprinzl table doesn't say which it has"
+      } else {
+        "Name doesn't say which gene copy in the Sprinzl table it is"
+      }
+    }
+  }
+  tibble::tibble(trna = trnas, key = key, why = why)
+}
+
+# The tRNAs that match_trnas() found no name for. Stop when that is all of
+# them, as the plot would be empty.
+find_unmatched_trnas <- function(matches, table_names, call = parent.frame()) {
+  unmatched <- matches[is.na(matches$key), ]
+  if (nrow(matches) > 0 && nrow(unmatched) == nrow(matches)) {
+    copies <- unique(grep("gene copy", unmatched$why, value = TRUE))
     cli_abort(
       c(
         "No tRNA name in {.arg data} matches {.arg sprinzl_coords}.",
-        i = "{.arg data} has names like {.val {trnas[1]}}.",
-        i = "{.arg sprinzl_coords} has names like {.val {table_names[1]}}."
+        i = "{.arg data} has names like {.val {matches$trna[1]}}.",
+        i = "{.arg sprinzl_coords} has names like {.val {table_names[1]}}.",
+        stats::setNames(copies, rep("i", length(copies)))
       ),
       call = call
     )
   }
-  example <- table_names[1]
   new_left_out(
-    kind = rep("tRNA", length(unmatched)),
-    trna = unmatched,
-    item = rep(NA_character_, length(unmatched)),
-    why = rep(
-      paste0(
-        "Name not in the Sprinzl table, which has names like ",
-        example
-      ),
-      length(unmatched)
-    )
+    kind = rep("tRNA", nrow(unmatched)),
+    trna = unmatched$trna,
+    item = rep(NA_character_, nrow(unmatched)),
+    why = unmatched$why
   )
 }
 
@@ -198,12 +246,15 @@ place_bases <- function(
   call = parent.frame()
 ) {
   table <- add_base_columns(sprinzl_coords)
-  unmatched <- find_unmatched_trnas(trna, table$trna_id, call = call)
+  matches <- match_trnas(trna, table$trna_id)
+  unmatched <- find_unmatched_trnas(matches, table$trna_id, call = call)
 
+  key <- matches$key[match(trna, matches$trna)]
   table_key <- paste(sprinzl_match_name(table$trna_id), table$pos)
-  row <- match(paste(sprinzl_match_name(trna), pos), table_key)
+  row <- match(paste(key, pos), table_key)
   found <- tibble::tibble(
     trna = trna,
+    trna_id = key,
     pos = pos,
     column = table$column[row],
     residue = if ("residue" %in% names(table)) table$residue[row] else "",
@@ -218,7 +269,7 @@ place_bases <- function(
   # Stop when every tRNA is in the table without numbers: nothing can be plotted
   listed <- setdiff(unique(trna), unmatched$trna)
   numbered <- sprinzl_match_name(table$trna_id[!is.na(table$column)])
-  if (length(listed) > 0 && !any(sprinzl_match_name(listed) %in% numbered)) {
+  if (length(listed) > 0 && !any(key %in% numbered)) {
     cli_abort(
       c(
         "No tRNA in {.arg data} has Sprinzl numbers in {.arg sprinzl_coords}.",
@@ -261,5 +312,10 @@ place_bases <- function(
            table, such as adapter bases."
     ))
   }
-  list(bases = found, left_out = left_out, every_base = every_base)
+  list(
+    bases = found,
+    left_out = left_out,
+    every_base = every_base,
+    matches = matches
+  )
 }
