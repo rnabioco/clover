@@ -60,6 +60,7 @@ typical tRNA, and its interval: the \code{numerator} ratio minus the ratio
 this tRNA would have if its log odds had moved with the median.}
 \item{relative_pvalue, relative_padj}{P-value and adjusted p-value of the
 relative change.}
+\item{name}{The tRNA's \code{name}, if \code{charging_data} has that column.}
 }
 }
 \description{

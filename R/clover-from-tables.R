@@ -49,13 +49,21 @@
 #'   kept in the count matrix. Default `10`. A message names the tRNAs left
 #'   out.
 #'
+#' @param reference_table Optional table that says what each tRNA is, such as its
+#'   organism, genome and a name to use in plots: a data frame with a `ref`
+#'   column, or a path to one. [create_reference_table()] makes one from the
+#'   sequences that reads were aligned to. You can also write your own with any
+#'   of its columns.
+#'
 #' @return A [SummarizedExperiment::SummarizedExperiment] with:
 #'   - **assay "counts"**: count matrix, one row per tRNA and one column per
 #'     sample
 #'   - **colData**: `sample_info`
-#'   - **rowData**: the tRNA names, in `ref`
-#'   - **metadata**: list with `$charging`, `$bcerror` and `$odds_ratios`, for
-#'     the tables you supplied
+#'   - **rowData**: the tRNA names, in `ref`, and the columns of
+#'     `reference_table` if you supplied one
+#'   - **metadata**: list with `$charging`, `$bcerror`, `$odds_ratios` and
+#'     `$reference_table`, for the tables you supplied. The first three also get
+#'     the columns that [add_reference_info()] adds
 #'
 #' @seealso [create_clover()] for output of the aa-tRNA-seq pipeline.
 #'
@@ -99,7 +107,8 @@ create_clover_from_tables <- function(
   charging = NULL,
   bcerror = NULL,
   odds_ratios = NULL,
-  min_count = 10
+  min_count = 10,
+  reference_table = NULL
 ) {
   counts <- check_table(counts, c("ref", "sample_id", "count"), "counts")
   sample_info <- check_table(sample_info, "sample_id", "sample_info")
@@ -118,6 +127,19 @@ create_clover_from_tables <- function(
     tables[[type]] <- data
   }
 
+  if (!is.null(reference_table)) {
+    reference_table <- check_reference_table(reference_table)
+    check_shared_names(reference_table)
+    warn_missing_refs(counts$ref, reference_table)
+    tables <- purrr::map(tables, \(data) {
+      source <- get_source(data)
+      data <- join_reference_info(data, reference_table)
+      attr(data, "clover_source") <- source
+      data
+    })
+    tables$reference_table <- reference_table
+  }
+
   count_mat <- counts_to_matrix(counts, sample_info$sample_id, min_count)
 
   # build_coldata() reads "_charged" at the end of a name as a charging column,
@@ -127,10 +149,16 @@ create_clover_from_tables <- function(
     as.data.frame()
   rownames(coldata) <- colnames(count_mat)
 
+  row_data <- tibble::tibble(ref = rownames(count_mat))
+  if (!is.null(reference_table)) {
+    row_data <- reference_table[match(row_data$ref, reference_table$ref), ]
+    row_data$ref <- rownames(count_mat)
+  }
+
   SummarizedExperiment::SummarizedExperiment(
     assays = list(counts = count_mat),
     rowData = S4Vectors::DataFrame(
-      ref = rownames(count_mat),
+      row_data,
       row.names = rownames(count_mat)
     ),
     colData = coldata,

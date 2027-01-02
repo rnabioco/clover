@@ -170,10 +170,11 @@ prep_mod_heatmap <- function(
   bases = c("auto", "standard", "all")
 ) {
   bases <- match.arg(bases)
+  trna <- sub(strip_prefix, "", shown_names(data, ref_col))
 
   # Join Sprinzl coordinates
   placed <- place_bases(
-    trna = sub(strip_prefix, "", data[[ref_col]]),
+    trna = trna,
     pos = data$pos,
     sprinzl_coords = sprinzl_coords,
     bases = bases
@@ -183,6 +184,7 @@ prep_mod_heatmap <- function(
     trna_id = placed$bases$trna_id,
     sprinzl_label = placed$bases$column
   )
+  result$.trna <- trna
   if ("global_index" %in% names(sprinzl_coords)) {
     result$global_index <- placed$bases$global_index
   }
@@ -223,7 +225,7 @@ prep_mod_heatmap <- function(
   if (shorten_labels) {
     result <- dplyr::mutate(
       result,
-      trna_label = plot_trna_labels(.data[[ref_col]])
+      trna_label = plot_trna_labels(.data$.trna)
     )
   }
 
@@ -231,11 +233,12 @@ prep_mod_heatmap <- function(
   left_out <- placed$left_out
   left_out$row <- left_out$trna
   if (shorten_labels) {
-    left_out$row <- result$trna_label[match(left_out$trna, result[[ref_col]])]
+    left_out$row <- result$trna_label[match(left_out$trna, result$.trna)]
   }
 
   # Sort alphabetically so cluster = FALSE gives a sensible default order
-  dplyr::arrange(result, .data[[ref_col]]) |>
+  dplyr::arrange(result, .data$.trna) |>
+    dplyr::select(-".trna") |>
     set_left_out(left_out)
 }
 
@@ -333,6 +336,8 @@ plot_mod_heatmap <- function(
   show_left_out = TRUE,
   source_note = NULL
 ) {
+  data[[ref_col]] <- shown_names(data, ref_col)
+
   # --- what the data preparation left out ---
   shown <- unique(as.character(data[[ref_col]]))
   left_out <- get_left_out(data)
@@ -648,6 +653,7 @@ plot_volcano <- function(
     source_note = source_note
   )
   rlang::check_installed("ggrepel", reason = "to label significant points.")
+  data[[lab_col]] <- shown_names(data, lab_col)
 
   left_out <- dplyr::bind_rows(
     find_missing_values(
@@ -835,8 +841,12 @@ plot_abundance_charging <- function(
     ))
   }
   only <- list(
-    "No charging result" = setdiff(deseq_res$ref, charging_diffs$ref),
-    "No abundance result" = setdiff(charging_diffs$ref, deseq_res$ref)
+    "No charging result" = shown_names(deseq_res)[
+      !deseq_res$ref %in% charging_diffs$ref
+    ],
+    "No abundance result" = as.character(shown_names(charging_diffs))[
+      !charging_diffs$ref %in% deseq_res$ref
+    ]
   )
   left_out <- dplyr::bind_rows(
     new_left_out(
@@ -848,14 +858,14 @@ plot_abundance_charging <- function(
     find_missing_values(
       data,
       "log2FoldChange",
-      data$ref,
+      shown_names(data),
       "No fold change",
       kind = "tRNA"
     ),
     find_missing_values(
       data[!is.na(data$log2FoldChange), ],
       "diff",
-      data$ref[!is.na(data$log2FoldChange)],
+      shown_names(data)[!is.na(data$log2FoldChange)],
       "No charging difference",
       kind = "tRNA"
     )
@@ -866,14 +876,8 @@ plot_abundance_charging <- function(
     !is.na(.data$diff)
   )
 
-  if (shorten) {
-    data <- dplyr::mutate(
-      data,
-      .plot_label = plot_trna_labels(.data[[lab_col]])
-    )
-  } else {
-    data <- dplyr::mutate(data, .plot_label = .data[[lab_col]])
-  }
+  labels <- shown_names(data, lab_col)
+  data$.plot_label <- if (shorten) plot_trna_labels(labels) else labels
 
   data <- dplyr::mutate(
     data,
@@ -1042,21 +1046,12 @@ plot_charging_diffs <- function(
   left_out <- find_missing_values(
     data,
     "diff",
-    data[[label_col]],
+    shown_names(data, label_col),
     "No charging difference",
     kind = "tRNA"
   )
-  if (shorten) {
-    data <- dplyr::mutate(
-      data,
-      .plot_label = plot_trna_labels(.data[[label_col]])
-    )
-  } else {
-    data <- dplyr::mutate(
-      data,
-      .plot_label = .data[[label_col]]
-    )
-  }
+  labels <- shown_names(data, label_col)
+  data$.plot_label <- if (shorten) plot_trna_labels(labels) else labels
 
   # Labels are made first, so that they don't depend on what is left out
   data <- dplyr::filter(data, !is.na(.data$diff))
@@ -1151,20 +1146,14 @@ plot_charging_ratios <- function(
   left_out <- find_missing_values(
     data,
     "charging_ratio",
-    data$ref,
+    shown_names(data),
     "No charging ratio"
   )
   if ("sample_id" %in% names(data)) {
     left_out$item <- as.character(data$sample_id[is.na(data$charging_ratio)])
   }
-  if (shorten) {
-    data <- dplyr::mutate(
-      data,
-      .plot_label = plot_trna_labels(.data$ref)
-    )
-  } else {
-    data <- dplyr::mutate(data, .plot_label = .data$ref)
-  }
+  labels <- shown_names(data)
+  data$.plot_label <- if (shorten) plot_trna_labels(labels) else labels
 
   data <- dplyr::filter(data, !is.na(.data$charging_ratio))
 
@@ -1249,7 +1238,9 @@ plot_bcerror_profile <- function(
   show_left_out = TRUE,
   source_note = NULL
 ) {
-  absent <- setdiff(refs, data$ref)
+  # `refs` can hold new or aligned names
+  data$.trna <- shown_names(data)
+  absent <- setdiff(refs, c(as.character(data$ref), as.character(data$.trna)))
   if (length(absent) > 0 && length(absent) == length(unique(refs))) {
     cli_abort(c(
       "No tRNA name in {.arg refs} matches {.arg data}.",
@@ -1258,14 +1249,14 @@ plot_bcerror_profile <- function(
     ))
   }
   if (!is.null(refs)) {
-    data <- dplyr::filter(data, .data$ref %in% refs)
+    data <- dplyr::filter(data, .data$ref %in% refs | .data$.trna %in% refs)
   }
   colors <- fill_condition_colors(colors, data$condition)
 
   no_error <- find_missing_values(
     data,
     "mean_error",
-    data$ref,
+    data$.trna,
     "No error rate"
   )
   no_error$item <- paste("position", data$pos[is.na(data$mean_error)])
@@ -1292,8 +1283,13 @@ plot_bcerror_profile <- function(
 
   if (!is.null(mods)) {
     if (!is.null(refs)) {
-      mods <- dplyr::filter(mods, .data$ref %in% refs)
+      mods <- dplyr::filter(
+        mods,
+        .data$ref %in% c(refs, as.character(data$ref))
+      )
     }
+    mods$.trna <- as.character(data$.trna)[match(mods$ref, data$ref)]
+    mods$.trna <- dplyr::coalesce(mods$.trna, as.character(mods$ref))
     p <- p +
       geom_vline(
         data = mods,
@@ -1306,7 +1302,7 @@ plot_bcerror_profile <- function(
   }
 
   p <- p +
-    facet_wrap(vars(.data$ref), ncol = ncol, scales = "free_y") +
+    facet_wrap(vars(.data$.trna), ncol = ncol, scales = "free_y") +
     scale_color_manual(values = colors) +
     labs(
       x = "Position",
@@ -1520,7 +1516,7 @@ plot_mod_landscape <- function(
   )
 
   left_out <- purrr::map(metrics, function(metric) {
-    trna <- if ("ref" %in% names(data)) data$ref else rep(NA, nrow(data))
+    trna <- shown_names(data) %||% rep(NA, nrow(data))
     rows <- find_missing_values(data, metric, trna, paste("No", metric))
     rows$item <- paste("position", data[[pos_col]][is.na(data[[metric]])])
     rows
