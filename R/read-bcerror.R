@@ -143,7 +143,8 @@ read_bcerror <- function(bcerr_path) {
 #'   labels. Default `"condition"`.
 #'
 #' @return A tibble with columns `ref`, `pos`, one column per condition
-#'   level, and `delta` (the computed difference).
+#'   level, and `delta` (the computed difference). If `data` has a `name`
+#'   column with each tRNA's name, it is kept.
 #'
 #' @export
 #'
@@ -209,5 +210,6 @@ compute_bcerror_delta <- function(
     dplyr::mutate(
       delta = .data[[lhs]] - .data[[rhs]]
     ) |>
+    keep_names(data) |>
     record_source(stats::setNames(columns, c(lhs, rhs, "delta")), from = data)
 }

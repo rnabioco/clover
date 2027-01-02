@@ -47,6 +47,7 @@ condition.}
 \item{diff}{Difference: \code{ratio_numerator - ratio_denominator}.}
 \item{se_diff}{Propagated SE:
 \code{sqrt(se_numerator^2 + se_denominator^2)}.}
+\item{name}{The tRNA's \code{name}, if \code{charging_data} has that column.}
 }
 }
 \description{

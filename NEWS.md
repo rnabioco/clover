@@ -2,11 +2,15 @@
 
 * Breaking change: clover no longer includes the older yeast mitochondrial Sprinzl table, `sprinzl/sacCer_mito_global_coords.tsv.gz`. Use `sprinzl/sacCer_mito_draft_global_coords.tsv.gz` instead. It has all 18 of the older table's tRNAs and 6 more, and spells anticodons with T, so `mito-tRNA-Ala-UGC` is `mito-tRNA-Ala-TGC`. The two tables disagree on 301 of the 1,393 bases they share, in 16 of the 18 tRNAs, because the older table left bases without a number or shifted them. Remake any plot that used the older table (#99).
 
+* `create_clover_from_tables()` has a new `reference_table` argument, as `create_clover()` does, to record each tRNA's organism, genome and name (#111).
+
 * `modomics_mods()` and `fetch_modomics_mods()` leave out bases that MODOMICS lists as unknown (`.`) and say how many there are. In clover 0.3.0 and earlier, they read each one as a modified A called `N`. They also report i6A at base 38 of *E. coli* tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because MODOMICS writes this i6A with three letters (`ZJS`). A new warning names each modification on a base that can't carry it, such as a modified U on a C. In the bundled organisms, known modifications change in five tRNAs: *E. coli* Ser-TGA, phage T4 Ile2-CAT, and human Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1 (#87).
 
 * `plot_tRNA_structure()` no longer draws modifications of mitochondrial tRNAs named like `mt-tRNA-Ala-TGC-1-1`, `mt-Ala-TGC` or `mito-hg38-Ala-TGC` on the nuclear tRNA with the same anticodon. It skips them and says so, as it already did for `mito-tRNA-Ala-TGC` (#39).
 
 * `prep_mod_heatmap()` and `prep_group_heatmap()` place mitochondrial tRNAs whose names start with `mt-`, such as `mt-Phe-GAA` or `mt-tRNA-Phe-GAA-1-1`. In clover 0.3.0, they left these tRNAs out with a warning, because the Sprinzl coordinates name them `mito-tRNA-Phe-GAA`. If a tRNA could be either of two gene copies, they leave it out and say why (#39).
+
+* `rename_trnas()` gives tRNAs new names without aligning again, in a whole clover object or in one table, from a list of old and new names or from a pattern. Heatmaps, plot labels, groups and cloverleaf drawings use the new names, and `ref` keeps the name from the alignment. `create_clover()`, `read_pipeline_results()` and `add_reference_info()` now stop if a reference table gives different tRNAs the same name, and `compute_charging_diffs()`, `test_charging_diffs()` and `compute_bcerror_delta()` keep the `name` column (#111).
 
 # clover 0.3.0
 
