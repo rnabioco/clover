@@ -47,68 +47,74 @@ unnumbered <- tables |>
 # --- Read one by one ---
 
 stem_bulge <- function(stem) {
-  paste0("Bulges out of the ", stem, ", whose other bases pair without it.")
+  paste0(
+    "One base too many in the ",
+    stem,
+    ". The bases on either side of it pair with the other strand, and this one ",
+    "has no partner."
+  )
 }
 sec_acceptor <- paste(
-  "The acceptor stem of this tRNA is longer than the seven pairs that have",
-  "numbers, so two more bases come before position 10."
+  "The numbering has room for seven pairs in the acceptor stem. The stem of",
+  "this tRNA is longer, which leaves two more bases before position 10 than",
+  "there are numbers for."
 )
 sec_pair <- paste(
-  "The acceptor stem of this tRNA is longer than the seven pairs that have",
-  "numbers. This base can pair with G9."
+  "The numbering has room for seven pairs in the acceptor stem. The stem of",
+  "this tRNA is longer, and this base can pair with G9 in the extra part."
 )
 
 read_by_hand <- tribble(
-  ~table                                                                                                                                           , ~trna_id            , ~pos , ~reading        , ~reason                      ,
-  "dm6"                                                                                                                                            , "tRNA-SeC-TCA-1-1"  ,   10 , "extra base"    , sec_acceptor                 ,
-  "dm6"                                                                                                                                            , "tRNA-SeC-TCA-1-1"  ,   11 , "extra base"    , sec_acceptor                 ,
-  "dm6"                                                                                                                                            , "tRNA-SeC-TCA-1-1"  ,   78 , "extra base"    , sec_pair                     ,
-  "dm6_mito_draft"                                                                                                                                 , "mito-tRNA-Lys-CTT" ,   51 , "extra base"    ,
-  "The T loop has eight bases, and there are numbers for seven."                                                                                   ,
-  "ecoliK12"                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,    8 , "extra base"    ,
-  "Pairs with G84 as an eighth pair of the acceptor stem, which has numbers for seven."                                                            ,
-  "ecoliK12"                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,    9 , "table mistake" ,
-  "Number 8 is not used in this tRNA. This base lies between the acceptor stem and position 9."                                                    ,
-  "ecoliK12"                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,   57 , "table mistake" ,
-  "The loop of the variable arm has numbers e1 to e5. The list that built this table stops at e4."                                                 ,
-  "ecoliK12"                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,   58 , "extra base"    ,
-  "The loop of the variable arm has six bases, and there are numbers for five, e1 to e5."                                                          ,
-  "ecoliK12"                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,   84 , "extra base"    ,
-  "Pairs with C8 as an eighth pair of the acceptor stem, which has numbers for seven."                                                             ,
-  "ecoliK12"                                                                                                                                       , "tRNA-Ser-GCU-1-1"  ,   57 , "table mistake" ,
-  "The loop of the variable arm has numbers e1 to e5. The list that built this table stops at e4."                                                 ,
-  "hg38"                                                                                                                                           , "tRNA-Asn-GTT-25-1" ,   43 , "extra base"    , stem_bulge("anticodon stem") ,
-  "hg38"                                                                                                                                           , "tRNA-Gly-GCC-5-1"  ,   51 , "extra base"    ,
-  "The T loop has eight bases, and there are numbers for seven."                                                                                   ,
-  "hg38"                                                                                                                                           , "tRNA-Leu-CAA-5-1"  ,   45 , "extra base"    ,
-  "The variable loop has six bases, and there are numbers for five, 44 to 48."                                                                     ,
-  "hg38"                                                                                                                                           , "tRNA-Leu-CAA-6-1"  ,   22 , "extra base"    ,
-  "Three bases lie between positions 20 and 21, and there are numbers for two, 20a and 20b."                                                       ,
-  "hg38"                                                                                                                                           , "tRNA-Phe-GAA-4-1"  ,   42 , "extra base"    , stem_bulge("anticodon stem") ,
-  "hg38"                                                                                                                                           , "tRNA-Phe-GAA-6-1"  ,   42 , "extra base"    , stem_bulge("anticodon stem") ,
-  "hg38"                                                                                                                                           , "tRNA-SeC-TCA-1-1"  ,   10 , "extra base"    , sec_acceptor                 ,
-  "hg38"                                                                                                                                           , "tRNA-SeC-TCA-1-1"  ,   11 , "extra base"    , sec_acceptor                 ,
-  "hg38"                                                                                                                                           , "tRNA-SeC-TCA-1-1"  ,   78 , "extra base"    , sec_pair                     ,
-  "hg38"                                                                                                                                           , "tRNA-Ser-GCT-6-1"  ,    8 , "extra base"    ,
-  "Four bases lie between the acceptor stem and the D stem, and there are numbers for two, 8 and 9."                                               ,
-  "hg38"                                                                                                                                           , "tRNA-Ser-GCT-6-1"  ,    9 , "extra base"    ,
-  "Four bases lie between the acceptor stem and the D stem, and there are numbers for two, 8 and 9."                                               ,
-  "hg38"                                                                                                                                           , "tRNA-Thr-CGT-5-1"  ,   42 , "extra base"    , stem_bulge("anticodon stem") ,
-  "hg38_mito"                                                                                                                                      , "mito-tRNA-Lys-TTT" ,   55 , "extra base"    ,
-  "The T loop has nine bases, and there are numbers for seven."                                                                                    ,
-  "hg38_mito"                                                                                                                                      , "mito-tRNA-Lys-TTT" ,   56 , "extra base"    ,
-  "The T loop has nine bases, and there are numbers for seven."                                                                                    ,
-  "phageT4"                                                                                                                                        , "tRNA-Ile2-CAU"     ,   23 , "extra base"    , stem_bulge("D stem")         ,
-  "phageT4"                                                                                                                                        , "tRNA-Pro-UGG"      ,   74 , "extra base"    ,
-  "Two bases lie between the acceptor stem and the CCA end, and there is a number for one, 73."                                                    ,
-  "sacCer_mito_draft"                                                                                                                              , "mito-tRNA-Lys-TTT" ,   50 , "extra base"    , stem_bulge("T stem")         ,
-  "sacCer_mito_draft"                                                                                                                              , "mito-tRNA-Met-CAT" ,   50 , "extra base"    , stem_bulge("T stem")         ,
-  "sacCer_mito_draft"                                                                                                                              , "mito-tRNA-Phe-GAA" ,   50 , "extra base"    , stem_bulge("T stem")         ,
-  "sacCer_mito_draft"                                                                                                                              , "mito-tRNA-Ser-GCT" ,   25 , "extra base"    ,
-  "Two bases lie between the D stem and the anticodon stem, and there is a number for one, 26."                                                    ,
-  "sacCer_mito_draft"                                                                                                                              , "mito-tRNA-Ser-GCT" ,   47 , "table mistake" ,
-  "The table lets this base bulge out of the variable arm. The arm pairs without a bulge, GAATT with AATTC, and there are numbers for five pairs." ,
-  "sacCer_mito_draft"                                                                                                                              , "mito-tRNA-Thr-TAG" ,   32 , "extra base"    ,
+  ~table                                                                                                                                                                           , ~trna_id            , ~pos , ~reading        , ~reason                      ,
+  "dm6"                                                                                                                                                                            , "tRNA-SeC-TCA-1-1"  ,   10 , "extra base"    , sec_acceptor                 ,
+  "dm6"                                                                                                                                                                            , "tRNA-SeC-TCA-1-1"  ,   11 , "extra base"    , sec_acceptor                 ,
+  "dm6"                                                                                                                                                                            , "tRNA-SeC-TCA-1-1"  ,   78 , "extra base"    , sec_pair                     ,
+  "dm6_mito_draft"                                                                                                                                                                 , "mito-tRNA-Lys-CTT" ,   51 , "extra base"    ,
+  "The T loop has eight bases, and there are numbers for seven."                                                                                                                   ,
+  "ecoliK12"                                                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,    8 , "extra base"    ,
+  "The numbering has room for seven pairs in the acceptor stem. This tRNA has eight, and this base and G84 are the eighth."                                                        ,
+  "ecoliK12"                                                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,    9 , "table mistake" ,
+  "This base comes right before number 9, and no base in this tRNA has number 8. The table skipped a base it had a number for."                                                    ,
+  "ecoliK12"                                                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,   57 , "table mistake" ,
+  "The loop of the variable arm has five numbers, e1 to e5. The script that built this table only knows e1 to e4, so it left the fifth base without a number."                     ,
+  "ecoliK12"                                                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,   58 , "extra base"    ,
+  "The loop of the variable arm has six bases, and there are numbers for five, e1 to e5."                                                                                          ,
+  "ecoliK12"                                                                                                                                                                       , "tRNA-SeC-UCA-1-1"  ,   84 , "extra base"    ,
+  "The numbering has room for seven pairs in the acceptor stem. This tRNA has eight, and this base and C8 are the eighth."                                                         ,
+  "ecoliK12"                                                                                                                                                                       , "tRNA-Ser-GCU-1-1"  ,   57 , "table mistake" ,
+  "The loop of the variable arm has five numbers, e1 to e5. The script that built this table only knows e1 to e4, so it left the fifth base without a number."                     ,
+  "hg38"                                                                                                                                                                           , "tRNA-Asn-GTT-25-1" ,   43 , "extra base"    , stem_bulge("anticodon stem") ,
+  "hg38"                                                                                                                                                                           , "tRNA-Gly-GCC-5-1"  ,   51 , "extra base"    ,
+  "The T loop has eight bases, and there are numbers for seven."                                                                                                                   ,
+  "hg38"                                                                                                                                                                           , "tRNA-Leu-CAA-5-1"  ,   45 , "extra base"    ,
+  "The variable loop has six bases, and there are numbers for five, 44 to 48."                                                                                                     ,
+  "hg38"                                                                                                                                                                           , "tRNA-Leu-CAA-6-1"  ,   22 , "extra base"    ,
+  "Three bases lie between positions 20 and 21, and there are numbers for two, 20a and 20b."                                                                                       ,
+  "hg38"                                                                                                                                                                           , "tRNA-Phe-GAA-4-1"  ,   42 , "extra base"    , stem_bulge("anticodon stem") ,
+  "hg38"                                                                                                                                                                           , "tRNA-Phe-GAA-6-1"  ,   42 , "extra base"    , stem_bulge("anticodon stem") ,
+  "hg38"                                                                                                                                                                           , "tRNA-SeC-TCA-1-1"  ,   10 , "extra base"    , sec_acceptor                 ,
+  "hg38"                                                                                                                                                                           , "tRNA-SeC-TCA-1-1"  ,   11 , "extra base"    , sec_acceptor                 ,
+  "hg38"                                                                                                                                                                           , "tRNA-SeC-TCA-1-1"  ,   78 , "extra base"    , sec_pair                     ,
+  "hg38"                                                                                                                                                                           , "tRNA-Ser-GCT-6-1"  ,    8 , "extra base"    ,
+  "Four bases lie between the acceptor stem and the D stem, and there are numbers for two, 8 and 9."                                                                               ,
+  "hg38"                                                                                                                                                                           , "tRNA-Ser-GCT-6-1"  ,    9 , "extra base"    ,
+  "Four bases lie between the acceptor stem and the D stem, and there are numbers for two, 8 and 9."                                                                               ,
+  "hg38"                                                                                                                                                                           , "tRNA-Thr-CGT-5-1"  ,   42 , "extra base"    , stem_bulge("anticodon stem") ,
+  "hg38_mito"                                                                                                                                                                      , "mito-tRNA-Lys-TTT" ,   55 , "extra base"    ,
+  "The T loop has nine bases, and there are numbers for seven."                                                                                                                    ,
+  "hg38_mito"                                                                                                                                                                      , "mito-tRNA-Lys-TTT" ,   56 , "extra base"    ,
+  "The T loop has nine bases, and there are numbers for seven."                                                                                                                    ,
+  "phageT4"                                                                                                                                                                        , "tRNA-Ile2-CAU"     ,   23 , "extra base"    , stem_bulge("D stem")         ,
+  "phageT4"                                                                                                                                                                        , "tRNA-Pro-UGG"      ,   74 , "extra base"    ,
+  "Two bases lie between the acceptor stem and the CCA end, and there is a number for one, 73."                                                                                    ,
+  "sacCer_mito_draft"                                                                                                                                                              , "mito-tRNA-Lys-TTT" ,   50 , "extra base"    , stem_bulge("T stem")         ,
+  "sacCer_mito_draft"                                                                                                                                                              , "mito-tRNA-Met-CAT" ,   50 , "extra base"    , stem_bulge("T stem")         ,
+  "sacCer_mito_draft"                                                                                                                                                              , "mito-tRNA-Phe-GAA" ,   50 , "extra base"    , stem_bulge("T stem")         ,
+  "sacCer_mito_draft"                                                                                                                                                              , "mito-tRNA-Ser-GCT" ,   25 , "extra base"    ,
+  "Two bases lie between the D stem and the anticodon stem, and there is a number for one, 26."                                                                                    ,
+  "sacCer_mito_draft"                                                                                                                                                              , "mito-tRNA-Ser-GCT" ,   47 , "table mistake" ,
+  "The table treats this base as one too many in the stem of the variable arm. But GAATT pairs with AATTC there with no base left over, and there are numbers for all five pairs." ,
+  "sacCer_mito_draft"                                                                                                                                                              , "mito-tRNA-Thr-TAG" ,   32 , "extra base"    ,
   "The anticodon loop has eight bases, and there are numbers for seven."
 )
 
@@ -125,8 +131,8 @@ number_order <- c(
   46:76
 )
 
-# The numbers between those of the numbered bases on either side
-unused_between <- function(number, i) {
+# The numbers on either side of a base, when some between them are not used
+skipped_between <- function(number, i) {
   numbered <- which(!is.na(number))
   ends <- number[c(
     max(numbered[numbered < i], -Inf),
@@ -134,9 +140,10 @@ unused_between <- function(number, i) {
   )]
   at <- match(ends, number_order)
   if (anyNA(at) || at[2] - at[1] < 2) {
-    return(character())
+    return(NULL)
   }
-  setdiff(number_order[(at[1] + 1):(at[2] - 1)], number)
+  between <- number_order[(at[1] + 1):(at[2] - 1)]
+  if (all(between %in% number)) NULL else ends
 }
 
 compare_with_draft <- function(x) {
@@ -153,27 +160,29 @@ compare_with_draft <- function(x) {
       if (is.na(draft$number[i])) {
         return(stem_bulge("T stem"))
       }
-      unused <- unused_between(x$number, i)
+      ends <- skipped_between(x$number, i)
       why <- if (x$repeated[i]) {
-        paste0("The table gives number ", x$sprinzl_label[i], " to two bases.")
-      } else if (length(unused) == 1) {
         paste0(
-          "No base in this tRNA has number ",
-          unused,
-          ", which comes between the numbers on either side."
+          "The table gives number ",
+          x$sprinzl_label[i],
+          " to two bases. Plots use the first, so this one counts as having ",
+          "no number."
         )
-      } else if (length(unused) > 1) {
-        paste(
-          "No base in this tRNA has the numbers",
-          unused[1],
-          if (length(unused) > 2) "to" else "and",
-          paste0(unused[length(unused)], ","),
-          "which come between the numbers on either side."
+      } else if (!is.null(ends)) {
+        paste0(
+          "The table goes from number ",
+          ends[1],
+          " to ",
+          ends[2],
+          " and skips this base, although at least one number in between is unused."
         )
       } else {
-        "The numbers around this base are shifted or out of order."
+        paste(
+          "The table has the numbers near this base in the wrong place, and",
+          "left this base without one."
+        )
       }
-      paste(why, "sacCer_mito_draft has a number for this base.")
+      paste(why, "The newer table, sacCer_mito_draft, gives it a number.")
     },
     character(1)
   )
@@ -204,8 +213,8 @@ whole <- tables |>
   mutate(
     reading = "no D arm",
     reason = paste(
-      "The whole tRNA has no numbers. It has no D arm, so the numbering does",
-      "not fit it."
+      "The numbering expects a D arm. This tRNA has none, so none of its bases",
+      "has a number."
     )
   )
 stopifnot(identical(unique(whole$trna_id), "mito-tRNA-Ser-GCT"))
