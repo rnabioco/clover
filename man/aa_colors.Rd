@@ -2,9 +2,21 @@
 % Please edit documentation in R/palettes.R
 \name{aa_colors}
 \alias{aa_colors}
-\title{Amino acid color palette.}
+\title{Amino acid color palettes.}
 \usage{
-aa_colors()
+aa_colors(set = c("original", "soft", "stallion", "okabe_ito"))
+}
+\arguments{
+\item{set}{Which colors to return:
+\itemize{
+\item \code{"original"} (the default): the colors clover has always returned when no set is
+named.
+\item \code{"soft"}: gentle mid-tones.
+\item \code{"stallion"}: stronger colors, from the \code{stallion} palette of the
+\href{https://github.com/GreenleafLab/ArchR}{ArchR} package (MIT license).
+\item \code{"okabe_ito"}: lighter and darker shades of the colorblind-friendly
+colors by Masataka Okabe and Kei Ito, with grays for the special group.
+}}
 }
 \value{
 A named character vector of hex colors.
@@ -13,6 +25,33 @@ A named character vector of hex colors.
 Return a named character vector of colors for the 20 standard amino
 acids plus fMet, Ile2, and SeC.
 }
+\details{
+In the \code{"soft"}, \code{"stallion"} and \code{"okabe_ito"} sets, each chemical group of
+amino acids has its own family of colors:
+\itemize{
+\item acidic: Asp, Glu
+\item basic: Arg, His, Lys
+\item polar: Asn, Gln, Ser, Thr
+\item aromatic: Phe, Trp, Tyr
+\item aliphatic: Ala, Ile, Leu, Met, Val
+\item special: Cys, Gly, Pro
+}
+
+No set of 20 colors is easy to tell apart for every reader. For points, add
+the shapes from \code{\link[=aa_shapes]{aa_shapes()}}, or use \code{\link[=scale_aa]{scale_aa()}}, which adds both. For
+bars, or without shapes, write the amino acid names on the plot.
+
+In every set, fMet, Ile2 and SeC have the colors of Met, Ile and Ser.
+}
 \examples{
 aa_colors()
+aa_colors("soft")
+
+# See a whole set
+scales::show_col(aa_colors("soft"))
+scales::show_col(aa_colors("stallion"))
+scales::show_col(aa_colors("okabe_ito"))
+}
+\seealso{
+\code{\link[=aa_shapes]{aa_shapes()}}, \code{\link[=scale_aa]{scale_aa()}}
 }

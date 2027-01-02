@@ -113,6 +113,7 @@ reference:
   - title: Utilities
     contents:
     - aa_colors
+    - aa_shapes
     - charging_colors
     - clover_example
     - diff_sprinzl
@@ -120,6 +121,7 @@ reference:
     - shorten_trna_names
     - list_pipeline_files
     - order_sprinzl_positions
+    - scale_aa
 
   - title: Deprecated
     contents:

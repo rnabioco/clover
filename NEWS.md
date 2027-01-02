@@ -1,5 +1,7 @@
 # clover 0.3.0.9000 (development version)
 
+* `aa_colors()` offers three new sets of amino acid colors: `"soft"`, `"stallion"` and `"okabe_ito"`. In each, one family of colors stands for each chemical group of amino acids, such as acidic or aromatic. The new `aa_shapes()` gives amino acids in the same group different point shapes, and the new `scale_aa()` adds the colors and shapes to a ggplot, with `shapes = FALSE` to leave the shapes out. `aa_colors()` without a set name returns the same colors as before (#116).
+
 * `modomics_mods()` and `fetch_modomics_mods()` leave out bases that MODOMICS lists as unknown (`.`) and say how many there are. In clover 0.3.0 and earlier, they read each one as a modified A called `N`. They also report i6A at base 38 of *E. coli* tRNA-Ser-TGA, where clover 0.3.0 and earlier reported Ym, because MODOMICS writes this i6A with three letters (`ZJS`). A new warning names each modification on a base that can't carry it, such as a modified U on a C. In the bundled organisms, known modifications change in five tRNAs: *E. coli* Ser-TGA, phage T4 Ile2-CAT, and human Leu-CAA-4-1, Asn-GTT-2-1 and Val-AAC-1-1 (#87).
 
 # clover 0.3.0
